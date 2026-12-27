@@ -135,7 +135,7 @@ const SCENES = {
     await s.say('Leave it open in the evening, and the street comes in.', 7600);
     await s.page.mouse.up();
     await s.say('Ajar airs the room before the smog arrives, and then shuts the window.');
-    await s.click('[data-hold="ajar"]', { ms: 700 }); await wait(11500);
+    await s.click('[data-hold="ajar"]', { ms: 700 }); await wait(9000);
   },
   async facts(s) {
     await s.open('#day=sofia', 3200); await s.at('.facts', -PAGE * 0.62); await s.roll();
@@ -156,9 +156,9 @@ const SCENES = {
   async neighbours(s) {
     await s.open('#day=athens', 3400); await s.at('.doors', -150); await wait(2300); await s.roll();
     await s.say('One heatwave in Athens. Four neighbours, <b>four different plans</b>.', 3000);
-    await s.click('.door', { n: 1, part: [0.5, 0.3] }); await s.say('Grandma Elena lives under the roof. Her window opens earlier and stays open longer.', 4300);
-    await s.click('.door', { n: 2, part: [0.5, 0.3] }); await s.say('A newborn is home all day, so the room needs fresh air during the day too.', 4300);
-    await s.click('.door', { n: 3, part: [0.5, 0.3] }); await s.say('Mr Petrov sleeps on the ground floor: at night his window is only ajar.', 4000);
+    await s.click('.door', { n: 1, part: [0.5, 0.3] }); await s.say('Grandma Elena lives under the roof. Her window opens earlier and stays open longer.', 3500);
+    await s.click('.door', { n: 2, part: [0.5, 0.3] }); await s.say('A newborn is home all day, so the room needs fresh air during the day too.', 3500);
+    await s.click('.door', { n: 3, part: [0.5, 0.3] }); await s.say('Mr Petrov sleeps on the ground floor: at night his window is only ajar.', 3500);
   },
   async room(s) {
     await s.open('#day=athens&profile=older&level=top&away=0', 3400); await s.at('.flat', -26); await s.roll();
@@ -182,8 +182,8 @@ const SCENES = {
   async proof(s) {
     await s.open('#day=sofia', 3400); await s.at('#proof', 60); await s.roll();
     await s.say('We replayed <b>1,488 room-days</b> of real weather in 12 cities, in our model.', 3300);
-    await s.scroll(330, 1200); await s.say('Dusty days: <b>49% less dust</b> than with the window ajar. Hot nights: <b>1.9° cooler</b> than with it shut.', 5200);
-    await s.scroll(330, 1200); await s.say('It also says when it does not help. It has not been tested in real homes yet.', 5200);
+    await s.scroll(330, 1200); await s.say('Dusty days: <b>49% less dust</b> than with the window ajar. Hot nights: <b>1.9° cooler</b> than with it shut.', 4300);
+    await s.scroll(330, 1200); await s.say('It also says when it does not help. It has not been tested in real homes yet.', 4300);
   },
   async science(s) {
     await s.open('#day=sofia', 3400); await s.at('#boiler', 0); await s.roll();

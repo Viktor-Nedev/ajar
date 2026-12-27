@@ -45,7 +45,7 @@
 .pins:nth-child(2) .pin:nth-child(3)::after { content: ''; position: absolute; right: -18px; bottom: -40px; width: 104px; height: 104px; background: url('../art/pencil.webp') center / contain no-repeat; filter: drop-shadow(0 5px 4px rgb(50 28 6 / 0.4)); rotate: 8deg; }
 @media (max-width: 1000px) { .pins:nth-child(2) .pin:nth-child(3)::after { width: 84px; height: 84px; bottom: -52px; right: -10px; } }
 .pins:nth-child(1) .pin:nth-child(1), .pins:nth-child(2) .pin:nth-child(3) { rotate: -0.6deg; } .pins:nth-child(1) .pin:nth-child(3), .pins:nth-child(2) .pin:nth-child(1) { rotate: 0.6deg; } .pins:nth-child(2) .pin:nth-child(2) { rotate: -0.4deg; }
-@media (hover: hover) { .pin:hover { rotate: 0deg; translate: 0 -3px; } }
+@media (hover: hover) { .pin:hover { rotate: 0deg !important; translate: 0 -3px; } }
 .pins { display: grid; gap: inherit; align-content: start; min-width: 0; } .pins--last { grid-column: 1 / -1; grid-template-columns: 1.6fr 1fr; align-items: start; }
 @media (min-width: 1200px) { .board { grid-template-columns: 1.24fr 1fr 1.06fr; } .pins { align-content: space-between; } .pins--last { grid-column: auto; grid-template-columns: 1fr; } }
 .pin--lost { justify-self: center; width: min(100%, 270px); text-align: center; background-color: #fff3b0; font: 700 1.5rem/1.15 var(--hand); padding-bottom: 14px; } .pins .pin--lost { rotate: 2.4deg; } .pin--lost img { width: 118px; height: auto; display: block; margin: 2px auto 6px; } .pin--lost b { display: block; font-size: 2.1rem; } .pin--lost p { font: inherit; margin: 0; }
