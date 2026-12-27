@@ -1,0 +1,45 @@
+:root {
+  /* The street */
+  --ink: #16213a;
+  --ink-2: #3a4560;
+  --night: #0d1530;
+  --enamel: #1e4fa3;
+  --enamel-deep: #163b7d;
+  --wall: #e3b04f;
+  --wall-shade: #c68f35;
+  --wall-light: #f0c874;
+  --stone: #efe6d0;
+  --stone-shade: #cdbf9f;
+  --shutter: #2f6b57;
+  --shutter-deep: #1f4c3e;
+  --lamp: #ffc45c;
+  --brick: #a8462c;
+  --smog: #8a6a5c;
+  --paper: #fbf7ec;
+  --paper-2: #f1ead8;
+  --line: rgb(22 33 58 / 0.16);
+  --brass: #c9a24a;
+
+  /* Chart series, checked for colour blindness on --paper */
+  --series-out: #a8562a;
+  --series-plan: #1e5bb8;
+  --series-habit: #2f8f6b;
+
+  /* The sky, set by sky.js */
+  --sky-1: #6fb2dd;
+  --sky-2: #a9d8e6;
+  --sky-3: #f0e4c4;
+  --sky-ink: #16213a;
+  --dark: 0;
+  --smoke: 0;
+
+  --sign: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --label: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
+  --body: 'Sofia Sans Variable', system-ui, sans-serif;
+  --hand: 'Caveat Variable', cursive;
+
+  --wrap: min(1240px, 100vw - 2 * var(--gutter));
+  --gutter: clamp(18px, 4.5vw, 72px);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --swing: cubic-bezier(0.34, 1.4, 0.5, 1);
+}

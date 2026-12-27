@@ -4,9 +4,305 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ajar: the right hour to open a window</title>
+  <meta name="description" content="Dust, heat and stale air change by the hour. Ajar works out what happens inside your room and tells you when to open, tilt or shut the window. Free, no sign-up, any city." />
+  <meta name="theme-color" content="#16213a" />
+  <link rel="canonical" href="https://viktor-nedev.github.io/ajar/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ajar: the right hour to open a window" />
+  <meta property="og:description" content="A building with 24 windows, one for each hour. See when to open yours." />
+  <meta property="og:image" content="https://viktor-nedev.github.io/ajar/og.jpg" />
+  <meta property="og:url" content="https://viktor-nedev.github.io/ajar/" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
-  <h1>Ajar</h1>
-  <p>The right hour to open a window. Building starts here.</p>
+  <a class="skip" href="#flat">Skip to your window plan</a>
+
+  <div class="preloader" aria-hidden="true">
+    <div class="preloader__glow"></div>
+    <div class="preloader__leaf preloader__leaf--l"></div>
+    <div class="preloader__leaf preloader__leaf--r"></div>
+    <div class="plate preloader__plate"><b data-count>00</b><span>:00</span></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- The lift: every section is a floor -->
+  <nav class="lift" aria-label="Floors">
+    <div class="lift__dial" aria-hidden="true"><i class="lift__needle"></i><span>Lift</span></div>
+    <ol>
+      <li><a href="#roof" data-floor="0"><b>R</b><span>The building</span></a></li>
+      <li><a href="#window" data-floor="1"><b>4</b><span>The window</span></a></li>
+      <li><a href="#neighbours" data-floor="2"><b>3</b><span>The neighbours</span></a></li>
+      <li><a href="#flat" data-floor="3"><b>2</b><span>Your room</span></a></li>
+      <li><a href="#card" data-floor="4"><b>1</b><span>The card</span></a></li>
+      <li><a href="#proof" data-floor="5"><b>G</b><span>Does it work?</span></a></li>
+      <li><a href="#boiler" data-floor="6"><b>B</b><span>The boiler room</span></a></li>
+      <li><a href="#ask" data-floor="7"><b>?</b><span>Ring and ask</span></a></li>
+    </ol>
+  </nav>
+  <button class="lift-toggle" type="button" aria-expanded="false" aria-controls="lift-menu"><i aria-hidden="true"></i><span>Floors</span></button>
+  <div class="lift-menu" id="lift-menu" hidden></div>
+
+  <main>
+    <!-- ================= ROOF ================= -->
+    <section class="hero" id="roof" aria-labelledby="title">
+      <div class="hero__stage">
+        <div class="sky" aria-hidden="true">
+          <div class="sky__stars"></div>
+          <div class="sky__clouds"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <h1 class="hero__title" id="title" aria-label="Ajar"><span aria-hidden="true">A</span><span aria-hidden="true">j</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span></h1>
+        <div class="sun-path">
+          <div class="sun" role="slider" tabindex="0" aria-label="Hour of the day. Drag the sun or use the arrow keys." aria-valuemin="0" aria-valuemax="23" aria-valuenow="0"><i class="sun__disc"></i><span class="sun__tag"></span></div>
+        </div>
+        <div class="city" aria-hidden="true"></div>
+        <div class="haze" aria-hidden="true"></div>
+
+        <div class="house">
+          <div class="house__roof" aria-hidden="true"></div>
+          <div class="house__wall">
+            <div class="house__decor" aria-hidden="true"></div>
+            <div class="house__windows" role="group" aria-label="The next 24 hours, one window for each"></div>
+          </div>
+          <div class="house__base" aria-hidden="true"></div>
+        </div>
+        <div class="street" aria-hidden="true"></div>
+        <canvas class="smog" aria-hidden="true"></canvas>
+
+        <div class="hero__copy">
+          <p class="hero__tagline">The right hour to open a&nbsp;window.</p>
+          <p class="hero__sub">Dust, heat and stale air change by the hour. Ajar works out what happens <em>inside</em> your room and tells you when to open the window and when to shut it.</p>
+          <form class="bell" id="bell" role="search" autocomplete="off">
+            <label for="place">Your city</label>
+            <div class="bell__row">
+              <input id="place" name="place" type="text" placeholder="Toronto, Sofia, Delhi…" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" enterkeyhint="search" />
+              <button class="bell__button" type="submit"><span>Show my day</span></button>
+            </div>
+            <ul class="bell__list" id="places" role="listbox" aria-label="Places" hidden></ul>
+          </form>
+          <p class="hero__status" role="status"></p>
+        </div>
+
+        <aside class="now" aria-label="The chosen hour">
+          <div class="now__hour plate"><b></b></div>
+          <div class="now__text"><h2 class="now__title"></h2><p class="now__why"></p></div>
+          <dl class="now__facts">
+            <div><dt>Dust outside</dt><dd data-now="out"></dd></div>
+            <div><dt>Dust in the room</dt><dd data-now="in"></dd></div>
+            <div><dt>Outside</dt><dd data-now="temp"></dd></div>
+          </dl>
+        </aside>
+        <div class="hero__wash" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ================= 4: THE WINDOW ================= -->
+    <section class="floor floor--window" id="window" aria-labelledby="window-h">
+      <div class="wrap">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">4</span>
+          <h2 id="window-h" data-lines>Same window. <span data-fact="times">Ten</span> times the dust.</h2>
+          <p class="lede">On 30 January 2026 the air over Sofia held <b data-fact="low">10</b> µg/m³ of fine dust in the afternoon and <b data-fact="high">107</b> in the evening. Pull the window open and watch what the room gets.</p>
+        </header>
+
+        <div class="toy" data-toy>
+          <div class="toy__stage">
+            <div class="toy__scene" aria-hidden="true"></div>
+            <canvas class="toy__dust" aria-hidden="true"></canvas>
+            <div class="toy__gauge toy__gauge--out"><span>Outside</span><b data-toy="out">0</b><small>µg/m³</small></div>
+            <div class="toy__gauge toy__gauge--in"><span>In the room</span><b data-toy="in">0</b><small>µg/m³</small><p>CO₂ <span data-toy="air">700</span> ppm</p></div>
+            <div class="toy__clock plate"><b data-toy="clock">07:00</b></div>
+            <div class="toy__grab" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="toy__controls">
+            <label class="range"><span>How far is the window open?</span><input type="range" min="0" max="100" value="30" data-toy="angle" /></label>
+            <div class="toy__who" role="group" aria-label="Who holds the window">
+              <button type="button" class="chip" aria-pressed="true" data-hold="you">I hold it</button>
+              <button type="button" class="chip" aria-pressed="false" data-hold="ajar">Let Ajar hold it</button>
+            </div>
+            <button type="button" class="chip chip--quiet" data-toy="pause" aria-pressed="false">Pause</button>
+          </div>
+          <p class="toy__score" role="status" data-toy="score"></p>
+        </div>
+
+        <ul class="facts" aria-label="Why it matters">
+          <li class="fact"><b data-count-to="222000">222,000</b><p>early deaths in the EU in 2024 are put down to fine dust above the WHO guideline.</p><cite><a href="https://www.eea.europa.eu/en/newsroom/news/updated-data-shows-over-220-000-premature-deaths-attributable-to-fine-particle-air-pollution">European Environment Agency</a></cite></li>
+          <li class="fact"><b data-count-to="62775">62,775</b><p>people died from heat in Europe in one summer, 2024. Bulgaria had the second-highest rate.</p><cite><a href="https://doi.org/10.1038/s41591-025-03954-7">Nature Medicine, 2025</a></cite></li>
+          <li class="fact"><b data-count-to="62" data-suffix="%">62%</b><p>of the fine dust outside was found inside, on average, in a large study of US homes.</p><cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3385439/">MESA Air study, 2012</a></cite></li>
+          <li class="fact"><b data-count-to="90" data-suffix="%">90%</b><p>of their time is what Americans spend indoors. Air apps describe the other 10.</p><cite><a href="https://www.epa.gov/report-environment/indoor-air-quality">US EPA</a></cite></li>
+        </ul>
+      </div>
+      <div class="ledge" aria-hidden="true"></div>
+    </section>
+
+    <!-- ================= 3: THE NEIGHBOURS ================= -->
+    <section class="floor floor--stairs" id="neighbours" aria-labelledby="neighbours-h">
+      <div class="wrap">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">3</span>
+          <h2 id="neighbours-h" data-lines>One building. Four different days.</h2>
+          <p class="lede">The same air is not the same risk for everyone. Ring a bell, and the plan for <b data-place>your city</b> is worked out again for whoever opens.</p>
+        </header>
+        <div class="doors" role="radiogroup" aria-label="Whose plan do you want to see?"></div>
+        <p class="doors__note">The neighbours are made up. The weather and the numbers are not.</p>
+      </div>
+    </section>
+
+    <!-- ================= 2: YOUR ROOM ================= -->
+    <section class="floor floor--flat" id="flat" aria-labelledby="flat-h">
+      <div class="wrap">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">2</span>
+          <h2 id="flat-h" data-lines>Now the room you sleep in.</h2>
+          <p class="lede">A few quick answers are enough. Nothing leaves your browser except the name and position of the city.</p>
+        </header>
+
+        <div class="flat">
+          <form class="flat__form" id="room-form" aria-label="About the room"></form>
+          <div class="flat__room">
+            <div class="room" aria-hidden="true"></div>
+            <div class="room__strip" role="group" aria-label="The plan, hour by hour"></div>
+          </div>
+        </div>
+
+        <div class="alerts" aria-live="polite"></div>
+
+        <div class="result">
+          <div class="result__plan">
+            <h3>What to do <span class="result__when"></span></h3>
+            <ol class="steps"></ol>
+          </div>
+          <div class="result__chart">
+            <div class="tabs" role="tablist" aria-label="What to show"></div>
+            <figure class="chart" id="chart-panel" role="tabpanel"></figure>
+            <div class="versus"></div>
+          </div>
+        </div>
+      </div>
+      <div class="ledge ledge--in" aria-hidden="true"></div>
+    </section>
+
+    <!-- ================= 1: THE CARD ================= -->
+    <section class="floor floor--post" id="card" aria-labelledby="card-h">
+      <div class="wrap post">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">1</span>
+          <h2 id="card-h" data-lines>Put it on the fridge.</h2>
+          <p class="lede">The person who needs the plan most is often the one without the app. So it also comes on paper, in big letters, in English or Bulgarian.</p>
+          <div class="post__actions">
+            <div class="post__lang" role="group" aria-label="Language of the card">
+              <button type="button" class="chip" data-lang="en" aria-pressed="true">English</button>
+              <button type="button" class="chip" data-lang="bg" aria-pressed="false" lang="bg">Български</button>
+            </div>
+            <button type="button" class="btn" data-card="print">Print the card</button>
+            <button type="button" class="btn btn--line" data-card="png">Save as picture</button>
+            <button type="button" class="btn btn--line" data-card="ics">Add to calendar</button>
+            <button type="button" class="btn btn--line" data-card="link">Copy a link</button>
+          </div>
+          <p class="post__status" role="status"></p>
+        </header>
+        <div class="post__box">
+          <div class="mailbox" aria-hidden="true"><span class="mailbox__slot"></span><span class="mailbox__name">Ajar</span></div>
+          <article class="rx" id="rx" aria-label="Your window card"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= G: PROOF ================= -->
+    <section class="floor floor--hall" id="proof" aria-labelledby="proof-h">
+      <div class="wrap">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">G</span>
+          <h2 id="proof-h" data-lines>Would it have helped?</h2>
+          <p class="lede">We replayed <b data-bt="rows"></b> room-days of real weather in <b data-bt="cities"></b> cities and let the plan compete with ordinary habits. These are results of our model, not measurements in real rooms.</p>
+        </header>
+        <div class="board">
+          <article class="pin pin--wide" data-bars="dust"></article>
+          <article class="pin pin--wide" data-bars="heat"></article>
+          <article class="pin pin--note">
+            <h3>When it does not help</h3>
+            <ul>
+              <li>On clean, mild days there is little to gain. Open the window and enjoy it.</li>
+              <li>In a heatwave no window is enough. On <b data-bt="stillHot"></b> of hot days the room stayed above the 24° that WHO advises for the night.</li>
+              <li>With a badly wrong forecast, one of the three habits did better on <b data-bt="spoiled"></b> of days.</li>
+            </ul>
+          </article>
+          <article class="pin pin--note">
+            <h3>What it does not know</h3>
+            <ul>
+              <li>Your street. The air forecast covers squares of about 11 km in Europe and 45 km elsewhere. A busy road is worse.</li>
+              <li>Your cooking, smoking or candles. Open the window for those, whatever the plan says.</li>
+              <li>Your body. This is an estimate, not medical advice.</li>
+            </ul>
+          </article>
+          <article class="pin pin--wide pin--table" data-cities></article>
+          <div class="pins">
+          <article class="pin pin--blue">
+            <h3>Who could hand it out</h3>
+            <ul>
+              <li>A family doctor or a lung nurse, with the inhaler.</li>
+              <li>A pharmacy, on smog days, printed for the whole district.</li>
+              <li>A city, next to its heat and smog warnings.</li>
+            </ul>
+            <p>It costs nothing to run: no server, no accounts, no sensors.</p>
+          </article>
+          <article class="pin">
+            <h3>What comes next</h3>
+            <p>Cheap sensors in thirty real bedrooms, for one winter. They would show how far off the model is, and which homes it does not fit.</p>
+          </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= B: BOILER ROOM ================= -->
+    <section class="floor floor--boiler" id="boiler" aria-labelledby="boiler-h">
+      <div class="pipes" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">B</span>
+          <h2 id="boiler-h" data-lines>How the building works.</h2>
+          <p class="lede">No black box. Four steps, all published science, all open code.</p>
+        </header>
+        <ol class="works">
+          <li><h3>What is outside</h3><p>Hourly dust, traffic fumes, ozone, temperature, wind and sun for any place on Earth, from Open-Meteo and the Copernicus air model.</p></li>
+          <li><h3>What gets in</h3><p>Wind and warmth push air through the opening. The formula was fitted to 33 measurements on real buildings.</p><code>Q = ½ A √(0.001 U² + 0.0035 h ΔT + 0.01)</code></li>
+          <li><h3>What stays</h3><p>Every five minutes the room gains air, loses dust to its surfaces, warms its walls and collects what people breathe out.</p><code>dC/dt = a P C<sub>out</sub> − (a + k) C</code></li>
+          <li><h3>What you can do</h3><p>The planner tries thousands of combinations and keeps the one that is easiest on the people inside. It never asks anyone to get up at 3 am.</p></li>
+        </ol>
+        <details class="sources"><summary>Every source and every number</summary><div class="sources__list"></div></details>
+      </div>
+    </section>
+
+    <!-- ================= INTERCOM ================= -->
+    <section class="floor floor--door" id="ask" aria-labelledby="ask-h">
+      <div class="wrap ask">
+        <header class="head">
+          <span class="plate plate--floor" aria-hidden="true">?</span>
+          <h2 id="ask-h" data-lines>Ring and ask.</h2>
+          <div class="ask__window" aria-hidden="true"></div>
+        </header>
+        <div class="intercom"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= STREET AT NIGHT ================= -->
+  <footer class="night">
+    <div class="night__stars" aria-hidden="true"></div>
+    <div class="night__copy">
+      <p>Air moves. So should your window.</p>
+      <a class="btn btn--lamp" href="#roof">Back up to the roof</a>
+    </div>
+    <div class="night__block" aria-hidden="true"></div>
+    <div class="night__street">
+      <p>Ajar was made for HackTheCure 2026, Environmental Development.</p>
+      <p><a href="https://github.com/Viktor-Nedev/ajar">Code on GitHub</a> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> <a href="https://atmosphere.copernicus.eu/">Air data: CAMS ENSEMBLE, Copernicus</a></p>
+      <p>An estimate from a model. Not a medical device and not medical advice.</p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Ajar works out your plan in the browser, so it needs JavaScript.</p></noscript>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

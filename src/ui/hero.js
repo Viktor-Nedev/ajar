@@ -1,0 +1,182 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
+import { buildCity, buildStars, buildStreet } from './city.js';
+import { buildHouse, drawHouse, markHour, pad, STATE_NAMES, stopTour } from './facade.js';
+import { setSky, skyFor } from './sky.js';
+import { makeSmog } from './smog.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+let stage; let smog; let sun;
+
+export function initHero({ reduced }) {
+  stage = $('.hero__stage');
+  buildStars($('.sky__stars'));
+  buildCity($('.city'));
+  buildStreet($('.street'));
+  buildHouse($('.house'));
+  smog = makeSmog($('.smog'), { max: innerWidth < 860 ? 170 : 420, still: reduced });
+  sun = $('.sun');
+  initSun();
+  initBell();
+  subscribe((s, change) => {
+    if (change === 'loading') { status('Looking out of the window there…'); return; }
+    if (change === 'day' || change === 'plan') { drawHouse(stage); describePlace(); }
+    if (change !== 'ready') showHour(change === 'day');
+    if (change === 'ready') describePlace();
+  });
+  if (!reduced) { initZoom(); initParallax(); }
+}
+
+/** Move the whole scene to the chosen hour. */
+function showHour(instant) {
+  const { plan, hour } = state;
+  const w = plan.day.hours[hour];
+  setSky(stage, w, { instant });
+  smog.set(w, skyFor(w).dark > 0.5);
+  markHour(stage);
+  const t = hour / 23;
+  sun.style.setProperty('--p', t.toFixed(4));
+  sun.style.setProperty('--arc', Math.sin(Math.PI * t).toFixed(4));
+  sun.classList.toggle('is-late', t > 0.8);
+  sun.setAttribute('aria-valuenow', hour);
+  sun.setAttribute('aria-valuetext', `${pad(w.clock)}:00, ${STATE_NAMES[plan.positions[hour]]}`);
+  $('.sun__tag').textContent = `${pad(w.clock)}:00`;
+  const step = state.steps.find((s) => hour >= s.from && hour < s.to);
+  $('.now__hour b').textContent = `${pad(w.clock)}:00`;
+  $('.now__title').textContent = STATE_NAMES[plan.positions[hour]];
+  $('.now__why').textContent = step.text;
+  $('[data-now="out"]').textContent = `${Math.round(w.pm25)} µg/m³`;
+  $('[data-now="in"]').textContent = `${Math.round(plan.run.hours[hour].pm25)} µg/m³`;
+  $('[data-now="temp"]').textContent = `${Math.round(w.temp)}°`;
+}
+
+const status = (text) => { $('.hero__status').textContent = text; };
+let guessed = false;
+export function setGuessed(value) { guessed = value; describePlace(); }
+
+function describePlace() {
+  const { place, live, savedId } = state;
+  document.querySelectorAll('[data-place]').forEach((el) => { el.textContent = place.name; });
+  if (live) {
+    const where = [place.name, place.region].filter(Boolean).join(', ');
+    status(guessed ? `${where}, the next 24 hours. We guessed the city from your clock.` : `${where}, the next 24 hours from now.`);
+  } else {
+    const day = SAVED_DAYS.find((d) => d.id === savedId);
+    status(`${place.name}, ${day.date}. A real day from the archive.`);
+  }
+}
+
+function initSun() {
+  const path = $('.sun-path');
+  const follow = (event) => {
+    const box = path.getBoundingClientRect();
+    setHour(Math.min(23, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * 23))));
+  };
+  sun.addEventListener('pointerdown', (event) => { stopTour(); sun.setPointerCapture(event.pointerId); follow(event); });
+  sun.addEventListener('pointermove', (event) => { if (sun.hasPointerCapture(event.pointerId)) follow(event); });
+  sun.addEventListener('keydown', (event) => {
+    const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 6, PageDown: -6 }[event.key];
+    const to = event.key === 'Home' ? 0 : event.key === 'End' ? 23 : move ? Math.min(23, Math.max(0, state.hour + move)) : null;
+    if (to === null) return;
+    event.preventDefault(); stopTour(); setHour(to);
+  });
+}
+
+/** The doorbell: type a city, or pick one of the saved days. */
+function initBell() {
+  const form = $('#bell'); const input = $('#place'); const list = $('#places');
+  let options = []; let active = -1; let abort = null; let timer = 0;
+
+  const close = () => { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  const mark = (i) => {
+    active = i;
+    list.querySelectorAll('[role=option]').forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+    if (i >= 0) input.setAttribute('aria-activedescendant', `place-${i}`); else input.removeAttribute('aria-activedescendant');
+  };
+  const show = (title, items) => {
+    options = items; active = -1;
+    list.replaceChildren();
+    const head = Object.assign(document.createElement('li'), { className: 'bell__group', textContent: title });
+    head.setAttribute('role', 'presentation');
+    list.append(head, ...items.map((item, i) => {
+      const li = document.createElement('li');
+      li.id = `place-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      li.append(Object.assign(document.createElement('b'), { textContent: item.name }), Object.assign(document.createElement('span'), { textContent: item.region }));
+      li.addEventListener('pointerdown', (event) => { event.preventDefault(); choose(item); });
+      return li;
+    }));
+    list.hidden = false; input.setAttribute('aria-expanded', 'true');
+  };
+  const savedDays = () => show('Or look at a real day from the archive', SAVED_DAYS.map((d) => ({ name: d.name, region: `${d.title}, ${d.date}`, saved: d.id })));
+
+  async function choose(item) {
+    stopTour(); close(); input.value = item.saved ? '' : item.name; input.blur(); guessed = false;
+    try { await (item.saved ? showSaved(item.saved) : showPlace(item)); } catch { status('No answer from the weather service. Check the connection, or pick a day from the archive.'); }
+  }
+  async function look() {
+    abort?.abort(); abort = new AbortController();
+    const text = input.value.trim();
+    if (text.length < 2) { savedDays(); return []; }
+    try {
+      const places = await searchPlaces(text, { signal: abort.signal });
+      if (places.length) show('Pick your place', places); else { close(); status(`Nobody at home under "${text}". Try the nearest bigger town.`); }
+      return places;
+    } catch (error) {
+      if (error.name !== 'AbortError') { savedDays(); status('Cannot reach the city search right now. The archive days work offline.'); }
+      return [];
+    }
+  }
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(look, 260); });
+  input.addEventListener('focus', () => { stopTour(); if (!input.value.trim()) savedDays(); });
+  input.addEventListener('blur', close);
+  input.addEventListener('keydown', (event) => {
+    if (list.hidden) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const n = options.length; mark((active + (event.key === 'ArrowDown' ? 1 : -1) + n + (active < 0 && event.key === 'ArrowUp' ? 1 : 0)) % n);
+    } else if (event.key === 'Escape') close();
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault(); clearTimeout(timer);
+    if (active >= 0) { choose(options[active]); return; }
+    if (input.value.trim().length < 2) { input.focus(); savedDays(); return; }
+    const places = await look();
+    if (places.length) choose(places[0]);
+  });
+}
+
+/** Scrolling flies the camera into the dustiest window of the day. */
+function initZoom() {
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 861px)', () => {
+    const house = $('.house');
+    let origin = '50% 50%';
+    const aim = () => {
+      if (!state.plan) return;
+      const hours = state.plan.day.hours.slice(0, 24);
+      const worst = hours.reduce((a, w, i) => (w.pm25 > hours[a].pm25 ? i : a), 0);
+      const win = stage.querySelectorAll('.win')[worst];
+      let x = win.offsetWidth / 2; let y = win.offsetHeight / 2;
+      for (let el = win; el && el !== house; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+      origin = `${x}px ${y}px`;
+    };
+    const timeline = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: aim } });
+    timeline.to('.hero__copy, .now, .hero__title, .sun', { autoAlpha: 0, y: -60, duration: 0.28, stagger: 0.03, ease: 'power1.in' }, 0)
+      .fromTo(house, { scale: 1, x: 0, transformOrigin: () => { aim(); return origin; } }, { scale: 7, x: () => -(house.offsetLeft + house.offsetWidth / 2 - innerWidth / 2) * 0.9, duration: 0.9, ease: 'power2.in', force3D: false }, 0.08)
+      .to('.city', { scale: 1.5, y: 60, transformOrigin: '70% 100%', duration: 0.9, ease: 'power2.in' }, 0.08)
+      .to('.street', { yPercent: 160, duration: 0.6, ease: 'power2.in' }, 0.12)
+      .to('.hero__wash', { opacity: 1, duration: 0.22, ease: 'none' }, 0.78);
+    return () => timeline.kill();
+  });
+  subscribe((_, change) => { if (change === 'day') ScrollTrigger.refresh(); });
+}
+
+function initParallax() {
+  if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)').matches) return;
+  const layers = [...document.querySelectorAll('.city [data-depth]')].map((el) => ({ depth: Number(el.dataset.depth), to: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }) }));
+  stage.addEventListener('pointermove', (event) => {
+    const n = event.clientX / innerWidth - 0.5;
+    layers.forEach((l) => l.to(-n * l.depth * 90));
+  });
+}

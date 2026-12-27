@@ -1,0 +1,51 @@
+import '@fontsource-variable/sofia-sans';
+import '@fontsource-variable/sofia-sans-condensed';
+import '@fontsource-variable/sofia-sans-extra-condensed';
+import '@fontsource-variable/caveat';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/scene.css';
+import './styles/sections.css';
+import './styles/lower.css';
+import './styles/print.css';
+
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { begin, state, subscribe } from './store.js';
+import { holdScroll, initReveals, initScroll, openShutters, reduced } from './ui/motion.js';
+import { initHero, setGuessed } from './ui/hero.js';
+import { startTour } from './ui/facade.js';
+import { initLift } from './ui/lift.js';
+import { initSash } from './ui/sash.js';
+import { initDoors } from './ui/doors.js';
+import { initFlat } from './ui/flat.js';
+import { initCard } from './ui/card.js';
+import { initProof } from './ui/proof.js';
+import { initIntercom } from './ui/intercom.js';
+import { initFinale } from './ui/finale.js';
+
+history.scrollRestoration = 'manual';
+initScroll();
+initHero({ reduced });
+initLift();
+initSash();
+initDoors();
+initFlat();
+initCard();
+initProof();
+initIntercom();
+initFinale();
+
+const firstPlan = new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); done(); } }); });
+const started = begin();
+
+openShutters(firstPlan).then(() => {
+  holdScroll(false);
+  initReveals();
+  ScrollTrigger.refresh();
+  if (!reduced && scrollY < 80) startTour();
+});
+
+started.then(({ guessed, offline }) => {
+  setGuessed(Boolean(guessed));
+  if (offline) document.querySelector('.hero__status').textContent = `No connection to the weather service, so here is a real day from the archive: ${state.place.name}, 30 January 2026.`;
+});
