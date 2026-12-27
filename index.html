@@ -74,11 +74,11 @@
 
         <div class="hero__copy">
           <p class="hero__tagline">The right hour to open a&nbsp;window.</p>
-          <p class="hero__sub">Dust, heat and stale air change by the hour. Ajar works out what happens <em>inside</em> your room and tells you when to open the window and when to shut it.</p>
+          <p class="hero__sub">Ajar works out the air <em>inside</em> your room, hour by hour, and tells you when to open the window and when to shut it.</p>
           <form class="bell" id="bell" role="search" autocomplete="off">
-            <label for="place">Your city</label>
+            <label class="sr" for="place">Your city</label>
             <div class="bell__row">
-              <input id="place" name="place" type="text" placeholder="Toronto, Sofia, Delhi…" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" enterkeyhint="search" />
+              <input id="place" name="place" type="text" placeholder="Your city, like Sofia" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" enterkeyhint="search" />
               <button class="bell__button" type="submit"><span>Show my day</span></button>
             </div>
             <ul class="bell__list" id="places" role="listbox" aria-label="Places" hidden></ul>
@@ -95,7 +95,6 @@
             <div><dt>Outside</dt><dd data-now="temp"></dd></div>
           </dl>
         </aside>
-        <div class="hero__wash" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -135,7 +134,6 @@
           <li class="fact"><b data-count-to="90" data-suffix="%">90%</b><p>of their time is what Americans spend indoors. Air apps describe the other 10.</p><cite><a href="https://www.epa.gov/report-environment/indoor-air-quality">US EPA</a></cite></li>
         </ul>
       </div>
-      <div class="ledge" aria-hidden="true"></div>
     </section>
 
     <!-- ================= 3: THE NEIGHBOURS ================= -->
@@ -182,7 +180,6 @@
           <div class="versus"></div>
         </div>
       </div>
-      <div class="ledge ledge--in" aria-hidden="true"></div>
     </section>
 
     <!-- ================= 1: THE CARD ================= -->
@@ -220,43 +217,47 @@
           <p class="lede">We replayed <b data-bt="rows"></b> room-days of real weather in <b data-bt="cities"></b> cities and let the plan compete with ordinary habits. These are results of our model, not measurements in real rooms.</p>
         </header>
         <div class="board">
-          <article class="pin pin--wide" data-bars="dust"></article>
-          <article class="pin pin--wide" data-bars="heat"></article>
-          <article class="pin pin--note">
-            <h3>When it does not help</h3>
-            <ul>
-              <li>On clean, mild days there is little to gain. Open the window and enjoy it.</li>
-              <li>In a heatwave no window is enough. On <b data-bt="stillHot"></b> of hot days the room stayed above the 24° that WHO advises for the night.</li>
-              <li>With a badly wrong forecast, one of the three habits did better on <b data-bt="spoiled"></b> of days.</li>
-            </ul>
-          </article>
-          <article class="pin pin--note">
-            <h3>What it does not know</h3>
-            <ul>
-              <li>Your street. The air forecast covers squares of about 11 km in Europe and 45 km elsewhere. A busy road is worse.</li>
-              <li>Your cooking, smoking or candles. Open the window for those, whatever the plan says.</li>
-              <li>Your body. This is an estimate, not medical advice.</li>
-            </ul>
-          </article>
-          <article class="pin pin--wide pin--table" data-cities></article>
           <div class="pins">
-          <article class="pin pin--blue">
-            <h3>Who could hand it out</h3>
-            <ul>
-              <li>A family doctor or a lung nurse, with the inhaler.</li>
-              <li>A pharmacy, on smog days, printed for the whole district.</li>
-              <li>A city, next to its heat and smog warnings.</li>
-            </ul>
-            <p>It costs nothing to run: no server, no accounts, no sensors.</p>
-          </article>
-          <article class="pin">
-            <h3>What comes next</h3>
-            <p>Cheap sensors in thirty real bedrooms, for one winter. They would show how far off the model is, and which homes it does not fit.</p>
-          </article>
-          <article class="pin pin--lost" aria-hidden="true">
-            <b>Lost cat</b><img src="/src/art/lost-cat.webp" alt="" width="291" height="340" loading="lazy" decoding="async" />
-            <p>Black. Sits on roofs.<br />Left through an open window.</p>
-          </article>
+            <article class="pin pin--wide" data-bars="dust"></article>
+            <article class="pin pin--note">
+              <h3>When it does not help</h3>
+              <ul>
+                <li>On clean, mild days there is little to gain. Open the window and enjoy it.</li>
+                <li>In a heatwave no window is enough. On <b data-bt="stillHot"></b> of hot days the room stayed above the 24° that WHO advises for the night.</li>
+                <li>With a badly wrong forecast, one of the three habits did better on <b data-bt="spoiled"></b> of days.</li>
+              </ul>
+            </article>
+            <article class="pin pin--blue">
+              <h3>Who could hand it out</h3>
+              <ul>
+                <li>A family doctor or a lung nurse, with the inhaler.</li>
+                <li>A pharmacy, on smog days, printed for the whole district.</li>
+                <li>A city, next to its heat and smog warnings.</li>
+              </ul>
+              <p>It costs nothing to run: no server, no accounts, no sensors.</p>
+            </article>
+          </div>
+          <div class="pins">
+            <article class="pin pin--wide" data-bars="heat"></article>
+            <article class="pin pin--note">
+              <h3>What it does not know</h3>
+              <ul>
+                <li>Your street. The air forecast covers squares of about 11 km in Europe and 45 km elsewhere. A busy road is worse.</li>
+                <li>Your cooking, smoking or candles. Open the window for those, whatever the plan says.</li>
+                <li>Your body. This is an estimate, not medical advice.</li>
+              </ul>
+            </article>
+            <article class="pin">
+              <h3>What comes next</h3>
+              <p>Cheap sensors in thirty real bedrooms, for one winter. They would show how far off the model is, and which homes it does not fit.</p>
+            </article>
+          </div>
+          <div class="pins pins--last">
+            <article class="pin pin--wide pin--table" data-cities></article>
+            <article class="pin pin--lost" aria-hidden="true">
+              <b>Lost cat</b><img src="/src/art/lost-cat.webp" alt="" width="291" height="340" loading="lazy" decoding="async" />
+              <p>Black. Sits on roofs.<br />Left through an open window.</p>
+            </article>
           </div>
         </div>
       </div>

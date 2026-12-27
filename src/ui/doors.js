@@ -34,8 +34,8 @@ export function initDoors() {
   box.innerHTML = NEIGHBOURS.map((n, i) => `<button type="button" class="door" role="radio" aria-checked="false" data-id="${n.id}" tabindex="${i ? -1 : 0}">
       <span class="door__frame" aria-hidden="true"><span class="door__room">${pic(n.id)}${pic(`${n.id}-2`)}</span>${pic(`case-${n.id}`, 'door__case')}
       <span class="door__leaf" style="background-image:url(${art(`leaf-${n.id}`)})"><b>${i + 7}</b></span></span>
-      <span class="door__name">${n.name}</span><span class="door__about">${n.about}</span>
-      <span class="door__strip" aria-hidden="true">${'<i></i>'.repeat(24)}</span><span class="door__plan">&nbsp;</span></button>`).join('');
+      <span class="door__card"><span class="door__name">${n.name}</span><span class="door__about">${n.about}</span>
+      <span class="door__strip" aria-hidden="true">${'<i></i>'.repeat(24)}</span><span class="door__plan">&nbsp;</span></span></button>`).join('');
   const doors = [...box.children];
 
   const mark = () => {

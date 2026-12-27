@@ -15,6 +15,7 @@ import { holdScroll, initReveals, initScroll, initStillness, openShutters, reduc
 import { unpack } from './ui/art.js';
 import { initHero, setGuessed } from './ui/hero.js';
 import { startTour } from './ui/facade.js';
+import { initSeams } from './ui/seams.js';
 import { initLift } from './ui/lift.js';
 import { initSash } from './ui/sash.js';
 import { initDoors } from './ui/doors.js';
@@ -27,6 +28,7 @@ import { initFinale } from './ui/finale.js';
 history.scrollRestoration = 'manual';
 initScroll();
 initHero({ reduced });
+initSeams();
 initLift();
 initSash();
 initDoors();

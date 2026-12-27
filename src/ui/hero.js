@@ -171,11 +171,10 @@ function initZoom() {
       origin = `${x}px ${y}px`;
     };
     const timeline = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: aim, onUpdate: ({ progress }) => stage.classList.toggle('is-flying', progress > 0.005) } });
-    timeline.to('.hero__copy, .now, .hero__title, .sun', { autoAlpha: 0, y: -60, duration: 0.15, stagger: 0.015, ease: 'power1.in' }, 0)
-      .fromTo(house, { scale: 1, x: 0, transformOrigin: () => { aim(); return origin; } }, { scale: 5.6, x: () => -(house.offsetLeft + house.offsetWidth / 2 - innerWidth / 2) * 0.9, duration: 0.46, ease: 'power2.in', force3D: true }, 0.04)
-      .to('.city', { scale: 1.5, y: 60, transformOrigin: '70% 100%', duration: 0.46, ease: 'power2.in' }, 0.04)
-      .to('.street', { yPercent: 160, duration: 0.3, ease: 'power2.in' }, 0.06)
-      .to('.hero__wash', { opacity: 1, duration: 0.12, ease: 'none' }, 0.37)
+    timeline.to('.hero__copy, .now, .hero__title, .sun', { autoAlpha: 0, y: -60, duration: 0.14, stagger: 0.012, ease: 'power1.in' }, 0)
+      .fromTo(house, { scale: 1, x: 0, transformOrigin: () => { aim(); return origin; } }, { scale: 3.6, x: () => -(house.offsetLeft + house.offsetWidth / 2 - innerWidth / 2) * 0.9, duration: 0.72, ease: 'power1.inOut', force3D: true }, 0.03)
+      .to('.city', { scale: 1.4, y: 60, transformOrigin: '70% 100%', duration: 0.72, ease: 'power1.inOut' }, 0.03)
+      .to('.street', { yPercent: 160, duration: 0.4, ease: 'power2.in' }, 0.05)
       .set({}, {}, 1);
     return () => { timeline.kill(); document.documentElement.classList.remove('has-zoom'); };
   });

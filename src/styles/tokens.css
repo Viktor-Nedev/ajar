@@ -33,7 +33,7 @@
   --body: 'Sofia Sans Variable', system-ui, sans-serif;
   --hand: 'Caveat Variable', cursive;
 
-  --wrap: min(1240px, 100vw - 2 * var(--gutter));
+  --wrap: min(clamp(1240px, 74vw, 1480px), 100vw - 2 * var(--gutter));
   --gutter: clamp(18px, 4.5vw, 72px);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --swing: cubic-bezier(0.34, 1.4, 0.5, 1);

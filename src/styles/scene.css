@@ -1,15 +1,16 @@
 /* ---------- Hero: the building with 24 windows ---------- */
 .hero { height: max(100svh, 640px); position: relative; }
 /* With the zoom, the hero stays put for a while and the next floor slides over it. */
-.has-zoom .hero { height: 230svh; }
-.has-zoom .floor--window { margin-top: -84svh; }
-.has-zoom .floor--window::after { content: ''; position: absolute; inset: -34svh 0 auto; height: calc(34svh + 1px); background: linear-gradient(90deg, rgb(255 255 255 / 0.12), transparent 40%, rgb(98 56 8 / 0.12)), var(--wall); mask-image: linear-gradient(transparent, #000 88%); pointer-events: none; }
+.has-zoom .hero { height: 225svh; }
+.has-zoom .floor--window { margin-top: -100svh; }
 .hero__stage {
   position: sticky; top: 0; height: 100svh; min-height: 640px; overflow: clip; color: var(--sky-ink);
   --t: min(27vw, 37.5svh); --hw: min(43vw, 62svh); --u: calc(var(--hw) / 100); --street: 8svh;
 }
-.sky, .sky__stars, .sky__clouds, .haze, .smog, .hero__wash { position: absolute; inset: 0; }
+.sky, .sky__stars, .sky__clouds, .haze, .smog { position: absolute; inset: 0; }
 .sky { background: #a9ccdf; overflow: hidden; }
+/* The words need a quiet sky, so clouds and birds fade out before they get there. */
+@media (min-width: 861px) { .sky__clouds, .sky__birds { mask-image: linear-gradient(90deg, transparent 36%, #000 52%); } .smog { mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2) 38%, #000 54%); } }
 /* Painted skies on top of each other. sky.js does the same sums to choose the colour of the words. */
 .air { position: absolute; inset: 0; background: 50% 0 / cover no-repeat; }
 .air--day { background-image: url('../art/sky-day.webp'); }
@@ -65,7 +66,8 @@
 .city { position: absolute; inset: auto 0 var(--street); height: 34svh; z-index: 1; pointer-events: none; }
 .layer { position: absolute; left: -4%; width: 108%; bottom: var(--sink, 0); }
 .layer img { display: block; width: 100%; height: auto; }
-.layer--far { --sink: 4svh; } .layer--mid { --sink: -10svh; } .layer--near { --sink: -20.5svh; }
+/* The town stays below the search box: its rows are measured from their tops. */
+.layer--far { --sink: calc(33svh - 27vw); } .layer--mid { --sink: calc(23svh - 26.8vw); } .layer--near { --sink: calc(13svh - 28.4vw); }
 .layer__day { filter: brightness(calc(1 - var(--dark) * 0.62)) saturate(calc(1 - var(--dark) * 0.25)); }
 .layer .layer__lit { position: absolute; inset: 0; height: 100%; opacity: calc(var(--dark) * 0.95); }
 .puff { position: absolute; left: var(--l); top: var(--y); width: 26px; height: 26px; margin: -20px 0 0 -13px; background: url('../art/smoke-1.webp') center / contain no-repeat; opacity: 0; animation: puff 7s linear infinite; animation-delay: var(--w); }
@@ -73,7 +75,6 @@
 @keyframes puff { 0% { transform: scale(0.3); opacity: 0; } 12% { opacity: calc(0.22 + var(--smoke) * 0.62); } 100% { transform: translate(90px, -150px) scale(4) rotate(24deg); opacity: 0; } }
 .haze { z-index: 1; pointer-events: none; opacity: calc(var(--smoke) * 0.92); background: linear-gradient(180deg, transparent 18%, color-mix(in srgb, var(--haze, #a08070) 60%, transparent) 58%, var(--haze, #a08070) 96%); }
 .smog { width: 100%; height: 100%; z-index: 5; pointer-events: none; }
-.hero__wash { opacity: 0; z-index: 9; pointer-events: none; }
 
 /* The house itself */
 .house { position: absolute; right: clamp(92px, 8.4vw, 150px); bottom: calc(var(--street) - 2px); width: var(--hw); z-index: 3; }
@@ -109,7 +110,7 @@
 .house .decor__pipe { left: 0.6%; top: 0; height: 100%; width: calc(var(--u) * 3.4); object-fit: fill; }
 .house .decor__ivy { right: -2.6%; bottom: 0; width: calc(var(--u) * 9); height: auto; transform-origin: 50% 100%; animation: sway 9s ease-in-out infinite; }
 .line { position: absolute; left: 0; width: 100%; } .line svg { position: absolute; width: 100%; height: calc(var(--u) * 5); overflow: visible; }
-.line--1 { top: 27.8%; } .line--2 { top: 74.4%; }
+.line--1 { top: 27.8%; }
 .house .washing { top: calc(var(--sag) * var(--u) * 1.7 - var(--u) * 0.7); height: calc(var(--u) * 6.4); width: auto; transform-origin: 50% 0; animation: wash 4.2s ease-in-out infinite; animation-delay: var(--w); }
 .house__windows { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, 1fr); column-gap: calc(var(--u) * 4.2); row-gap: calc(var(--u) * 5.6); }
 .house__base { position: relative; height: calc(var(--u) * 22.6); margin: 0 calc(var(--u) * -1.2); z-index: 2; pointer-events: none; }
@@ -184,8 +185,7 @@
 .bell__list li b { white-space: nowrap; } .bell__list li span { color: var(--ink-2); font-size: 1rem; }
 .bell__list li[aria-selected='true'], .bell__list li:hover { background: var(--lamp); }
 .bell__list .bell__group { font: 750 0.98rem/1 var(--label); color: var(--ink-2); min-height: 0; padding: 12px 16px 6px; cursor: default; background: none; }
-/* On its own slip of paper: it often lies on top of the painted roofs. */
-.hero__status { margin-top: 9px; width: fit-content; max-width: 100%; padding: 3px 10px 2px; border-radius: 6px; background: rgb(251 247 236 / 0.93); color: var(--ink); font-size: 1rem; line-height: 1.35; min-height: 1.35em; }
+.hero__status { margin-top: 12px; font: 700 1.08rem/1.3 var(--label); min-height: 1.3em; }
 .hero__status:empty { visibility: hidden; }
 
 .now { position: absolute; z-index: 6; left: var(--gutter); bottom: calc(var(--street) + 1.6svh); width: min(calc(100vw - var(--hw) - clamp(92px, 8.4vw, 150px) - var(--gutter) - 84px), 720px); background: var(--paper); color: var(--ink); border-radius: 12px; padding: 13px 18px 12px; display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; box-shadow: 0 0 0 3px var(--ink), 0 12px 30px rgb(13 21 48 / 0.32); }
@@ -206,7 +206,7 @@
   .air { background-size: 330% 100%; background-position: 40% 0; }
   .air--day { background-image: url('../art/sky-day-s.webp'); } .air--dusk { background-image: url('../art/sky-dusk-s.webp'); }
   .air--night { background-image: url('../art/sky-night-s.webp'); } .air--smog { background-image: url('../art/sky-smog-s.webp'); }
-  .bird { top: 3%; } .bird:nth-child(2) { top: 4.2%; } .bird:nth-child(3) { top: 2.4%; } .sky__clouds img { scale: 0.6; }
+  .bird { top: 3%; } .bird:nth-child(2) { top: 4.2%; } .bird:nth-child(3) { top: 2.4%; } .sky__clouds img { scale: 0.6; } .sky__clouds { opacity: 0.4; } .smog { opacity: 0.6; }
   .hero__title { position: relative; top: 0; margin-top: 18px; line-height: 0.86; }
   .sun-path { top: calc(18px + var(--t) * 0.0935); right: 46px; }
   .sun { top: calc(var(--arc, 0) * -4px); }
@@ -222,6 +222,5 @@
 }
 @media (max-width: 859px) {
   .hero .puff:nth-of-type(even) { display: none; }
-  .hero__status { font-size: 0.9rem; padding-inline: 8px; letter-spacing: -0.005em; }
   .hero__stage :is(.air, .sky__stars, .sky__clouds > *, .sky__birds, .haze, .layer__day, .layer__lit, .glow, .house__shade), .hero__stage :is(.house__roof, .house__base, .street) img, .hero__stage .house__base::before, .hero__stage .street::before, .hero__stage .street__lamp::after { transition: opacity 0.45s linear, filter 0.45s linear; }
 }

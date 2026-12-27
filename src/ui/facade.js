@@ -25,8 +25,8 @@ const pigeon = (x) => `<span class="pigeon" style="left:${x}%">${pic('pigeon', '
 const ROOF = `${pic('dish', 'roof__dish', now)}${pic('antenna', 'roof__antenna', now)}${pic('roof', 'house__pic', now)}<i class="glow glow--attic"></i>
   ${pic('cat-sit', 'roof__cat', now)}${pigeon(57)}${pigeon(62.5)}${pigeon(69)}<span class="roof__smoke">${puffs([[19.5, 0], [80.8, 0]])}</span>`;
 
-// Two washing lines, a drainpipe and ivy. Places are in hundredths of the house width.
-const LINES = [['M10 0Q36 3.400 62 0', [[1, 18.5], [6, 33.6], [7, 48.4]]], ['M8 0Q50 4.200 92 0', [[4, 17.6], [8, 33.5], [3, 49.2], [2, 63.4], [5, 79.4]]]];
+// A washing line, a drainpipe and ivy. Places are in hundredths of the house width.
+const LINES = [['M10 0Q36 3.400 62 0', [[1, 18.5], [6, 33.6], [7, 48.4]]]];
 const DECOR = `${pic('drainpipe', 'decor__pipe', now)}${pic('ivy', 'decor__ivy', now)}${LINES.map(([d, items], n) => `<div class="line line--${n + 1}"><svg viewBox="0 0 100 5" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fbf3df" stroke-width=".28"/></svg>${items.map(([k, x], i) => pic(`wash-${k}`, 'washing', { ...now, style: `left:${x}%;--sag:${(1 - ((x - 50) / 50) ** 2).toFixed(2)};--w:-${(i * 1.3).toFixed(1)}s` })).join('')}</div>`).join('')}`;
 const BASE = `${pic('ground', 'house__pic', now)}<i class="glow glow--shop"></i><i class="glow glow--shop2"></i>`;
 
