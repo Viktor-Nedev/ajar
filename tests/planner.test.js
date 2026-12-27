@@ -107,7 +107,7 @@ test('profiles only reorder priorities, they never switch a hazard off', () => {
 });
 
 test('after a 10-minute airing the window is shut at ten past, not on the hour', () => {
-  const hours = fakeSeries(() => ({}), 24);
+  const hours = fakeSeries(24);
   const list = stretches(['closed', 'burst', 'closed', 'open'], hours);
   assert.equal(list.length, 4);
   assert.equal(list[2].start, `${list[1].start.slice(0, 2)}:10`);
