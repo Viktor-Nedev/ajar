@@ -73,6 +73,12 @@ export function initReveals() {
   });
 }
 
+/** Loops on floors that nobody can see only cost battery. */
+export function initStillness() {
+  const watch = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)), { rootMargin: '80px' });
+  document.querySelectorAll('main > section, .night').forEach((el) => watch.observe(el));
+}
+
 /** Things that should happen once, when their section comes into view. */
 export function onceVisible(el, fn, margin = '0px 0px -18% 0px') {
   const watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watch.disconnect(); fn(); } }, { rootMargin: margin });

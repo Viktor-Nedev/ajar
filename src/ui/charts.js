@@ -4,9 +4,9 @@ import { setHour, state } from '../store.js';
 import { pad, STATE_NAMES, stopTour } from './facade.js';
 
 const TABS = [
-  { id: 'pm25', name: 'Dust', unit: 'µg/m³', title: 'Fine dust (PM2.5)', line: LIMITS.pm25, lineName: 'WHO, daily average 15', floor: 30, zero: true },
+  { id: 'pm25', name: 'Dust', unit: 'µg/m³', title: 'Fine dust (PM2.5)', line: LIMITS.pm25, lineName: 'WHO daily limit, 15', floor: 30, zero: true },
   { id: 'temp', name: 'Warmth', unit: '°C', title: 'Temperature', line: null, floor: 0 },
-  { id: 'co2', name: 'Stale air', unit: 'ppm', title: 'Carbon dioxide (CO₂)', line: LIMITS.co2Stale, lineName: 'Sleep suffers above 1,150', floor: 1300, zero: true },
+  { id: 'co2', name: 'Stale air', unit: 'ppm', title: 'Carbon dioxide (CO₂)', line: LIMITS.co2Stale, lineName: 'Sleep suffers above', floor: 1300, zero: true },
 ];
 const SERIES = [
   { id: 'out', name: 'Outside', colour: 'var(--series-out)', dash: '' },
@@ -78,7 +78,7 @@ export function initCharts() {
       svg.append(make('path', { d: `M${m.l} ${y(v)}H${W - m.r}`, class: 'chart__grid' }), make('text', { x: m.l - 9, y: y(v) + 5, 'text-anchor': 'end' }, format.format(v)));
     }
     if (tab.line) {
-      svg.append(make('path', { d: `M${m.l} ${y(tab.line)}H${W - m.r}`, class: 'chart__limit' }), make('text', { ...quiet(data, W, H, m, x, y), class: 'chart__limit-name' }, tab.lineName));
+      svg.append(make('path', { d: `M${m.l} ${y(tab.line)}H${W - m.r}`, class: 'chart__limit' }));
     }
     // The window itself, as a band under the lines.
     const cell = (W - m.l - m.r) / 23;
@@ -98,8 +98,8 @@ export function initCharts() {
     const dots = shown.map((s) => { const c = make('circle', { r: 5, fill: s.colour, class: 'chart__dot' }); svg.append(c); return c; });
 
     const tip = Object.assign(document.createElement('div'), { className: 'chart__tip' });
-    const head = document.createElement('figcaption');
-    head.innerHTML = `<b></b><span class="chart__legend">${shown.map((s) => `<span><svg width="24" height="8" aria-hidden="true"><path d="M1 4h22" stroke="${s.colour}" stroke-width="3.500" stroke-dasharray="${s.dash}"/></svg>${s.name}</span>`).join('')}</span>`;
+    const head = document.createElement('div'); head.className = 'chart__head';
+    head.innerHTML = `<b></b><span class="chart__legend">${shown.map((s) => `<span><svg width="24" height="8" aria-hidden="true"><path d="M1 4h22" stroke="${s.colour}" stroke-width="3.500" stroke-dasharray="${s.dash}"/></svg>${s.name}</span>`).join('')}${tab.line ? `<span><svg width="24" height="8" aria-hidden="true"><path d="M1 4h22" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="2 4"/></svg>${tab.lineName}</span>` : ''}</span>`;
     head.firstChild.textContent = `${tab.title}, ${tab.unit}`;
     panel.replaceChildren(head, svg, tip, table(data, shown));
     parts = { svg, cross, dots, tip };
@@ -116,24 +116,6 @@ export function initCharts() {
       event.preventDefault(); stopTour(); setHour(Math.min(23, Math.max(0, state.hour + move)));
     });
     point();
-  }
-
-  /** Somewhere along the limit line where its name does not sit on the curves. */
-  function quiet(data, W, H, m, x, y) {
-    const wide = tab.lineName.length * 7.2; const at = y(tab.line); let best = null;
-    for (const below of [false, true]) {
-      const [top, bottom] = below ? [at + 4, at + 24] : [at - 24, at - 2];
-      if (bottom > H - m.b || top < m.t) continue;
-      for (let left = m.l + 6; left + wide <= W - m.r; left += 12) {
-        let room = Infinity;
-        for (const list of Object.values(data)) for (let i = 0; i < 24; i++) {
-          if (x(i) < left - 34 || x(i) > left + wide + 34) continue;
-          const v = y(list[i]); room = Math.min(room, v < top ? top - v : v > bottom ? v - bottom : -1);
-        }
-        if (!best || room > best.room) best = { room, x: left, y: below ? at + 18 : at - 7 };
-      }
-    }
-    return best ? { x: best.x, y: best.y } : { x: m.l + 6, y: at - 7 };
   }
 
   function table(data, shown) {

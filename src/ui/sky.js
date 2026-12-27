@@ -32,28 +32,28 @@ export function skyFor(hour) {
 let current = null;
 let target = null;
 
-export function paintSky(root, { colors, dark, cloud, smoke, dirt }) {
-  const s = root.style;
-  colors.forEach((c, i) => s.setProperty(`--sky-${i + 1}`, css(c)));
-  s.setProperty('--dark', dark.toFixed(3));
-  s.setProperty('--cloud', cloud.toFixed(3));
-  s.setProperty('--smoke', smoke.toFixed(3));
-  s.setProperty('--haze', css(dirt));
-  // Far roofs melt into the horizon, near ones keep their own colour.
-  s.setProperty('--city-far', css(mix(colors[2], mix(hex('#5d7fa0'), hex('#1a2550'), dark), 0.38)));
-  s.setProperty('--city-mid', css(mix(colors[2], mix(hex('#58708c'), hex('#141d42'), dark), 0.66)));
-  s.setProperty('--city-near', css(mix(colors[2], mix(hex('#3f526e'), hex('#0e1634'), dark), 0.86)));
+/** Hands the colours to the given elements only. Setting them higher up would restyle every window on every frame. */
+export function paintSky(roots, { colors, dark, cloud, smoke, dirt }) {
+  const values = {
+    '--sky-1': css(colors[0]), '--sky-2': css(colors[1]), '--sky-3': css(colors[2]),
+    '--dark': dark.toFixed(3), '--cloud': cloud.toFixed(3), '--smoke': smoke.toFixed(3), '--haze': css(dirt),
+    // Far roofs melt into the horizon, near ones keep their own colour.
+    '--city-far': css(mix(colors[2], mix(hex('#5d7fa0'), hex('#1a2550'), dark), 0.38)),
+    '--city-mid': css(mix(colors[2], mix(hex('#58708c'), hex('#141d42'), dark), 0.66)),
+    '--city-near': css(mix(colors[2], mix(hex('#3f526e'), hex('#0e1634'), dark), 0.86)),
+  };
+  for (const root of roots) for (const [name, value] of Object.entries(values)) root.style.setProperty(name, value);
 }
 
 /** Slide the sky towards the given hour. Text ink flips at once, whichever reads better. */
-export function setSky(root, hour, { instant = false } = {}) {
+export function setSky(root, parts, hour, { instant = false } = {}) {
   target = skyFor(hour);
   const behindText = mix(target.colors[0], target.colors[1], 0.7);
   root.style.setProperty('--sky-ink', css(contrast(INK, behindText) >= contrast(CREAM, behindText) ? INK : CREAM));
   root.classList.toggle('is-night', hour.sun.altitude < -2);
-  if (instant || !current) { current = structuredClone(target); paintSky(root, current); return; }
+  if (instant || !current) { current = structuredClone(target); paintSky(parts, current); return; }
   if (!setSky.running) { setSky.running = true; gsap.ticker.add(step); }
-  setSky.root = root;
+  setSky.parts = parts;
 }
 
 function step(_, delta) {
@@ -64,5 +64,5 @@ function step(_, delta) {
   for (const key of ['dark', 'cloud', 'smoke']) { current[key] = lerp(current[key], target[key], t); far = Math.max(far, Math.abs(current[key] - target[key])); }
   far = Math.max(far, ...current.colors.flatMap((c, i) => c.map((x, j) => Math.abs(x - target.colors[i][j]) / 255)));
   if (far < 0.004) { current = structuredClone(target); setSky.running = false; gsap.ticker.remove(step); }
-  paintSky(setSky.root, current);
+  paintSky(setSky.parts, current);
 }

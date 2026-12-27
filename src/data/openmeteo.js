@@ -108,6 +108,13 @@ export async function searchPlaces(name, { signal, count = 6 } = {}) {
   }));
 }
 
+/** What the people who live there call it: "Plovdiv" is "Пловдив" on a Bulgarian card. */
+export async function localName(place, language) {
+  const data = await getJson(query(PLACES, { name: place.name, count: 10, language, format: 'json' }));
+  const near = (data.results ?? []).find((r) => Math.abs(r.latitude - place.lat) < 0.15 && Math.abs(r.longitude - place.lon) < 0.15);
+  return near?.name ?? null;
+}
+
 /** Index of the hour we are in now. */
 export function hourIndex(series, unixNow) {
   const i = series.findIndex((h) => h.t + 3600 > unixNow);

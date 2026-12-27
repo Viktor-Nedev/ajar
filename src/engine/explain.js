@@ -12,9 +12,10 @@ export function stretches(positions, hours) {
     if (last && last.position === position && position !== 'burst') last.to = i + 1;
     else list.push({ position, from: i, to: i + 1 });
   });
-  return list.map((s) => ({
+  return list.map((s, i) => ({
     ...s,
-    start: pad(hours[s.from].clock),
+    // A 10-minute airing ends at ten past, so the window is shut from then on.
+    start: list[i - 1]?.position === 'burst' && s.position === 'closed' ? `${pad(hours[s.from - 1].clock).slice(0, 2)}:10` : pad(hours[s.from].clock),
     end: pad(hours[s.to]?.clock ?? (hours[s.to - 1].clock + 1) % 24),
     hours: s.to - s.from,
   }));

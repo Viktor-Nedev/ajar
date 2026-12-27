@@ -10,11 +10,11 @@ const KEY = 'ajar:v1';
 const saved = import.meta.glob('./data/replay/*.json');
 
 export const SAVED_DAYS = [
-  { id: 'toronto', name: 'Toronto', title: 'Smoky July day', date: '18 July 2026' },
-  { id: 'sofia', name: 'Sofia', title: 'Winter evening smog', date: '30 January 2026' },
-  { id: 'athens', name: 'Athens', title: 'August heatwave', date: '23 August 2026' },
-  { id: 'krakow', name: 'Kraków', title: 'Frost and coal smoke', date: '19 January 2026' },
-  { id: 'delhi', name: 'Delhi', title: 'Heavy winter smog', date: '17 January 2026' },
+  { id: 'toronto', name: 'Toronto', bg: 'Торонто', title: 'Smoky July day', date: '18 July 2026' },
+  { id: 'sofia', name: 'Sofia', bg: 'София', title: 'Winter evening smog', date: '30 January 2026' },
+  { id: 'athens', name: 'Athens', bg: 'Атина', title: 'August heatwave', date: '23 August 2026' },
+  { id: 'krakow', name: 'Kraków', bg: 'Краков', title: 'Frost and coal smoke', date: '19 January 2026' },
+  { id: 'delhi', name: 'Delhi', bg: 'Делхи', title: 'Heavy winter smog', date: '17 January 2026' },
 ];
 
 export const state = {
@@ -116,13 +116,14 @@ export async function begin() {
   state.settings = cleanSettings(link ? link.settings : memory.settings);
   await showSaved(link?.day ?? 'sofia'); // something real on the walls before the network answers
   if (link?.day) return { guessed: false };
+  const mine = request;
   try {
     const known = link?.place ?? (memory.place && Number.isFinite(memory.place.lat) && Number.isFinite(memory.place.lon) ? memory.place : null);
     const place = known ?? await guessPlace();
-    if (!place) return { guessed: false };
-    await showPlace(place);
-    return { guessed: !known };
-  } catch { return { offline: true }; }
+    if (!place || mine !== request) return { guessed: false }; // the visitor was faster than our guess
+    const shown = await showPlace(place);
+    return { guessed: shown && !known };
+  } catch { return { offline: request - mine < 2 && !state.live && state.savedId === 'sofia' }; }
 }
 
 export { DEFAULTS, searchPlaces };

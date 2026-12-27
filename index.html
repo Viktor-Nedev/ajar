@@ -61,6 +61,7 @@
         <div class="house">
           <div class="house__roof" aria-hidden="true"></div>
           <div class="house__wall">
+            <div class="house__shade" aria-hidden="true"></div>
             <div class="house__decor" aria-hidden="true"></div>
             <div class="house__windows" role="group" aria-label="The next 24 hours, one window for each"></div>
           </div>
@@ -101,7 +102,7 @@
       <div class="wrap">
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">4</span>
-          <h2 id="window-h" data-lines>Same window. <span data-fact="times">Ten</span> times the dust.</h2>
+          <h2 id="window-h" data-lines>Same window.<br /><span data-fact="times">Ten</span> times the dust.</h2>
           <p class="lede">On 30 January 2026 the air over Sofia held <b data-fact="low">10</b> µg/m³ of fine dust in the afternoon and <b data-fact="high">107</b> in the evening. Pull the window open and watch what the room gets.</p>
         </header>
 
@@ -140,7 +141,7 @@
       <div class="wrap">
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">3</span>
-          <h2 id="neighbours-h" data-lines>One building. Four different days.</h2>
+          <h2 id="neighbours-h" data-lines>One building.<br />Four different days.</h2>
           <p class="lede">The same air is not the same risk for everyone. Ring a bell, and the plan for <b data-place>your city</b> is worked out again for whoever opens.</p>
         </header>
         <div class="doors" role="radiogroup" aria-label="Whose plan do you want to see?"></div>
@@ -174,9 +175,9 @@
           </div>
           <div class="result__chart">
             <div class="tabs" role="tablist" aria-label="What to show"></div>
-            <figure class="chart" id="chart-panel" role="tabpanel"></figure>
-            <div class="versus"></div>
+            <div class="chart" id="chart-panel" role="tabpanel"></div>
           </div>
+          <div class="versus"></div>
         </div>
       </div>
       <div class="ledge ledge--in" aria-hidden="true"></div>
@@ -249,6 +250,10 @@
           <article class="pin">
             <h3>What comes next</h3>
             <p>Cheap sensors in thirty real bedrooms, for one winter. They would show how far off the model is, and which homes it does not fit.</p>
+          </article>
+          <article class="pin pin--lost" aria-hidden="true">
+            <b>Lost cat</b><svg viewBox="0 0 70 70"><path d="M14 70c-5-24 4-36 17-36s22 12 17 36z" fill="#1c1a24"/><circle cx="31" cy="25" r="14" fill="#1c1a24"/><path d="M18 18l1-16 12 10zM44 18l-1-16-12 10z" fill="#1c1a24"/><circle cx="26" cy="24" r="2.400" fill="#ffd257"/><circle cx="36" cy="24" r="2.400" fill="#ffd257"/><path d="M46 64c20 2 22-14 16-26" fill="none" stroke="#1c1a24" stroke-width="7" stroke-linecap="round"/></svg>
+            <p>Black. Sits on roofs.<br />Left through an open window.</p>
           </article>
           </div>
         </div>

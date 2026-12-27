@@ -39,7 +39,7 @@ export function initDoors() {
   const box = document.querySelector('.doors');
   box.innerHTML = NEIGHBOURS.map((n, i) => `<button type="button" class="door" role="radio" aria-checked="false" data-id="${n.id}" style="--door:${n.colour}" tabindex="${i ? -1 : 0}">
       <span class="door__frame"><span class="door__room" aria-hidden="true"><svg viewBox="0 0 240 330">${PEOPLE[n.id]}</svg></span>
-      <span class="door__leaf" aria-hidden="true"><i></i><i></i><b>${i + 7}</b><u></u></span><span class="door__bell" aria-hidden="true"></span></span>
+      <span class="door__leaf" aria-hidden="true"><i></i><i></i><b>${i + 7}</b><u></u></span></span>
       <span class="door__name">${n.name}</span><span class="door__about">${n.about}</span>
       <span class="door__strip" aria-hidden="true">${'<i></i>'.repeat(24)}</span><span class="door__plan">&nbsp;</span></button>`).join('');
   const doors = [...box.children];

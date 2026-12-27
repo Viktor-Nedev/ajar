@@ -27,7 +27,7 @@ await Promise.all(sizes.map(async (size) => {
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${out}/${size}-${String(i).padStart(2, '0')}.png` });
   }
-  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const sideways = await page.evaluate((w) => Math.max(document.documentElement.scrollWidth, innerWidth) - w, width);
   console.log(size, 'height', total + height, 'sideways', sideways, problems.length ? problems : 'no problems');
 }));
 await browser.close();

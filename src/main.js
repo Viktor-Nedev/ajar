@@ -11,7 +11,7 @@ import './styles/print.css';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { begin, state, subscribe } from './store.js';
-import { holdScroll, initReveals, initScroll, openShutters, reduced } from './ui/motion.js';
+import { holdScroll, initReveals, initScroll, initStillness, openShutters, reduced } from './ui/motion.js';
 import { initHero, setGuessed } from './ui/hero.js';
 import { startTour } from './ui/facade.js';
 import { initLift } from './ui/lift.js';
@@ -41,6 +41,7 @@ const started = begin();
 openShutters(firstPlan).then(() => {
   holdScroll(false);
   initReveals();
+  initStillness();
   ScrollTrigger.refresh();
   if (!reduced && scrollY < 80) startTour();
 });

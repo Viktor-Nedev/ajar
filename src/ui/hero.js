@@ -7,7 +7,7 @@ import { setSky, skyFor } from './sky.js';
 import { makeSmog } from './smog.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-let stage; let smog; let sun;
+let stage; let painted; let smog; let sun;
 
 export function initHero({ reduced }) {
   stage = $('.hero__stage');
@@ -15,6 +15,7 @@ export function initHero({ reduced }) {
   buildCity($('.city'));
   buildStreet($('.street'));
   buildHouse($('.house'));
+  painted = stage.querySelectorAll('.sky, .sun-path, .city, .haze, .house__roof, .house__shade, .house__base, .street');
   smog = makeSmog($('.smog'), { max: innerWidth < 860 ? 170 : 420, still: reduced });
   sun = $('.sun');
   initSun();
@@ -32,7 +33,7 @@ export function initHero({ reduced }) {
 function showHour(instant) {
   const { plan, hour } = state;
   const w = plan.day.hours[hour];
-  setSky(stage, w, { instant });
+  setSky(stage, painted, w, { instant });
   smog.set(w, skyFor(w).dark > 0.5);
   markHour(stage);
   const t = hour / 23;
@@ -151,6 +152,7 @@ function initZoom() {
   const mm = gsap.matchMedia();
   mm.add('(min-width: 861px)', () => {
     const house = $('.house');
+    document.documentElement.classList.add('has-zoom');
     let origin = '50% 50%';
     const aim = () => {
       if (!state.plan) return;
@@ -161,13 +163,14 @@ function initZoom() {
       for (let el = win; el && el !== house; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
       origin = `${x}px ${y}px`;
     };
-    const timeline = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: aim } });
-    timeline.to('.hero__copy, .now, .hero__title, .sun', { autoAlpha: 0, y: -60, duration: 0.28, stagger: 0.03, ease: 'power1.in' }, 0)
-      .fromTo(house, { scale: 1, x: 0, transformOrigin: () => { aim(); return origin; } }, { scale: 7, x: () => -(house.offsetLeft + house.offsetWidth / 2 - innerWidth / 2) * 0.9, duration: 0.9, ease: 'power2.in', force3D: false }, 0.08)
-      .to('.city', { scale: 1.5, y: 60, transformOrigin: '70% 100%', duration: 0.9, ease: 'power2.in' }, 0.08)
-      .to('.street', { yPercent: 160, duration: 0.6, ease: 'power2.in' }, 0.12)
-      .to('.hero__wash', { opacity: 1, duration: 0.22, ease: 'none' }, 0.78);
-    return () => timeline.kill();
+    const timeline = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: aim, onUpdate: ({ progress }) => stage.classList.toggle('is-flying', progress > 0.005) } });
+    timeline.to('.hero__copy, .now, .hero__title, .sun', { autoAlpha: 0, y: -60, duration: 0.15, stagger: 0.015, ease: 'power1.in' }, 0)
+      .fromTo(house, { scale: 1, x: 0, transformOrigin: () => { aim(); return origin; } }, { scale: 5.6, x: () => -(house.offsetLeft + house.offsetWidth / 2 - innerWidth / 2) * 0.9, duration: 0.46, ease: 'power2.in', force3D: true }, 0.04)
+      .to('.city', { scale: 1.5, y: 60, transformOrigin: '70% 100%', duration: 0.46, ease: 'power2.in' }, 0.04)
+      .to('.street', { yPercent: 160, duration: 0.3, ease: 'power2.in' }, 0.06)
+      .to('.hero__wash', { opacity: 1, duration: 0.12, ease: 'none' }, 0.37)
+      .set({}, {}, 1);
+    return () => { timeline.kill(); document.documentElement.classList.remove('has-zoom'); };
   });
   subscribe((_, change) => { if (change === 'day') ScrollTrigger.refresh(); });
 }

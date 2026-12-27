@@ -28,9 +28,12 @@ code { font: 600 0.95em/1.4 ui-monospace, 'Cascadia Code', Consolas, monospace; 
 .noscript { position: fixed; inset: auto 12px 12px; background: var(--paper); padding: 14px; z-index: 300; }
 
 .grain {
-  position: fixed; inset: -60px; z-index: 90; pointer-events: none; opacity: 0.1; mix-blend-mode: multiply;
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* Floors out of sight hold still */
+.is-away, .is-away *, .is-away *::before, .is-away *::after { animation-play-state: paused !important; }
 
 /* Enamel house-number plate, the voice of every number on the page */
 .plate {

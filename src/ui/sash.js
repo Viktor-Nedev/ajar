@@ -110,7 +110,7 @@ export async function initSash() {
 
   // Specks of dust, in scene coordinates.
   const N = 300;
-  const specks = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 1.5 + Math.random() * 2.6, in: false, on: false, a: 0, p: Math.random() * 7 }));
+  const specks = Array.from({ length: N }, () => ({ tx: 690 + Math.random() * 535, ty: 74 + Math.random() * 410, x: 0, y: 0, vx: 0, vy: 0, r: 1.5 + Math.random() * 2.6, in: false, on: false, a: 0, p: Math.random() * 7 }));
   let view = VIEW.wide; let scale = 1;
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = stage;
@@ -153,7 +153,10 @@ export async function initSash() {
       const extra = count[kind] > want[kind];
       d.a += ((extra ? 0 : 0.5) - d.a) * Math.min(1, dt * 3);
       if (extra && d.a < 0.02) { d.on = false; continue; }
-      if (d.in) { d.vx += ((Math.sin(d.p + time * 3) * 11) - d.vx) * dt * 0.9; d.vy += ((Math.cos(d.p * 2 + time * 2) * 9) - d.vy) * dt * 0.9; }
+      if (d.in) { // every speck drifts to its own corner of the room
+        d.vx += ((d.tx - d.x) * 0.45 + Math.sin(d.p + time * 3) * 12 - d.vx) * dt * 1.3;
+        d.vy += ((d.ty - d.y) * 0.45 + Math.cos(d.p * 2 + time * 2) * 10 - d.vy) * dt * 1.3;
+      }
       d.x += d.vx * dt; d.y += (d.vy + Math.sin(d.p + time * 5) * 6) * dt;
       if (d.in) { d.x = clamp(d.x, 672, 1236); d.y = clamp(d.y, 58, 496); }
       else if (d.x > 592) { // at the wall: in through the gap, or along it
@@ -186,7 +189,7 @@ export async function initSash() {
 
   function show(w) {
     placeGrab();
-    paintSky(stage, skyFor(w));
+    paintSky([stage], skyFor(w));
     murk.style.opacity = (clamp(room.pm25 / 110) * 0.5).toFixed(3);
     stage.classList.toggle('is-bad', room.pm25 > 35);
     get('out').textContent = Math.round(w.pm25);
@@ -213,14 +216,17 @@ export async function initSash() {
     time = 0; sums = [0, 0, 0]; room = fresh(); shadow = fresh();
   }
 
-  const take = () => {
-    if (hold === 'you') return;
-    hold = 'you'; press();
+  // Whoever takes the window starts with a fresh day, so that the two scores can be compared.
+  const give = (who) => {
+    if (hold === who) return;
+    hold = who; press();
+    time = 0; sums = [0, 0, 0]; room = fresh(); shadow = fresh(); score = ''; get('score').textContent = '';
   };
+  const take = () => give('you');
   const press = () => root.querySelectorAll('[data-hold]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hold === hold)));
   range.addEventListener('input', () => { take(); pull = Number(range.value); range.style.setProperty('--fill', `${pull}%`); });
   range.style.setProperty('--fill', `${pull}%`);
-  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', () => { hold = b.dataset.hold; press(); if (paused) pause(false); }));
+  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', () => { give(b.dataset.hold); if (paused) pause(false); }));
   const pause = (value) => { paused = value; get('pause').setAttribute('aria-pressed', String(paused)); get('pause').textContent = paused ? 'Play' : 'Pause'; };
   get('pause').addEventListener('click', () => pause(!paused));
   pause(paused);

@@ -5,6 +5,7 @@
   .preloader, .grain, .lift, .lift-toggle, .lift-menu, .skip, .hero, .night, .mailbox, .post .head, main > section:not(#card) { display: none !important; }
   .floor--post { background: none; padding: 0; overflow: visible; } .floor--post::before { display: none; }
   .wrap { width: 100%; } .post, .post__box { display: block; }
-  .rx { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 2.35vw; box-shadow: none; background: #fff; transform: none !important; clip-path: none !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rx { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 2.6vw; box-shadow: none; background: #fff; transform: none !important; clip-path: none !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rx__steps { font-size: calc(1em * var(--grow, 1)); }
   .rx__stamp { visibility: visible !important; opacity: 0.86 !important; }
 }
