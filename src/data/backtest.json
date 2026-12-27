@@ -1,0 +1,128 @@
+{
+  "rows": 1488,
+  "cities": 12,
+  "dusty": {
+    "n": 421,
+    "plan": 28.8,
+    "spoiled": 29.7,
+    "ajar": 57,
+    "closed": 25.9,
+    "routine": 31.9,
+    "vsAjar": 49,
+    "vsRoutine": 10,
+    "stalePlan": 14.1,
+    "staleClosed": 16.4,
+    "staleRoutine": 12.1,
+    "moreDustThanRoutine": 10
+  },
+  "hot": {
+    "n": 394,
+    "plan": 29.2,
+    "spoiled": 29.2,
+    "ajar": 30.5,
+    "closed": 31.1,
+    "routine": 30.6,
+    "stillHot": 98
+  },
+  "burden": {
+    "plan": 72.1,
+    "spoiled": 73.4,
+    "routine": 85,
+    "ajar": 99.6,
+    "closed": 88
+  },
+  "clean": {
+    "n": 269,
+    "plan": 18.9,
+    "ajar": 28.7,
+    "routine": 23.4
+  },
+  "spoiledWorseThanBestHabit": 15,
+  "actions": 2.3,
+  "byCity": [
+    {
+      "city": "Sofia",
+      "dusty": 17,
+      "dustSaved": 54,
+      "hot": 27,
+      "cooler": 1.7
+    },
+    {
+      "city": "Skopje",
+      "dusty": 33,
+      "dustSaved": 55,
+      "hot": 50,
+      "cooler": 2.5
+    },
+    {
+      "city": "Pernik",
+      "dusty": 12,
+      "dustSaved": 55,
+      "hot": 9,
+      "cooler": 2.1
+    },
+    {
+      "city": "Sarajevo",
+      "dusty": 50,
+      "dustSaved": 54,
+      "hot": 13,
+      "cooler": 2.4
+    },
+    {
+      "city": "Kraków",
+      "dusty": 47,
+      "dustSaved": 56,
+      "hot": 14,
+      "cooler": 2.6
+    },
+    {
+      "city": "Milan",
+      "dusty": 54,
+      "dustSaved": 56,
+      "hot": 53,
+      "cooler": 1.8
+    },
+    {
+      "city": "Athens",
+      "dusty": 2,
+      "dustSaved": null,
+      "hot": 61,
+      "cooler": 2.3
+    },
+    {
+      "city": "Madrid",
+      "dusty": 1,
+      "dustSaved": null,
+      "hot": 57,
+      "cooler": 1.1
+    },
+    {
+      "city": "Toronto",
+      "dusty": 6,
+      "dustSaved": 49,
+      "hot": 10,
+      "cooler": 1.2
+    },
+    {
+      "city": "Los Angeles",
+      "dusty": 19,
+      "dustSaved": 53,
+      "hot": 29,
+      "cooler": 2.8
+    },
+    {
+      "city": "Delhi",
+      "dusty": 121,
+      "dustSaved": 42,
+      "hot": 63,
+      "cooler": 1.4
+    },
+    {
+      "city": "Santiago",
+      "dusty": 59,
+      "dustSaved": 54,
+      "hot": 8,
+      "cooler": 2.8
+    }
+  ]
+}
