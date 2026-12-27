@@ -46,11 +46,15 @@ function compute() {
   state.hour = Math.min(state.hour, PLAN_HOURS - 1);
 }
 
+let home = null; // the visitor's own city, kept while they look at days from the archive
+let borrowed = false; // looking at somebody else's link must not overwrite the visitor's own answers
 const remember = () => {
-  try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, place: state.live ? state.place : null })); } catch { /* private mode */ }
+  if (borrowed) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, place: home })); } catch { /* private mode */ }
 };
 
 export function setSettings(patch) {
+  borrowed = false;
   state.settings = cleanSettings({ ...state.settings, ...patch });
   if (state.series) compute();
   remember();
@@ -58,6 +62,7 @@ export function setSettings(patch) {
 }
 
 export function setHour(hour) {
+  if (!state.plan) return;
   const next = ((Math.round(hour) % PLAN_HOURS) + PLAN_HOURS) % PLAN_HOURS;
   if (next === state.hour) return;
   state.hour = next;
@@ -75,6 +80,7 @@ export async function showPlace(place) {
     if (series.length - start < PLAN_HOURS) throw new Error('The forecast for this place is too short today.');
     if (mine !== request) return false;
     Object.assign(state, { place, live: true, savedId: null, series, zone, start, hour: 0 });
+    if (!borrowed) home = place;
     compute(); remember(); tell('day');
     return true;
   } catch (error) {
@@ -99,6 +105,18 @@ export async function showSaved(id) {
   return true;
 }
 
+/** The visitor picked something here, so a link they came with no longer counts. */
+export function forgetLink() {
+  borrowed = false;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
+/** A page left open overnight would show yesterday's plan as today's. */
+export function freshen() {
+  const first = state.live && state.series[state.start].t;
+  if (first && Date.now() / 1000 >= first + 3600) showPlace(state.place).catch(() => { /* the old plan is better than none */ });
+}
+
 /** Settings travel after the #, which browsers never send to a server. */
 export const makeLink = () => `${location.origin}${location.pathname}#${encodeLink(state)}`;
 
@@ -114,11 +132,13 @@ export async function begin() {
   let memory = {};
   try { memory = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* nothing remembered */ }
   state.settings = cleanSettings(link ? link.settings : memory.settings);
+  borrowed = Boolean(link);
   await showSaved(link?.day ?? 'sofia'); // something real on the walls before the network answers
   if (link?.day) return { guessed: false };
   const mine = request;
   try {
-    const known = link?.place ?? (memory.place && Number.isFinite(memory.place.lat) && Number.isFinite(memory.place.lon) ? memory.place : null);
+    home = memory.place && Number.isFinite(memory.place.lat) && Number.isFinite(memory.place.lon) ? memory.place : null;
+    const known = link?.place ?? home;
     const place = known ?? await guessPlace();
     if (!place || mine !== request) return { guessed: false }; // the visitor was faster than our guess
     const shown = await showPlace(place);

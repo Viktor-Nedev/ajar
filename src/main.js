@@ -10,7 +10,7 @@ import './styles/lower.css';
 import './styles/print.css';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { begin, state, subscribe } from './store.js';
+import { begin, freshen, state, subscribe } from './store.js';
 import { holdScroll, initReveals, initScroll, initStillness, openShutters, reduced } from './ui/motion.js';
 import { initHero, setGuessed } from './ui/hero.js';
 import { startTour } from './ui/facade.js';
@@ -49,4 +49,8 @@ openShutters(firstPlan).then(() => {
 started.then(({ guessed, offline }) => {
   setGuessed(Boolean(guessed));
   if (offline) document.querySelector('.hero__status').textContent = `No connection to the weather service, so here is a real day from the archive: ${state.place.name}, 30 January 2026.`;
-});
+}).catch(() => { document.querySelector('.hero__status').textContent = 'The page did not load completely. Please check the connection and reload.'; });
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+// A shared link pasted into an open page changes only the part after the #.
+addEventListener('hashchange', () => { if (/[#&](at|day)=/.test(location.hash)) location.reload(); });

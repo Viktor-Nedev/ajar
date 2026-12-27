@@ -140,7 +140,7 @@ const save = (blob, name) => {
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 };
-const fileName = (ending) => `ajar-${state.place.name.normalize('NFD').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.${ending}`;
+const fileName = (ending) => `ajar-${state.place.name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.${ending}`;
 
 export function initCard() {
   const status = document.querySelector('.post__status');

@@ -64,16 +64,22 @@ export function initFlat() {
     $('[data-out="floor"]', form).textContent = state.settings.floor;
     form.elements.floor.style.setProperty('--fill', `${((state.settings.floor - 6) / 39) * 100}%`);
   };
-  let wait = 0;
+  let wait = 0; let patch = {};
   form.addEventListener('input', (event) => {
     const { name, type, checked, value } = event.target;
     if (!name) return;
     if (name === 'floor') { $('[data-out="floor"]', form).textContent = value; event.target.style.setProperty('--fill', `${((value - 6) / 39) * 100}%`); }
     clearTimeout(wait);
-    wait = setTimeout(() => setSettings({ [name]: type === 'checkbox' ? checked : name === 'away' ? value === '1' : value }), type === 'range' ? 160 : 0);
+    patch[name] = type === 'checkbox' ? checked : name === 'away' ? value === '1' : value;
+    wait = setTimeout(() => { const all = patch; patch = {}; setSettings(all); }, type === 'range' ? 160 : 0);
   });
   form.addEventListener('submit', (event) => event.preventDefault());
   strip.addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) { stopTour(); setHour(Number(b.dataset.i)); } });
+  strip.addEventListener('keydown', (event) => {
+    const to = state.hour + ({ ArrowRight: 1, ArrowLeft: -1 }[event.key] ?? NaN);
+    if (!(to >= 0 && to < 24)) return;
+    event.preventDefault(); stopTour(); setHour(to); strip.children[to].focus();
+  });
   $('.steps').addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) { stopTour(); setHour(Number(b.dataset.from)); } });
   const drawCharts = initCharts();
 
@@ -112,7 +118,7 @@ function drawRoom(room, strip) {
     const el = $(`[data-room="${key}"]`, room);
     el.textContent = number.format(value); el.parentElement.classList.toggle('is-over', bad);
   }
-  [...strip.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === hour)));
+  [...strip.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === hour)); b.tabIndex = i === hour ? 0 : -1; });
   document.querySelectorAll('.steps button').forEach((b) => b.setAttribute('aria-pressed', String(hour >= Number(b.dataset.from) && hour < Number(b.dataset.to))));
 }
 

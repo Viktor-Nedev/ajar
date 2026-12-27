@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
+import { forgetLink, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
 import { buildCity, buildStars, buildStreet } from './city.js';
 import { buildHouse, drawHouse, markHour, pad, STATE_NAMES, stopTour } from './facade.js';
 import { setSky, skyFor } from './sky.js';
@@ -112,6 +112,7 @@ function initBell() {
   const savedDays = () => show('Or look at a real day from the archive', SAVED_DAYS.map((d) => ({ name: d.name, region: `${d.title}, ${d.date}`, saved: d.id })));
 
   async function choose(item) {
+    clearTimeout(timer); abort?.abort(); forgetLink();
     stopTour(); close(); input.value = item.saved ? '' : item.name; input.blur(); guessed = false;
     try { await (item.saved ? showSaved(item.saved) : showPlace(item)); } catch { status('No answer from the weather service. Check the connection, or pick a day from the archive.'); }
   }
@@ -121,14 +122,17 @@ function initBell() {
     if (text.length < 2) { savedDays(); return []; }
     try {
       const places = await searchPlaces(text, { signal: abort.signal });
-      if (places.length) show('Pick your place', places); else { close(); status(`Nobody at home under "${text}". Try the nearest bigger town.`); }
+      if (places.length) { if (document.activeElement === input) show('Pick your place', places); } else { close(); status(`Nobody at home under "${text}". Try the nearest bigger town.`); }
       return places;
     } catch (error) {
       if (error.name !== 'AbortError') { savedDays(); status('Cannot reach the city search right now. The archive days work offline.'); }
       return [];
     }
   }
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(look, 260); });
+  input.addEventListener('input', () => {
+    if (options[0]?.saved && input.value.trim().length > 1) close(); // do not offer the archive to somebody who is typing a city
+    clearTimeout(timer); timer = setTimeout(look, 260);
+  });
   input.addEventListener('focus', () => { stopTour(); if (!input.value.trim()) savedDays(); });
   input.addEventListener('blur', close);
   input.addEventListener('keydown', (event) => {

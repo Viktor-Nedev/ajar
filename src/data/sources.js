@@ -2,7 +2,7 @@
 export const SOURCES = [
   { fact: 'Hourly air quality: CAMS European forecast (11 km) and CAMS global forecast (45 km). ', source: 'Open-Meteo Air Quality API, CAMS ENSEMBLE', url: 'https://open-meteo.com/en/docs/air-quality-api' },
   { fact: 'Hourly temperature, wind, rain and sun. ', source: 'Open-Meteo Forecast API', url: 'https://open-meteo.com/en/docs' },
-  { fact: 'Air speed through an open window, fitted to 33 measurements. ', source: 'De Gids and Phaff, in Larsen et al. 2018, Aalborg University', url: 'https://vbn.aau.dk/en/publications/calculation-methods-for-single-sided-natural-ventilation-now-and-a' },
+  { fact: 'Air speed through an open window, fitted to 33 measurements. ', source: 'De Gids and Phaff, in Larsen et al. 2018, Aalborg University', url: 'https://vbn.aau.dk/ws/files/284948171/Calculation_methods_for_single_sided_natural_ventilation_now_and_ahead.pdf' },
   { fact: 'Air that leaks through a closed home: 0.18 and 0.45 changes an hour. ', source: 'US EPA, Exposure Factors Handbook, chapter 19', url: 'https://www.epa.gov/expobox/exposure-factors-handbook-chapter-19' },
   { fact: 'Share of outdoor fine dust found indoors: 0.62 ± 0.21. ', source: 'MESA Air study, 2012', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3385439/' },
   { fact: 'How fast ozone dies out on indoor surfaces: 2.8 ± 1.3 an hour in 43 homes. ', source: 'Weschler 2006', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1626413/' },

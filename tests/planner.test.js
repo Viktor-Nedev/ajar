@@ -5,7 +5,7 @@ import {
 } from '../src/engine/planner.js';
 import { makeRoom } from '../src/engine/room.js';
 import { PROFILES } from '../src/engine/health.js';
-import { makeSteps } from '../src/engine/explain.js';
+import { makeSteps, stretches } from '../src/engine/explain.js';
 import { fakeSeries } from './helpers.js';
 
 const smog = (c) => ({ pm25: c >= 18 || c < 2 ? 100 : 14, temp: 3, dayMean: 3, heatingSeason: true });
@@ -104,4 +104,12 @@ test('profiles only reorder priorities, they never switch a hazard off', () => {
   for (const p of Object.values(PROFILES)) {
     for (const key of ['pm25', 'no2', 'o3', 'heat', 'cold', 'stale']) assert.ok(p[key] > 0);
   }
+});
+
+test('after a 10-minute airing the window is shut at ten past, not on the hour', () => {
+  const hours = fakeSeries(() => ({}), 24);
+  const list = stretches(['closed', 'burst', 'closed', 'open'], hours);
+  assert.equal(list.length, 4);
+  assert.equal(list[2].start, `${list[1].start.slice(0, 2)}:10`);
+  assert.match(list[3].start, /:00$/);
 });

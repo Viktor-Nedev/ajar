@@ -84,6 +84,7 @@ function sentence(stretch, f) {
       if (shut) return `It gets up to ${f.outside}° outside. With the window ajar the room would be at ${f.altValue}° instead of ${f.value}°.`;
       return `Lets the heat out while it is about ${f.outside}° outside. Shut, the room would be at ${f.altValue}° instead of ${f.value}°.`;
     case 'cold':
+      if (!shut) return `It is milder outside, about ${f.outside}°. Shut, the room would be at ${f.altValue}° instead of ${f.value}°.`;
       return `It is about ${f.outside}° outside. With the window ajar the room would drop to ${f.altValue}°. WHO asks for at least ${LIMITS.cold}°.`;
     case 'stale':
       return `Clears out stale air. Without it CO₂ would be at ${f.altValue} ppm instead of ${f.value}.`;

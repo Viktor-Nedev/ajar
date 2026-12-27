@@ -54,6 +54,13 @@ export function buildHouse(root) {
     if (win) { stopTour(); setHour(Number(win.dataset.i)); }
   };
   box.addEventListener('click', pick);
+  // One stop for the Tab key, arrows inside.
+  box.addEventListener('keydown', (event) => {
+    const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 6, ArrowUp: -6 }[event.key];
+    const at = Number(event.target.closest('.win')?.dataset.i);
+    if (!move || !(at + move >= 0 && at + move < 24)) return;
+    event.preventDefault(); stopTour(); setHour(at + move); box.children[at + move].focus();
+  });
   box.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) pick(event); });
   if (matchMedia('(hover: hover)').matches) box.addEventListener('pointerover', (event) => { if (!touring()) pick(event); });
 }
@@ -77,7 +84,7 @@ export function drawHouse(root) {
 }
 
 export function markHour(root) {
-  root.querySelectorAll('.win').forEach((win, i) => win.setAttribute('aria-pressed', String(i === state.hour)));
+  root.querySelectorAll('.win').forEach((win, i) => { win.setAttribute('aria-pressed', String(i === state.hour)); win.tabIndex = i === state.hour ? 0 : -1; });
 }
 
 // A quick tour through the day when the page opens. Any touch ends it.
