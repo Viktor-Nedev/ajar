@@ -184,7 +184,9 @@
 .bell__list li b { white-space: nowrap; } .bell__list li span { color: var(--ink-2); font-size: 1rem; }
 .bell__list li[aria-selected='true'], .bell__list li:hover { background: var(--lamp); }
 .bell__list .bell__group { font: 750 0.98rem/1 var(--label); color: var(--ink-2); min-height: 0; padding: 12px 16px 6px; cursor: default; background: none; }
-.hero__status { margin-top: 10px; font-size: 1rem; line-height: 1.35; min-height: 1.35em; }
+/* On its own slip of paper: it often lies on top of the painted roofs. */
+.hero__status { margin-top: 9px; width: fit-content; max-width: 100%; padding: 3px 10px 2px; border-radius: 6px; background: rgb(251 247 236 / 0.93); color: var(--ink); font-size: 1rem; line-height: 1.35; min-height: 1.35em; }
+.hero__status:empty { visibility: hidden; }
 
 .now { position: absolute; z-index: 6; left: var(--gutter); bottom: calc(var(--street) + 1.6svh); width: min(calc(100vw - var(--hw) - clamp(92px, 8.4vw, 150px) - var(--gutter) - 84px), 720px); background: var(--paper); color: var(--ink); border-radius: 12px; padding: 13px 18px 12px; display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; box-shadow: 0 0 0 3px var(--ink), 0 12px 30px rgb(13 21 48 / 0.32); }
 .now__hour { font-size: 2.3rem; align-self: start; grid-row: span 2; }
@@ -220,5 +222,6 @@
 }
 @media (max-width: 859px) {
   .hero .puff:nth-of-type(even) { display: none; }
+  .hero__status { font-size: 0.9rem; padding-inline: 8px; letter-spacing: -0.005em; }
   .hero__stage :is(.air, .sky__stars, .sky__clouds > *, .sky__birds, .haze, .layer__day, .layer__lit, .glow, .house__shade), .hero__stage :is(.house__roof, .house__base, .street) img, .hero__stage .house__base::before, .hero__stage .street::before, .hero__stage .street__lamp::after { transition: opacity 0.45s linear, filter 0.45s linear; }
 }
