@@ -89,7 +89,7 @@ function sentence(stretch, f) {
     case 'stale':
       return `Clears out stale air. Without it CO₂ would be at ${f.altValue} ppm instead of ${f.value}.`;
     default:
-      return shut ? 'Nothing to gain from opening now, so leave it be.' : 'A harmless hour for some fresh air.';
+      return shut ? 'Nothing to gain from opening now, so leave it be.' : 'Every room needs fresh air once a day, and this is the cheapest hour for it.';
   }
 }
 

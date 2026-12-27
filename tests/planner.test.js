@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  actionsFor, habitPositions, isAllowed, isFeasible, makeDay, makeHousehold, makePlan, play, whoAt,
+  actionsFor, airsRoom, habitPositions, isAllowed, isFeasible, makeDay, makeHousehold, makePlan, play, whoAt,
 } from '../src/engine/planner.js';
 import { makeRoom } from '../src/engine/room.js';
 import { PROFILES } from '../src/engine/health.js';
@@ -27,7 +27,7 @@ for (const [name, shape, room, household] of cases) {
     assert.ok(isFeasible(plan.day, plan.run.positions), 'the plan breaks its own rules');
     assert.ok(plan.summary.actions <= home.maxActions);
     for (const [habit, list] of Object.entries(habitPositions(plan.day))) {
-      if (isFeasible(plan.day, list)) {
+      if (isFeasible(plan.day, list) && airsRoom(plan.day, list)) {
         assert.ok(plan.run.cost <= play(plan.day, list).cost + 1e-9, `${habit} beats the plan`);
       }
     }
@@ -112,4 +112,15 @@ test('after a 10-minute airing the window is shut at ten past, not on the hour',
   assert.equal(list.length, 4);
   assert.equal(list[2].start, `${list[1].start.slice(0, 2)}:10`);
   assert.match(list[3].start, /:00$/);
+});
+
+test('every plan airs the room once, in the cleanest hours, unless the smoke never lifts', () => {
+  const alone = makeHousehold({ people: 1 });
+  const draughty = makeRoom({ leakage: 'draughty' });
+  const day = makePlan(fakeSeries(80, (c) => ({ pm25: c === 13 ? 30 : 60, temp: 3, dayMean: 3, heatingSeason: true })), 26, draughty, alone);
+  const opened = day.positions.flatMap((p, i) => (p === 'closed' ? [] : [day.day.hours[i].clock]));
+  assert.ok(opened.length > 0, 'the room is never aired');
+  assert.ok(opened.includes(13), `aired at ${opened} and not in the clean hour`);
+  const smoke = makePlan(fakeSeries(80, () => ({ pm25: 220 })), 26, draughty, alone);
+  assert.ok(smoke.positions.every((p) => p === 'closed'), 'sent somebody to open a window into thick smoke');
 });

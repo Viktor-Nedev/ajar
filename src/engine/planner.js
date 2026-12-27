@@ -9,6 +9,11 @@ const PER_BUCKET = 9;
 const ACTION_COST = 0.35; // getting up has a price too
 const AWAY_WEIGHT = 0.08;
 const KWH_COST = 0.05;
+const TOO_SMOKY = 75; // ug/m3 of PM2.5 outside. Above this nobody is told to open a window for its own sake
+
+/** Every plan airs the room at least once: damp, germs and smells are not in the model, but they are in the room. */
+export const isAiring = (position, w) => position !== 'closed' && w.pm25 < TOO_SMOKY;
+export const airsRoom = (day, positions) => positions.slice(0, PLAN_HOURS).some((p, i) => isAiring(p, day.hours[i]));
 
 /** Fill in what the user did not say. Hours are local clock hours. */
 export function makeHousehold(options = {}) {
@@ -127,7 +132,7 @@ export function isFeasible(day, positions) {
 /** Beam search over closed / 10-minute airing / ajar / open, hour by hour. */
 export function search(day) {
   const n = day.hours.length;
-  let beam = [{ state: day.state, previous: day.position, actions: 0, cost: 0, path: null }];
+  let beam = [{ state: day.state, previous: day.position, actions: 0, cost: 0, aired: false, path: null }];
   for (let i = 0; i < n; i++) {
     const before = i ? day.who[i - 1] : day.before;
     const buckets = new Map();
@@ -138,9 +143,10 @@ export function search(day) {
         if (actions > day.household.maxActions) continue;
         const out = simulateHour(node.state, position, day.room, day.hours[i], day.who[i], day.shaded[i]);
         const cost = node.cost + hourCost(out, day.who[i], position, node.previous, day.profile).cost;
-        const key = `${rest(position)}|${actions}`;
+        const aired = node.aired || (i < PLAN_HOURS && isAiring(position, day.hours[i]));
+        const key = `${rest(position)}|${actions}|${aired}`;
         if (!buckets.has(key)) buckets.set(key, []);
-        buckets.get(key).push({ state: out.state, previous: position, actions, cost, path: { position, prev: node.path } });
+        buckets.get(key).push({ state: out.state, previous: position, actions, cost, aired, path: { position, prev: node.path } });
       }
     }
     // If the weather forces a move that the rules forbid (a storm at 3 am), shutting it wins.
@@ -148,12 +154,13 @@ export function search(day) {
       buckets.set('forced', beam.map((node) => {
         const out = simulateHour(node.state, 'closed', day.room, day.hours[i], day.who[i], day.shaded[i]);
         const cost = node.cost + 5 + hourCost(out, day.who[i], 'closed', node.previous, day.profile).cost;
-        return { state: out.state, previous: 'closed', actions: node.actions, cost, path: { position: 'closed', prev: node.path } };
+        return { state: out.state, previous: 'closed', actions: node.actions, cost, aired: node.aired, path: { position: 'closed', prev: node.path } };
       }));
     }
     beam = [...buckets.values()].flatMap((list) => list.sort((a, b) => a.cost - b.cost).slice(0, PER_BUCKET));
   }
-  const best = beam.reduce((a, b) => (b.cost < a.cost ? b : a));
+  const fresh = beam.filter((node) => node.aired); // none on days that are smoky or stormy from morning to night
+  const best = (fresh.length ? fresh : beam).reduce((a, b) => (b.cost < a.cost ? b : a));
   const positions = [];
   for (let p = best.path; p; p = p.prev) positions.unshift(p.position);
   return positions;
@@ -198,7 +205,7 @@ export function makePlan(series, start, roomSpec, household) {
   for (const [name, list] of Object.entries(habitPositions(day))) {
     const played = play(day, list);
     habits[name] = { ...played, summary: summarize(day, played) };
-    if (played.cost < run.cost && isFeasible(day, list)) { positions = list; run = played; }
+    if (played.cost < run.cost && isFeasible(day, list) && (airsRoom(day, list) || !airsRoom(day, positions))) { positions = list; run = played; }
   }
   return { day, positions: positions.slice(0, PLAN_HOURS), run, summary: summarize(day, run), habits };
 }
