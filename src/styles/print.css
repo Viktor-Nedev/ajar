@@ -7,5 +7,6 @@
   .wrap { width: 100%; } .post, .post__box { display: block; }
   .rx { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 2.6vw; box-shadow: none; background: #fff; transform: none !important; clip-path: none !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .rx__steps { font-size: calc(1em * var(--grow, 1)); }
-  .rx__stamp { visibility: visible !important; opacity: 0.86 !important; }
+  .rx__logo { display: block; } .rx__head { grid-template-columns: auto 1fr; } .rx h3, .rx:lang(bg) h3 { font-size: 2.75em; padding-right: 0; } .rx__head p { padding-right: 0; }
+  .rx__stamp { visibility: visible !important; opacity: 0.86 !important; top: 0; right: 0.2em; width: 5.4em; height: 5.4em; font-size: 1em; }
 }

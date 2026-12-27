@@ -141,7 +141,7 @@ details[open] > summary::before { rotate: 45deg; }
 .room__window .win__leaf, .room__window .win[data-light='day'] .win__leaf { background: linear-gradient(118deg, rgb(255 255 255 / 0.42) 0 16%, rgb(190 226 240 / 0.12) 16% 46%, rgb(255 255 255 / 0.3) 46% 56%, rgb(150 198 220 / 0.1) 56%); }
 .room__clock { position: absolute; width: 11cqh; right: 32%; top: 15%; }
 .room__hand { transform-origin: 50px 50px; transition: transform 0.5s var(--out); }
-.room__sleeper { transition: opacity 0.4s; } .is-empty .room__sleeper { opacity: 0; } .is-empty .toy__quilt { animation: none; transform: scaleY(0.62); }
+.room__sleeper, .room__reader { transition: opacity 0.4s; } .is-empty .room__sleeper, .is-awake .room__sleeper, .room__reader { opacity: 0; } .is-awake .room__reader { opacity: 1; } .is-awake .toy__quilt { animation: none; } .is-empty .toy__quilt { animation: none; transform: scaleY(0.62); }
 .room__lamp { opacity: 0; transition: opacity 0.5s; } .room[data-light='lamp'] .room__lamp { opacity: 1; }
 .room__night, .room__air { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.5s; }
 .room__night { background: #0e1738; opacity: 0; mix-blend-mode: multiply; } .room[data-light='dark'] .room__night { opacity: 0.66; } .room[data-light='lamp'] .room__night { opacity: 0.22; }
