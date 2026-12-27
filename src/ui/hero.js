@@ -23,11 +23,17 @@ export function initHero({ reduced }) {
   initBell();
   subscribe((s, change) => {
     if (change === 'loading') { status('Looking out of the window there…'); return; }
-    if (change === 'day' || change === 'plan') { drawHouse(stage); describePlace(); }
+    if (change === 'day' || change === 'plan') { drawHouse(stage); describePlace(); drawBars(); }
     if (change !== 'ready') showHour(change === 'day');
     if (change === 'ready') describePlace();
   });
   if (!reduced) { initZoom(); initParallax(); }
+}
+
+/** The dust of the day as a row of bars, yellow where the window is open. */
+function drawBars() {
+  const hours = state.plan.day.hours.slice(0, 24); const most = Math.max(30, ...hours.map((h) => h.pm25));
+  $('.now__bars').innerHTML = hours.map((h, i) => `<i class="is-${state.plan.positions[i]}" style="height:${Math.max(6, (h.pm25 / most) * 100).toFixed(0)}%"></i>`).join('');
 }
 
 /** Move the whole scene to the chosen hour. */
@@ -44,6 +50,7 @@ function showHour(instant) {
   sun.setAttribute('aria-valuenow', hour);
   sun.setAttribute('aria-valuetext', `${pad(w.clock)}:00, ${STATE_NAMES[plan.positions[hour]]}`);
   $('.sun__tag').textContent = `${pad(w.clock)}:00`;
+  [...$('.now__bars').children].forEach((bar, i) => bar.classList.toggle('is-now', i === hour));
   const step = state.steps.find((s) => hour >= s.from && hour < s.to);
   $('.now__hour b').textContent = `${pad(w.clock)}:00`;
   $('.now__title').textContent = STATE_NAMES[plan.positions[hour]];
@@ -69,6 +76,7 @@ function describePlace() {
     const day = SAVED_DAYS.find((d) => d.id === savedId);
     status(`${place.name}, ${day.date}. A real day from the archive.`);
   }
+  document.querySelectorAll('.hero__days button').forEach((b) => b.setAttribute('aria-pressed', String(!live && b.dataset.day === savedId)));
 }
 
 function initSun() {
@@ -119,6 +127,11 @@ function initBell() {
     stopTour(); close(); input.value = item.saved ? '' : item.name; input.blur(); guessed = false;
     try { await (item.saved ? showSaved(item.saved) : showPlace(item)); } catch { status('No answer from the weather service. Check the connection, or pick a day from the archive.'); }
   }
+  // Three of the saved days are always in sight, for whoever does not feel like typing.
+  const days = $('.hero__days');
+  days.innerHTML = SAVED_DAYS.slice(0, 3).map((d) => `<button type="button" data-day="${d.id}" aria-pressed="false"><b>${d.name}</b> ${d.title}</button>`).join('');
+  days.addEventListener('click', (event) => { const id = event.target.closest('button')?.dataset.day; if (id) choose({ saved: id }); });
+
   async function look() {
     abort?.abort(); abort = new AbortController();
     const text = input.value.trim();

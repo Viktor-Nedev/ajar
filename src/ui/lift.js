@@ -37,5 +37,5 @@ export function initLift() {
     goTo(document.querySelector(link.getAttribute('href')));
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) toggle(false); });
-  matchMedia('(min-width: 1081px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) toggle(false); });
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) toggle(false); });
 }

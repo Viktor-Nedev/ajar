@@ -140,7 +140,7 @@ const SCENES = {
   async facts(s) {
     await s.open('#day=sofia', 3200); await s.at('.facts', -PAGE * 0.62); await s.roll();
     await s.say('<b>222,000</b> early deaths a year in the EU from fine dust. <b>62,775</b> from heat in one European summer.');
-    await s.scroll(300, 1500); await wait(5200);
+    await s.scroll(120, 1200); await wait(5200);
   },
   async city(s) {
     await s.open('#day=sofia', 3600); await s.frame().evaluate(() => document.querySelectorAll('.house .win')[4].click()); await s.roll();
@@ -182,12 +182,12 @@ const SCENES = {
   async proof(s) {
     await s.open('#day=sofia', 3400); await s.at('#proof', 60); await s.roll();
     await s.say('We replayed <b>1,488 room-days</b> of real weather in 12 cities, in our model.', 3300);
-    await s.scroll(330, 1200); await s.say('Dusty days: <b>49% less dust</b> than with the window ajar. Hot nights: <b>1.9° cooler</b> than with it shut.', 4300);
-    await s.scroll(330, 1200); await s.say('It also says when it does not help. It has not been tested in real homes yet.', 4300);
+    await s.scroll(230, 1200); await s.say('Dusty days: <b>49% less dust</b> than with the window ajar. Hot nights: <b>1.9° cooler</b> than with it shut.', 4300);
+    await s.scroll(230, 1200); await s.say('It also says when it does not help. It has not been tested in real homes yet.', 4300);
   },
   async science(s) {
     await s.open('#day=sofia', 3400); await s.at('#boiler', 0); await s.roll();
-    await s.say('Published physics, open code, and a source for every number.', 2000); await s.scroll(330, 1500); await wait(500);
+    await s.say('Published physics, open code, and a source for every number.', 2000); await s.scroll(110, 1000); await wait(500);
     await s.click('.sources summary', { part: [0.1, 0.5], ms: 700 }); await wait(500); await s.hide(); await s.scroll(330, 1500); await wait(900);
   },
   async finale(s) {

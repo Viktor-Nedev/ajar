@@ -31,25 +31,30 @@ export function inShort(positions, hours) {
 
 export function initDoors() {
   const box = document.querySelector('.doors');
-  box.innerHTML = NEIGHBOURS.map((n, i) => `<button type="button" class="door" role="radio" aria-checked="false" data-id="${n.id}" tabindex="${i ? -1 : 0}">
+  box.innerHTML = NEIGHBOURS.map((n, i) => `<button type="button" class="door" aria-pressed="false" data-id="${n.id}">
       <span class="door__frame" aria-hidden="true"><span class="door__room">${pic(n.id)}${pic(`${n.id}-2`)}</span>${pic(`case-${n.id}`, 'door__case')}
       <span class="door__leaf" style="background-image:url(${art(`leaf-${n.id}`)})"><b>${i + 7}</b></span></span>
       <span class="door__card"><span class="door__name">${n.name}</span><span class="door__about">${n.about}</span>
       <span class="door__strip" aria-hidden="true">${'<i></i>'.repeat(24)}</span><span class="door__plan">&nbsp;</span></span></button>`).join('');
   const doors = [...box.children];
 
+  const KEYS = [...new Set(NEIGHBOURS.flatMap((n) => Object.keys(n.set)))];
+  let opened = -1; let own = null; // whose door is open, and what the visitor had answered before that
   const mark = () => {
-    const chosen = NEIGHBOURS.findIndex(matches);
-    doors.forEach((door, i) => { door.setAttribute('aria-checked', String(i === chosen)); door.tabIndex = i === Math.max(chosen, 0) ? 0 : -1; });
+    opened = NEIGHBOURS.findIndex(matches);
+    if (opened < 0) own = null;
+    doors.forEach((door, i) => door.setAttribute('aria-pressed', String(i === opened)));
   };
-  const choose = (i) => { setSettings({ ...NEIGHBOURS[i].set }); doors[i].focus({ preventScroll: true }); };
-  box.addEventListener('click', (event) => { const door = event.target.closest('.door'); if (door) choose(doors.indexOf(door)); });
-  box.addEventListener('keydown', (event) => {
-    const at = doors.indexOf(document.activeElement);
-    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1 }[event.key];
-    if (to === undefined || at < 0) return;
-    event.preventDefault(); choose((to + doors.length) % doors.length);
-  });
+  /** A click opens a door, one more click shuts it and brings the visitor's own room back. */
+  const ring = (i) => {
+    const shut = i === opened;
+    own ??= opened < 0 ? { ...state.settings } : DEFAULTS;
+    const mine = Object.fromEntries(KEYS.map((key) => [key, own[key]]));
+    doors[i].classList.toggle('is-shut', shut);
+    setSettings(shut ? mine : { ...mine, ...NEIGHBOURS[i].set });
+  };
+  box.addEventListener('click', (event) => { const door = event.target.closest('.door'); if (door) ring(doors.indexOf(door)); });
+  doors.forEach((door) => door.addEventListener('pointerleave', () => door.classList.remove('is-shut')));
 
   // Four extra plans are worth a moment of work, so wait until somebody looks.
   let run = 0;

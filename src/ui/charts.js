@@ -66,7 +66,8 @@ export function initCharts() {
     panel.setAttribute('aria-labelledby', `tab-${tab.id}`);
     const data = values(); const shown = SERIES.filter((s) => data[s.id]);
     const all = Object.values(data).flat();
-    const W = Math.max(300, panel.clientWidth); const H = W < 520 ? 290 : 340;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; // the page is drawn smaller on wide screens
+    const W = Math.max(300, panel.clientWidth); const H = W < 520 ? 290 : Math.round(340 * Math.min(1.3, Math.max(0.8, rem)));
     const m = { l: 46, r: W < 520 ? 14 : 104, t: 18, b: 64 };
     const lo = tab.zero ? 0 : Math.floor(Math.min(...all) - 1);
     const hi = Math.max(tab.floor, ...all) * (tab.zero ? 1.06 : 1) + (tab.zero ? 0 : 1);

@@ -1,7 +1,7 @@
 # Demo video
 
 `tools/record.mjs` records the running site and puts captions under it, so the film can be made again after every change.
-The film lands in `video/ajar-demo.mp4`, 2:48 long. It has no sound. If you want to speak over it, read the lines below. Each fits its scene at a calm pace.
+The film lands in `video/ajar-demo.mp4`, 2:41 long. It has no sound. If you want to speak over it, read the lines below. Each fits its scene at a calm pace.
 
 | Scene | On screen | Say |
 |---|---|---|

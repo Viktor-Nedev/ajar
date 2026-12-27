@@ -84,6 +84,7 @@
             <ul class="bell__list" id="places" role="listbox" aria-label="Places" hidden></ul>
           </form>
           <p class="hero__status" role="status"></p>
+          <div class="hero__days" role="group" aria-label="Real days from the archive"></div>
         </div>
 
         <aside class="now" aria-label="The chosen hour">
@@ -94,6 +95,7 @@
             <div><dt>Dust in the room</dt><dd data-now="in"></dd></div>
             <div><dt>Outside</dt><dd data-now="temp"></dd></div>
           </dl>
+          <div class="now__day" aria-hidden="true"><span>Dust outside, hour by hour</span><div class="now__bars"></div></div>
         </aside>
       </div>
     </section>
@@ -142,9 +144,9 @@
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">3</span>
           <h2 id="neighbours-h" data-lines>One building.<br />Four different days.</h2>
-          <p class="lede">The same air is not the same risk for everyone. Ring a bell, and the plan for <b data-place>your city</b> is worked out again for whoever opens.</p>
+          <p class="lede">The same air is not the same risk for everyone. Ring a bell, and the plan for <b data-place>your city</b> is worked out again for whoever opens. Ring once more to shut the door.</p>
         </header>
-        <div class="doors" role="radiogroup" aria-label="Whose plan do you want to see?"></div>
+        <div class="doors" role="group" aria-label="Whose plan do you want to see?"></div>
         <p class="doors__note">The neighbours are made up. The weather and the numbers are not.</p>
       </div>
     </section>
