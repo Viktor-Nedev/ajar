@@ -60,8 +60,10 @@ function describePlace() {
   const { place, live, savedId } = state;
   document.querySelectorAll('[data-place]').forEach((el) => { el.textContent = place.name; });
   if (live) {
-    const where = [place.name, place.region].filter(Boolean).join(', ');
-    status(guessed ? `${where}, the next 24 hours. We guessed the city from your clock.` : `${where}, the next 24 hours from now.`);
+    // One line only: the note about the hour sits right below.
+    const full = [place.name, place.region].filter(Boolean).join(', ');
+    const where = full.length > 44 && place.region ? `${place.name}, ${place.region.split(', ').at(-1)}` : full;
+    status(guessed ? `${place.name}, the next 24 hours. City guessed from your clock.` : `${where}, the next 24 hours from now.`);
   } else {
     const day = SAVED_DAYS.find((d) => d.id === savedId);
     status(`${place.name}, ${day.date}. A real day from the archive.`);
