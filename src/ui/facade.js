@@ -60,7 +60,7 @@ export function lightAt(i) {
 
 export function drawHouse(root) {
   const { plan } = state;
-  root.querySelectorAll('.win').forEach((win, i) => {
+  root.querySelectorAll('.house .win').forEach((win, i) => {
     const hour = plan.day.hours[i];
     const position = plan.positions[i];
     win.dataset.state = position;
@@ -71,7 +71,7 @@ export function drawHouse(root) {
 }
 
 export function markHour(root) {
-  root.querySelectorAll('.win').forEach((win, i) => { win.setAttribute('aria-pressed', String(i === state.hour)); win.tabIndex = i === state.hour ? 0 : -1; });
+  root.querySelectorAll('.house .win').forEach((win, i) => { win.setAttribute('aria-pressed', String(i === state.hour)); win.tabIndex = i === state.hour ? 0 : -1; });
 }
 
 // A quick tour through the day when the page opens. Any touch ends it.

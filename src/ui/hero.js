@@ -2,7 +2,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { forgetLink, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
 import { buildCity, buildSky, buildStars, buildStreet } from './city.js';
-import { buildHouse, drawHouse, markHour, pad, STATE_NAMES, stopTour } from './facade.js';
+import { pic } from './art.js';
+import { buildHouse, drawHouse, LEAVES, lightAt, markHour, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
 import { setSky, skyFor } from './sky.js';
 import { makeSmog } from './smog.js';
 
@@ -16,6 +17,9 @@ export function initHero({ reduced }) {
   buildCity($('.city'));
   buildStreet($('.street'));
   buildHouse($('.house'));
+  // The ticket at the bottom carries a bigger copy of the chosen window.
+  $('.now__win').innerHTML = `<span class="win__hole">${PANES}</span>${LEAVES}${pic('flowers', 'win__flowers', { eager: true })}`;
+  $('.now__bars').addEventListener('click', (event) => { const bar = event.target.closest('i'); if (bar) { stopTour(); setHour([...bar.parentNode.children].indexOf(bar)); } });
   painted = stage.querySelectorAll('.sky, .sun-path, .city, .haze, .house__roof, .house__shade, .house__base, .street');
   smog = makeSmog($('.smog'), { max: innerWidth < 860 ? 170 : 420, still: reduced });
   sun = $('.sun');
@@ -33,7 +37,8 @@ export function initHero({ reduced }) {
 /** The dust of the day as a row of bars, yellow where the window is open. */
 function drawBars() {
   const hours = state.plan.day.hours.slice(0, 24); const most = Math.max(30, ...hours.map((h) => h.pm25));
-  $('.now__bars').innerHTML = hours.map((h, i) => `<i class="is-${state.plan.positions[i]}" style="height:${Math.max(6, (h.pm25 / most) * 100).toFixed(0)}%"></i>`).join('');
+  $('.now__bars').innerHTML = hours.map((h, i) => `<i class="is-${state.plan.positions[i]}" style="--h:${Math.max(7, (h.pm25 / most) * 100).toFixed(0)}%"></i>`).join('');
+  $('.now__ticks').innerHTML = [0, 6, 12, 18].map((i) => `<span>${pad(hours[i].clock)}:00</span>`).join('');
 }
 
 /** Move the whole scene to the chosen hour. */
@@ -55,8 +60,9 @@ function showHour(instant) {
   $('.now__hour b').textContent = `${pad(w.clock)}:00`;
   $('.now__title').textContent = STATE_NAMES[plan.positions[hour]];
   $('.now__why').textContent = step.text;
-  $('[data-now="out"]').textContent = `${Math.round(w.pm25)} µg/m³`;
-  $('[data-now="in"]').textContent = `${Math.round(plan.run.hours[hour].pm25)} µg/m³`;
+  Object.assign($('.now__win').dataset, { state: plan.positions[hour], light: lightAt(hour) });
+  $('[data-now="out"]').innerHTML = `${Math.round(w.pm25)} <small>µg/m³</small>`;
+  $('[data-now="in"]').innerHTML = `${Math.round(plan.run.hours[hour].pm25)} <small>µg/m³</small>`;
   $('[data-now="temp"]').textContent = `${Math.round(w.temp)}°`;
 }
 
@@ -129,7 +135,7 @@ function initBell() {
   }
   // Three of the saved days are always in sight, for whoever does not feel like typing.
   const days = $('.hero__days');
-  days.innerHTML = SAVED_DAYS.slice(0, 3).map((d) => `<button type="button" data-day="${d.id}" aria-pressed="false"><b>${d.name}</b> ${d.title}</button>`).join('');
+  days.innerHTML = `<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1Q50 12 100 1" vector-effect="non-scaling-stroke"/></svg>${SAVED_DAYS.slice(0, 3).map((d) => `<button type="button" data-day="${d.id}" aria-pressed="false"><i></i><span><b>${d.name}</b> <small>${d.title}</small></span></button>`).join('')}`;
   days.addEventListener('click', (event) => { const id = event.target.closest('button')?.dataset.day; if (id) choose({ saved: id }); });
 
   async function look() {

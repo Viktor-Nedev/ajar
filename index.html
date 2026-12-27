@@ -73,7 +73,7 @@
         <canvas class="smog" aria-hidden="true"></canvas>
 
         <div class="hero__copy">
-          <p class="hero__tagline">The right hour to open a&nbsp;window.</p>
+          <p class="hero__tagline">The <span>right hour</span> to open a&nbsp;window.</p>
           <p class="hero__sub">Ajar works out the air <em>inside</em> your room, hour by hour, and tells you when to open the window and when to shut it.</p>
           <form class="bell" id="bell" role="search" autocomplete="off">
             <label class="sr" for="place">Your city</label>
@@ -88,14 +88,15 @@
         </div>
 
         <aside class="now" aria-label="The chosen hour">
-          <div class="now__hour plate"><b></b></div>
+          <i class="now__paper" aria-hidden="true"><i></i></i>
+          <div class="now__stub"><span class="win now__win" aria-hidden="true"></span><div class="now__hour plate"><b></b></div></div>
           <div class="now__text"><h2 class="now__title"></h2><p class="now__why"></p></div>
           <dl class="now__facts">
             <div><dt>Dust outside</dt><dd data-now="out"></dd></div>
-            <div><dt>Dust in the room</dt><dd data-now="in"></dd></div>
+            <div><dt>Dust inside</dt><dd data-now="in"></dd></div>
             <div><dt>Outside</dt><dd data-now="temp"></dd></div>
           </dl>
-          <div class="now__day" aria-hidden="true"><span>Dust outside, hour by hour</span><div class="now__bars"></div></div>
+          <div class="now__day" aria-hidden="true"><p>Dust outside, hour by hour <span>window open</span></p><div class="now__bars"></div><div class="now__ticks"></div></div>
         </aside>
       </div>
     </section>

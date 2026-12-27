@@ -1,8 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 /* On a wide screen everything is drawn smaller, so that a whole room fits in one look. */
-@media screen and (min-width: 861px) { html { font-size: clamp(70%, 0.64vw, 130%); } :root { --read: 1rem; } }
-@media screen and (min-width: 861px) and (pointer: coarse) { html { font-size: clamp(80%, 0.64vw, 130%); } }
+@media screen and (min-width: 861px) { html { font-size: clamp(70%, min(0.64vw, 1.3vh), 130%); } :root { --read: 1rem; } }
+@media screen and (min-width: 861px) and (pointer: coarse) { html { font-size: clamp(80%, min(0.64vw, 1.3vh), 130%); } }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
