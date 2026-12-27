@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 /** Soft specks of dust drifting across a canvas. Their number follows the measured PM2.5. */
 export function makeSmog(canvas, { max = 240, still = false } = {}) {
   const ctx = canvas.getContext('2d');
-  let w = 0; let h = 0; let level = 0; let shown = 0; let wind = 1; let visible = true; let dark = 0;
+  let w = 0; let h = 0; let level = 0; let shown = 0; let wind = 1; let visible = true; let dark = 0; let since = 0;
   const specks = Array.from({ length: max }, () => ({
     x: Math.random(), y: Math.random(), z: 0.35 + Math.random() ** 2, p: Math.random() * 7, s: 0.6 + Math.random() * 0.8,
   }));
@@ -45,7 +45,8 @@ export function makeSmog(canvas, { max = 240, still = false } = {}) {
   };
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  if (!still) gsap.ticker.add(draw);
+  // Thirty pictures a second are plenty for slow dust on a small screen.
+  if (!still) gsap.ticker.add((time, delta) => { since += delta; if (innerWidth < 860 && since < 30) return; draw(time, since); since = 0; });
   return {
     set(hour, isDark) {
       level = Math.min(1, hour.pm25 / 130);

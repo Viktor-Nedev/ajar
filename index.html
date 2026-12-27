@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#16213a" />
   <link rel="canonical" href="https://viktor-nedev.github.io/ajar/" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="./src/art/shutters.webp" as="image" type="image/webp" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Ajar: the right hour to open a window" />
   <meta property="og:description" content="A building with 24 windows, one for each hour. See when to open yours." />
@@ -20,15 +21,16 @@
 
   <div class="preloader" aria-hidden="true">
     <div class="preloader__glow"></div>
-    <div class="preloader__leaf preloader__leaf--l"></div>
-    <div class="preloader__leaf preloader__leaf--r"></div>
+    <div class="preloader__leaf preloader__leaf--l"><i></i></div>
+    <div class="preloader__leaf preloader__leaf--r"><i></i></div>
+    <canvas class="preloader__film"></canvas>
     <div class="plate preloader__plate"><b data-count>00</b><span>:00</span></div>
   </div>
   <div class="grain" aria-hidden="true"></div>
 
   <!-- The lift: every section is a floor -->
   <nav class="lift" aria-label="Floors">
-    <div class="lift__dial" aria-hidden="true"><i class="lift__needle"></i><span>Lift</span></div>
+    <div class="lift__dial" aria-hidden="true"><i class="lift__needle"></i></div>
     <ol>
       <li><a href="#roof" data-floor="0"><b>R</b><span>The building</span></a></li>
       <li><a href="#window" data-floor="1"><b>4</b><span>The window</span></a></li>
@@ -49,7 +51,7 @@
       <div class="hero__stage">
         <div class="sky" aria-hidden="true">
           <div class="sky__stars"></div>
-          <div class="sky__clouds"><i></i><i></i><i></i><i></i></div>
+          <div class="sky__clouds"></div>
         </div>
         <h1 class="hero__title" id="title" aria-label="Ajar"><span aria-hidden="true">A</span><span aria-hidden="true">j</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span></h1>
         <div class="sun-path">
@@ -203,7 +205,7 @@
           <p class="post__status" role="status"></p>
         </header>
         <div class="post__box">
-          <div class="mailbox" aria-hidden="true"><span class="mailbox__slot"></span><span class="mailbox__name">Ajar</span></div>
+          <div class="mailbox" aria-hidden="true"><span class="mailbox__name">Ajar</span></div>
           <article class="rx" id="rx" aria-label="Your window card"></article>
         </div>
       </div>
@@ -252,7 +254,7 @@
             <p>Cheap sensors in thirty real bedrooms, for one winter. They would show how far off the model is, and which homes it does not fit.</p>
           </article>
           <article class="pin pin--lost" aria-hidden="true">
-            <b>Lost cat</b><svg viewBox="0 0 70 70"><path d="M14 70c-5-24 4-36 17-36s22 12 17 36z" fill="#1c1a24"/><circle cx="31" cy="25" r="14" fill="#1c1a24"/><path d="M18 18l1-16 12 10zM44 18l-1-16-12 10z" fill="#1c1a24"/><circle cx="26" cy="24" r="2.400" fill="#ffd257"/><circle cx="36" cy="24" r="2.400" fill="#ffd257"/><path d="M46 64c20 2 22-14 16-26" fill="none" stroke="#1c1a24" stroke-width="7" stroke-linecap="round"/></svg>
+            <b>Lost cat</b><img src="/src/art/lost-cat.webp" alt="" width="291" height="340" loading="lazy" decoding="async" />
             <p>Black. Sits on roofs.<br />Left through an open window.</p>
           </article>
           </div>

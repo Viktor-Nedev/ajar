@@ -2,7 +2,9 @@
 import { PROFILES } from '../engine/health.js';
 import { LIMITS } from '../engine/constants.js';
 import { setHour, setSettings, state, subscribe } from '../store.js';
-import { pad, STATE_NAMES, lightAt, stopTour } from './facade.js';
+import { AIR, pic, piece, quilt, QUILTS, tile } from './art.js';
+import { layer } from './city.js';
+import { LEAVES, lightAt, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
 import { paintSky, skyFor } from './sky.js';
 import { clamp } from './color.js';
 import { initCharts } from './charts.js';
@@ -30,19 +32,16 @@ const FORM = `
     ${select('cleaner', 'Air cleaner', [[0, 'None'], [100, 'Small, 100 m³/h'], [200, 'Medium, 200 m³/h'], [350, 'Large, 350 m³/h']])}
   </details>`;
 
+const BED = [424, 332, 404, 222];
 const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="xMidYMax slice">
-  <defs><pattern id="stripe" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#d9816a"/><rect width="26" height="60" fill="#d27660"/><path d="M43 18l5 10-5 10-5-10z" fill="#eeb39e"/></pattern><radialGradient id="bedlamp"><stop offset="0" stop-color="#ffdf94" stop-opacity=".9"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient></defs>
-  <rect width="900" height="600" fill="url(#stripe)"/><path d="M0 398h900v90H0z" fill="#f4ead3"/><path d="M0 392h900v9H0z" fill="#d6c39a"/><rect y="488" width="900" height="112" fill="#8f5a33"/><path d="M0 488h900v9H0z" fill="#b07847"/><path d="M0 540h900M120 497v43M330 497v43M560 497v43M770 497v43M220 540v60M450 540v60M680 540v60" stroke="#744624" stroke-width="3"/>
-  <ellipse cx="560" cy="556" rx="230" ry="27" fill="#24406f"/><ellipse cx="560" cy="556" rx="200" ry="20" fill="none" stroke="#f0c874" stroke-width="4" stroke-dasharray="14 10"/>
-  <g transform="translate(152 408)"><path d="M0 0h190v80H0z" fill="#fbf7ec"/><path d="M12 4v74M34 4v74M56 4v74M78 4v74M100 4v74M122 4v74M144 4v74M166 4v74" stroke="#d4c8ab" stroke-width="9"/><path d="M-10 66h12v10h-12z" fill="#c9a24a"/></g>
-  <g transform="translate(436 368) scale(.92)"><rect x="-6" y="-52" width="18" height="196" rx="6" fill="#5d3a20"/><rect x="392" y="14" width="16" height="130" rx="6" fill="#5d3a20"/><rect x="6" y="80" width="392" height="42" fill="#7c4d2a"/><rect x="6" y="50" width="392" height="38" rx="10" fill="#fff"/><ellipse cx="68" cy="46" rx="54" ry="20" fill="#fff" stroke="#e2d8c2" stroke-width="2"/>
-    <g class="room__sleeper"><circle cx="78" cy="30" r="26" fill="#eebd95"/><path d="M52 28c-2-30 22-34 38-29 16 2 20 16 18 24-12-2-18-12-28-12-10 0-18 8-28 17z" fill="#3c251a"/><path d="M84 32q6 5 12 0" stroke="#3c251a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-    <g class="room__reader"><path d="M50 70c-6-66 8-92 42-92s46 26 44 92z" fill="#a8462c"/><path d="M84-32h18v16H84z" fill="#dba67e"/><circle cx="94" cy="-54" r="26" fill="#eebd95"/><path d="M67-54c-4-32 20-38 37-33 16 2 21 15 19 24-13-1-20-10-30-10-9 0-15 8-26 19z" fill="#3c251a"/><path d="M98-52v5M112-52v5" stroke="#3c251a" stroke-width="4.5" stroke-linecap="round"/><path d="M100-39q6 4 11-1" stroke="#3c251a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M150 24l34-16v34l-34 16-34-16V8z" fill="#fbf7ec" stroke="#1e4fa3" stroke-width="5" stroke-linejoin="round"/><path d="M150 24v32M124 20l18 9M124 30l18 9M176 20l-18 9M176 30l-18 9" stroke="#b9b09a" stroke-width="3"/><path d="M76-2c2 28 18 40 44 38" stroke="#8d3821" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="123" cy="36" r="9" fill="#eebd95"/></g>
-    <path class="toy__quilt" d="M100 52c16-20 76-30 146-26 72 2 130 6 152 26v62H100z" fill="#2f6b57"/><path d="M128 72h250M120 96h262" stroke="#f0c874" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/></g>
-  <g transform="translate(368 416)"><rect width="52" height="74" rx="3" fill="#7c4d2a"/><path d="M6 10h40v24H6zM6 42h40v24H6z" fill="#94603a"/><path d="M22-34h8V0h-8z" fill="#c9a24a"/><path d="M4-34l10-32h24l10 32z" fill="#fff2c4"/><circle cx="26" cy="-44" r="120" fill="url(#bedlamp)" class="room__lamp"/></g>
-  <g transform="translate(858 488)"><path d="M-26-44h52l-7 44h-38z" fill="#1e4fa3"/><path d="M0-42C-30-60-40-104-28-136 -6-122 0-86 0-42 2-90 14-124 40-138 44-104 28-64 0-42z" fill="#4c8a58"/><path d="M0-42c-6-44-4-84 4-118 14 34 12 76-4 118z" fill="#6aa86a"/></g></svg>
-  <div class="room__window"><span class="win"><span class="win__hole"><span class="room__sky"></span><span class="win__curtain win__curtain--l"></span><span class="win__curtain win__curtain--r"></span></span><span class="win__leaf win__leaf--l"></span><span class="win__leaf win__leaf--r"></span><span class="win__sill"></span></span></div>
-  <svg class="room__clock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fbf7ec" stroke="#16213a" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => `<path d="M50 12v${i % 3 ? 5 : 9}" stroke="#16213a" stroke-width="${i % 3 ? 2.5 : 4.5}" transform="rotate(${i * 30} 50 50)"/>`).join('')}<path class="room__hand" d="M50 54V27" stroke="#16213a" stroke-width="7" stroke-linecap="round"/><path d="M50 54V17" stroke="#a8462c" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="#16213a"/></svg>
+  <defs>${tile('room-wall', 'wall-room', 380)}${tile('room-floor', 't-oak', 560, 202)}<radialGradient id="bedlamp"><stop offset="0" stop-color="#ffdf94" stop-opacity=".9"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient></defs>
+  <rect width="900" height="600" fill="url(#room-wall)"/><rect width="900" height="400" fill="#f7dcc0" opacity=".2"/><path d="M0 398h900v90H0z" fill="#f1e6cc"/><path d="M0 390h900v10H0z" fill="#d9c49c"/><path d="M0 400h900" stroke="#a98a55" stroke-width="1.500"/><path d="M0 476h900v12H0z" fill="#e0cfa8"/>
+  <rect y="488" width="900" height="112" fill="url(#room-floor)"/><path d="M0 488h900v9H0z" fill="#3b2208" opacity=".28"/>
+  ${piece('rug', 330, 500, 470, 96, '', 'none')}${piece('radiator', 138, 394, 196, 103)}${piece('plant', 712, 316, 116, 181)}
+  ${piece('bed-empty', ...BED, 'room__bed room__bed--empty', 'xMidYMax meet')}<g class="room__bed room__bed--asleep">${piece('bed-asleep', ...BED, '', 'xMidYMax meet')}${quilt('quilt-asleep', BED, QUILTS.asleep)}</g>${piece('bed-awake', BED[0], BED[1] - 12, BED[2], BED[3] + 12, 'room__bed room__bed--awake', 'xMidYMax meet')}
+  <circle cx="385" cy="412" r="190" fill="url(#bedlamp)" class="room__lamp"/>${piece('nightstand', 342, 388, 86, 153)}<circle cx="385" cy="412" r="60" fill="url(#bedlamp)" class="room__lamp"/></svg>
+  <div class="room__window"><span class="win"><span class="win__hole"><span class="room__sky">${AIR}${layer('city-mid', { sizes: '700px' })}<i class="room__haze"></i></span>${PANES}</span>${LEAVES}${pic('w-sill', 'win__sill')}</span></div>
+  <svg class="room__clock" viewBox="0 0 100 100">${piece('clock', 0, 0, 100, 100)}<path class="room__hand" d="M50 54V29" stroke="#16213a" stroke-width="6" stroke-linecap="round"/><path d="M50 54V20" stroke="#a8462c" stroke-width="3.500" stroke-linecap="round"/><circle cx="50" cy="50" r="4.500" fill="#16213a"/></svg>
   <div class="room__air"></div><div class="room__night"></div>
   <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div></dl>`;
 
@@ -84,14 +83,21 @@ export function initFlat() {
   $('.steps').addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) { stopTour(); setHour(Number(b.dataset.from)); } });
   const drawCharts = initCharts();
 
+  // While the hours run in the hero, nobody sees this floor. It catches up when somebody comes near.
+  let near = false; let stale = false;
   const draw = (change) => {
     if (change === 'loading' || change === 'ready') return;
+    if (change === 'hour' && !near) { stale = true; return; }
+    stale = false;
     if (change !== 'hour') { fill(); drawStrip(strip); drawSteps(); drawAlerts(); drawVersus(); }
     drawRoom(room, strip);
     drawCharts(change);
   };
   subscribe((_, change) => draw(change));
   if (state.plan) draw('day');
+  // One per cent of the height of the room. Container units stayed at zero here in some layouts.
+  new ResizeObserver(([e]) => room.style.setProperty('--h', `${(e.contentRect.height / 100).toFixed(2)}px`)).observe(room);
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && stale) draw('hour'); }, { rootMargin: '700px 0px' }).observe(document.querySelector('#flat'));
 }
 
 function drawStrip(strip) {

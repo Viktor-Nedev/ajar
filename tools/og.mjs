@@ -6,9 +6,9 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, red
 await page.goto(`${process.argv[2] ?? 'http://localhost:4173/'}#day=athens`);
 await page.waitForTimeout(1500);
 await page.addStyleTag({ content: `.lift, .bell, .now, .hero__status, .sun__tag, .hero__sub { display: none !important; }
-  .hero__stage { min-height: 0 !important; --t: 300px !important; --hw: 470px !important; --street: 44px !important; }
+  .hero__stage { min-height: 0 !important; --t: 300px !important; --hw: 404px !important; --street: 44px !important; }
   .hero__copy { top: 330px !important; width: 480px !important; } .hero__tagline { font-size: 74px !important; line-height: .92 !important; }
-  .house { right: 70px !important; } .street__lamp { left: 560px !important; } .street__tree { right: -10px !important; }` });
+  .house { right: 86px !important; } .street__lamp { left: 560px !important; } .street__tree { right: -10px !important; }` });
 await page.evaluate(() => document.querySelectorAll('.win')[0].click());
 await page.waitForTimeout(1200);
 await page.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 88 });

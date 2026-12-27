@@ -1,28 +1,27 @@
 .floor { position: relative; padding: clamp(76px, 10vw, 150px) 0 clamp(90px, 11vw, 170px); }
 
 /* The slab between two floors */
-.ledge { position: absolute; inset: auto 0 0; height: 44px; background: linear-gradient(180deg, #fff7e2 0 5px, var(--stone) 5px 24px, var(--stone-shade) 24px 28px, transparent 28px),
-  repeating-linear-gradient(90deg, var(--stone-shade) 0 18px, #8f7f5d 18px 20px, transparent 20px 38px) 0 28px / auto 16px no-repeat; }
+.ledge { position: absolute; inset: auto 0 0; height: 58px; background: url('../art/cornice.webp') 50% 0 / auto 100% repeat-x; }
 .ledge::after { content: ''; position: absolute; inset: 100% 0 auto; height: 26px; background: linear-gradient(rgb(13 21 48 / 0.28), transparent); z-index: 1; }
-.ledge--in { height: 30px; background: linear-gradient(180deg, #b87a49 0 8px, #8a5630 8px 20px, #5d3a1f 20px); }
+.ledge--in { height: 34px; background: linear-gradient(180deg, rgb(255 235 200 / 0.3) 0 5px, transparent 5px 24px, rgb(40 20 4 / 0.55) 24px), url('../art/t-oak.webp') 0 0 / 560px; }
 
 /* ---------- 4: the window toy ---------- */
 .floor--window, .hero__wash { background: linear-gradient(90deg, rgb(255 255 255 / 0.12), transparent 40%, rgb(98 56 8 / 0.12)), var(--wall); }
-/* Worn plaster. It fades in, so that the camera can fly out of the hero without a seam. */
-.floor--window::before { content: ''; position: absolute; inset: 0; mask-image: linear-gradient(transparent, #000 420px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .33 0 0 0 0 .05 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)' opacity='.4'/%3E%3C/svg%3E"); }
-.toy { background: var(--stone); padding: clamp(8px, 1vw, 14px); border-radius: 14px; box-shadow: 0 0 0 3px var(--ink), 0 26px 50px rgb(74 42 4 / 0.38); }
+/* Painted plaster. It fades in, so that the camera can fly out of the hero without a seam. */
+.floor--window::before { content: ''; position: absolute; inset: 0; mask-image: linear-gradient(transparent, #000 420px); background: url('../art/t-plaster.webp') 0 0 / 760px; }
+.toy { background: linear-gradient(rgb(255 250 235 / 0.4), rgb(120 90 40 / 0.12)), url('../art/t-paper.webp') 0 0 / 420px; padding: clamp(8px, 1vw, 14px); border-radius: 14px; box-shadow: 0 0 0 3px var(--ink), 0 26px 50px rgb(74 42 4 / 0.38); }
 .toy__stage { position: relative; aspect-ratio: 1240 / 560; border-radius: 7px; overflow: hidden; background: var(--ink); }
-.toy__scene, .toy__scene svg, .toy__dust { position: absolute; inset: 0; width: 100%; height: 100%; }
+.toy__scene, .toy__scene > svg, .toy__dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 .toy__dust { pointer-events: none; }
 .toy__murk { opacity: 0; mix-blend-mode: multiply; }
-.toy__smoke circle { fill: #6f5d58; opacity: 0; animation: puff 5.5s linear infinite; animation-delay: var(--w); transform-box: fill-box; transform-origin: center; }
-.toy__smoke circle:nth-child(2) { animation-duration: 6.4s; } .toy__smoke circle:nth-child(3) { animation-duration: 7.6s; }
-.toy__car { transform: translate(-150px, 486px); animation: car 13s linear infinite; }
-@keyframes car { 0% { transform: translate(-150px, 486px); } 62%, 100% { transform: translate(680px, 486px); } }
-.toy__scene svg > .toy__car { clip-path: none; }
+.toy__out { position: absolute; overflow: hidden; background: #a9ccdf; }
+.toy__out .layer--far { --sink: 30%; left: -46%; width: 210%; } .toy__out .layer--mid { --sink: 8%; left: -72%; width: 205%; } .toy__out .layer--near { --sink: -9%; left: -10%; width: 176%; }
+.toy__street { position: absolute; inset: auto 0 0; height: 9%; background: url('../art/street.webp') 0 0 / auto 150% repeat-x; filter: brightness(calc(1 - var(--dark) * 0.55)); }
+.toy__car { position: absolute; right: -22%; bottom: 2.5%; width: 21%; height: auto; animation: car 13s linear infinite; filter: brightness(calc(1 - var(--dark) * 0.45)); }
+@keyframes car { 0% { transform: none; } 62%, 100% { transform: translateX(-600%); } }
 .toy__quilt { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; }
 .is-bad .toy__quilt { animation-duration: 1.9s; }
-@keyframes breathe { 50% { transform: scaleY(1.06); } }
+@keyframes breathe { 50% { transform: scaleY(1.045); } }
 .toy__gauge { position: absolute; background: var(--paper); color: var(--ink); border-radius: 10px; padding: 10px 16px 9px; box-shadow: 0 0 0 3px var(--ink); display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 7px; min-width: 150px; }
 .toy__gauge span { grid-column: 1 / -1; font: 700 1.05rem/1.1 var(--label); }
 .toy__gauge p span { font: inherit; }
@@ -33,9 +32,7 @@
 .toy__clock { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .toy__grab { position: absolute; left: 0; top: 0; width: 76px; height: 76px; margin: -38px; border-radius: 50%; cursor: grab; touch-action: none; }
 .toy__grab:active { cursor: grabbing; }
-.toy__grab i { position: absolute; inset: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dc9a, var(--brass) 60%, #8f6d22); box-shadow: 0 0 0 3px var(--ink), 0 5px 10px rgb(13 21 48 / 0.4); }
-.toy__grab i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--ink), var(--ink)) 50% 50% / 20px 3px no-repeat, linear-gradient(45deg, transparent 38%, var(--ink) 38% 58%, transparent 58%) 27% 50% / 0 0 no-repeat; }
-.toy__grab i::after { content: ''; position: absolute; inset: 0; background: conic-gradient(from 45deg at 0 50%, var(--ink) 90deg, transparent 0) 100% 50% / 7px 14px no-repeat, conic-gradient(from 225deg at 100% 50%, var(--ink) 90deg, transparent 0) 0 50% / 7px 14px no-repeat; margin: 6px; }
+.toy__grab i { position: absolute; inset: 11px; border-radius: 50%; background: url('../art/handle.webp') center / contain no-repeat; filter: drop-shadow(0 4px 5px rgb(13 21 48 / 0.45)); }
 .toy__grab::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 3px solid var(--lamp); animation: ping 1.8s ease-out infinite; }
 .is-touched .toy__grab::before { display: none; }
 @keyframes ping { to { inset: -10px; opacity: 0; } }
@@ -47,9 +44,8 @@
 
 /* Mailboxes with the four facts */
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.5vw, 22px); margin-top: clamp(38px, 5vw, 72px); }
-.fact { position: relative; padding: 46px 20px 18px; border-radius: 8px; color: #fff; background: linear-gradient(165deg, rgb(255 255 255 / 0.18), transparent 32%), var(--box); box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px rgb(0 0 0 / 0.12), 0 12px 20px rgb(74 42 4 / 0.34); display: flex; flex-direction: column; transform-origin: 0 50%; transition: transform 0.6s var(--out); }
-.fact:nth-child(1) { --box: #9c3f27; } .fact:nth-child(2) { --box: var(--shutter); } .fact:nth-child(3) { --box: var(--enamel); } .fact:nth-child(4) { --box: #6b3550; }
-.fact::before { content: ''; position: absolute; left: 50%; top: 17px; translate: -50% 0; width: 52%; height: 13px; border-radius: 3px; background: linear-gradient(#0b1023, #2a3148); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.26); }
+.fact { position: relative; min-height: 250px; border: solid transparent; border-width: 88px 24px 30px 22px; border-image: 41.5% 6.6% 9% 6.4% fill stretch; filter: drop-shadow(0 10px 12px rgb(74 42 4 / 0.34)); color: #fff; display: flex; flex-direction: column; transform-origin: 0 50%; transition: transform 0.6s var(--out); }
+.fact:nth-child(1) { border-image-source: url('../art/box-1.webp'); } .fact:nth-child(2) { border-image-source: url('../art/box-2.webp'); } .fact:nth-child(3) { border-image-source: url('../art/box-3.webp'); } .fact:nth-child(4) { border-image-source: url('../art/box-4.webp'); }
 .fact b { font: 900 clamp(3rem, 4.7vw, 4.5rem)/0.9 var(--sign); font-variant-numeric: tabular-nums; }
 .fact p { margin-top: 8px; font-size: 1.1rem; line-height: 1.36; }
 .fact cite { margin-top: auto; padding-top: 12px; font: 650 1rem/1.2 var(--label); }
@@ -57,23 +53,26 @@
 @media (hover: hover) { .fact:hover { transform: perspective(900px) rotateY(-9deg); } }
 
 /* ---------- 3: the stairwell ---------- */
-.floor--stairs { background: linear-gradient(180deg, #f1e8d2 0 48%, #2a4a40 48% calc(48% + 6px), #6f9c87 calc(48% + 6px)); padding-bottom: 200px; }
-.floor--stairs::before { content: ''; position: absolute; inset: auto 0 0; height: 132px; background: conic-gradient(#e9dcc0 25%, #8d3b2a 0 50%, #e9dcc0 0 75%, #8d3b2a 0) 50% 0 / 88px 88px; transform: perspective(300px) rotateX(38deg) scale(1.3); transform-origin: 50% 100%; box-shadow: 0 -8px 0 #4d3322; }
+.floor--stairs { background: linear-gradient(180deg, #fff8e6 0 44%, #2a4a40 44% calc(44% + 6px), #7fae98 calc(44% + 6px)), url('../art/t-paper.webp') 0 0 / 460px; background-blend-mode: multiply; --tiles: clamp(120px, 11.7vw, 230px); padding-bottom: calc(var(--tiles) + 58px); }
+.floor--stairs::before { content: ''; position: absolute; inset: auto 0 0; height: var(--tiles); background: url('../art/checker.webp') 50% 100% / max(100%, 1100px) 100% no-repeat; box-shadow: 0 -10px 0 #4d3322, 0 -13px 0 #2f1d10; }
 .floor--stairs { overflow: hidden; }
 .doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 36px); }
 .door { border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; color: var(--ink); }
 .door:focus-visible { outline-offset: 10px; }
-.door__frame { display: block; position: relative; aspect-ratio: 0.74; margin-bottom: 16px; border: clamp(9px, 1vw, 14px) solid #efe6d0; border-bottom: 0; background: #3b2a20; box-shadow: 0 0 0 3px var(--ink), 0 16px 26px rgb(13 21 48 / 0.3); perspective: 1100px; }
-.door__room { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 60% at 50% 30%, #ffe9b4, #f3b252 70%, #c67a30); }
-.door__room svg { position: absolute; inset: auto 0 0; width: 100%; height: 96%; transform: translateY(16%); transition: transform 0.9s var(--out) 0.1s; }
-.door__leaf { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 12%, transparent 88%, rgb(0 0 0 / 0.2)), var(--door); transform-origin: 0 50%; transition: transform 1s var(--swing); display: grid; grid-template-rows: 1fr 1.25fr; gap: 9%; padding: 13% 14%; }
-.door__leaf i { border-radius: 4px; box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.28), inset 5px 5px 0 rgb(0 0 0 / 0.14), inset -4px -4px 0 rgb(255 255 255 / 0.14); }
-.door__leaf b { position: absolute; left: 50%; top: 5%; translate: -50% 0; background: var(--brass); color: var(--ink); font: 900 1.35rem/1 var(--sign); padding: 5px 11px 3px; border-radius: 4px; box-shadow: 0 0 0 2px var(--ink); }
-.door__leaf u { position: absolute; right: 6%; top: 52%; width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f7e3a6, var(--brass)); box-shadow: 0 0 0 2px var(--ink), 0 24px 0 -5px var(--ink); }
+.door__frame { display: block; position: relative; aspect-ratio: 471 / 860; width: min(100%, 250px); margin: 0 auto 16px; perspective: 1100px; filter: drop-shadow(0 10px 12px rgb(13 21 48 / 0.32)); }
+.door__room { position: absolute; inset: 3.6% 7% 0; overflow: hidden; background: radial-gradient(90% 60% at 50% 30%, #ffe9b4, #f3b252 70%, #c67a30); box-shadow: inset 0 0 26px rgb(74 32 4 / 0.55); }
+.door__room img { position: absolute; bottom: 0; left: 50%; width: 104%; height: 72%; object-fit: contain; object-position: 50% 100%; transform: translate(-50%, 12%); transition: transform 0.9s var(--out) 0.1s; }
+.door__room img + img { opacity: 0; }
+.door__case { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.door__leaf { position: absolute; inset: 4% 7.2% 0 7.5%; background: center / 100% 100% no-repeat; transform-origin: 0 50%; transition: transform 1s var(--swing); }
+.door__leaf b { position: absolute; left: 49.6%; top: 19.9%; translate: -50% -50%; color: #3b2a08; font: 900 1.25rem/1 var(--sign); transition: opacity 0s 0.42s; }
+.door[aria-checked='true'] .door__leaf b { opacity: 0; } /* from behind there is no number */
 .door:hover .door__leaf { transform: rotateY(-16deg); }
 .door[aria-checked='true'] .door__leaf { transform: rotateY(-107deg); }
-.door[aria-checked='true'] .door__room svg { transform: none; }
-.door[aria-checked='true'] .door__frame { box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px var(--lamp), 0 0 70px 10px rgb(255 196 92 / 0.75); }
+.door[aria-checked='true'] .door__room img { transform: translateX(-50%); animation: listen 7s steps(1) infinite 1s; }
+.door[aria-checked='true'] .door__room img + img { animation-name: talk; }
+@keyframes listen { 0% { opacity: 0; } 56%, 100% { opacity: 1; } } @keyframes talk { 0% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.door[aria-checked='true'] .door__frame { filter: drop-shadow(0 0 26px rgb(255 196 92 / 0.95)) drop-shadow(0 0 5px var(--lamp)); }
 .door__name { font: 900 clamp(1.7rem, 2.3vw, 2.1rem)/1 var(--sign); background: var(--paper); box-shadow: 0 0 0 2px var(--ink); border-radius: 6px; padding: 9px 12px 7px; }
 .door__about { margin: 12px 2px; font-size: 1.07rem; line-height: 1.36; min-height: 4.1em; color: #10192e; }
 .door__strip { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 26px; align-items: end; }
@@ -86,7 +85,7 @@
 @media (max-width: 1000px) {
   .facts { grid-template-columns: repeat(2, 1fr); }
   .doors { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
-  .floor--stairs { background: linear-gradient(180deg, #f1e8d2 0 32%, #2a4a40 32% calc(32% + 6px), #6f9c87 calc(32% + 6px)); }
+  .floor--stairs { background: linear-gradient(180deg, #fff8e6 0 32%, #2a4a40 32% calc(32% + 6px), #7fae98 calc(32% + 6px)), url('../art/t-paper.webp') 0 0 / 460px; background-blend-mode: multiply; }
   .toy__controls { grid-template-columns: 1fr auto; } .toy__controls .range { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
@@ -104,7 +103,7 @@
 }
 
 /* ---------- 2: your room ---------- */
-.floor--flat { background: #e9d9b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 14c7 8 7 15 0 22-7-7-7-14 0-22zM36 36v14M36 44c5-1 8-4 9-8M36 44c-5-1-8-4-9-8' fill='%23dcc797' stroke='%23dcc797' stroke-width='2'/%3E%3Ccircle cx='0' cy='0' r='3.500' fill='%23dcc797'/%3E%3Ccircle cx='72' cy='0' r='3.500' fill='%23dcc797'/%3E%3Ccircle cx='0' cy='72' r='3.500' fill='%23dcc797'/%3E%3Ccircle cx='72' cy='72' r='3.500' fill='%23dcc797'/%3E%3C/svg%3E"); }
+.floor--flat { background: linear-gradient(rgb(238 228 205 / 0.62), rgb(238 228 205 / 0.62)), url('../art/wall-child.webp') 0 0 / 520px, #efe6d0; }
 .flat { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: clamp(16px, 1.8vw, 26px); align-items: stretch; }
 .flat__form { background: var(--paper); border-radius: 12px; box-shadow: 0 0 0 3px var(--ink); padding: 20px 20px 16px; display: grid; gap: 15px; align-content: start; }
 .field { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -130,18 +129,19 @@ details[open] > summary::before { rotate: 45deg; }
 .more[open] { display: grid; gap: 14px; }
 
 .flat__room { display: grid; grid-template-rows: 1fr auto; border-radius: 12px; box-shadow: 0 0 0 3px var(--ink), 0 24px 44px rgb(70 48 10 / 0.34); overflow: hidden; background: var(--ink); min-width: 0; }
-.room { position: relative; min-height: clamp(400px, 46vw, 620px); overflow: hidden; container-type: size; }
+.room { position: relative; min-height: clamp(400px, 46vw, 620px); overflow: hidden; }
 .room__art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.room__window { position: absolute; left: 31.5%; translate: -50% 0; top: 13%; width: 31cqh; --u: 1.35cqh; }
+.room__window { position: absolute; left: 29.5%; translate: -50% 0; top: 13%; width: calc(var(--h, 5px) * 30); --u: calc(var(--h, 5px) * 2.1); }
 .room__window .win { cursor: default; aspect-ratio: 1 / 1.3; --i: 0; }
-.room__sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3)); }
-.room__sky::before { content: ''; position: absolute; inset: 62% 0 0; background: var(--city-near); clip-path: polygon(0 40%, 14% 12%, 28% 40%, 28% 55%, 46% 55%, 46% 26%, 58% 0, 70% 26%, 70% 50%, 86% 50%, 100% 30%, 100% 100%, 0 100%); }
-.room__sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 10%, var(--haze)); opacity: calc(var(--smoke) * 0.8); }
-.room__window .win__leaf { border-width: calc(var(--u) * 0.75); }
+.room__sky { position: absolute; inset: 0; background: #a9ccdf; overflow: hidden; }
+.room__sky .air { background-size: cover; } .room__sky .layer { left: -112%; width: 330%; --sink: -3%; }
+.room__haze { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 10%, var(--haze)); opacity: calc(var(--smoke) * 0.7); }
+.room__window .win__sill { position: absolute; left: 50%; bottom: calc(var(--u) * -5.6); width: 152%; height: auto; translate: -50% 0; }
+.room__window .win::before { filter: none; }
 .room__window .win__leaf, .room__window .win[data-light='day'] .win__leaf { background: linear-gradient(118deg, rgb(255 255 255 / 0.42) 0 16%, rgb(190 226 240 / 0.12) 16% 46%, rgb(255 255 255 / 0.3) 46% 56%, rgb(150 198 220 / 0.1) 56%); }
-.room__clock { position: absolute; width: 11cqh; right: 32%; top: 15%; }
+.room__clock { position: absolute; width: calc(var(--h, 5px) * 11); right: 32%; top: 15%; }
 .room__hand { transform-origin: 50px 50px; transition: transform 0.5s var(--out); }
-.room__sleeper, .room__reader { transition: opacity 0.4s; } .is-empty .room__sleeper, .is-awake .room__sleeper, .room__reader { opacity: 0; } .is-awake .room__reader { opacity: 1; } .is-awake .toy__quilt { animation: none; } .is-empty .toy__quilt { animation: none; transform: scaleY(0.62); }
+.room__bed { transition: opacity 0.4s; } .room__bed--empty, .room__bed--awake, .is-empty .room__bed--asleep, .is-awake .room__bed--asleep { opacity: 0; } .is-empty .room__bed--empty, .is-awake .room__bed--awake { opacity: 1; }
 .room__lamp { opacity: 0; transition: opacity 0.5s; } .room[data-light='lamp'] .room__lamp { opacity: 1; }
 .room__night, .room__air { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.5s; }
 .room__night { background: #0e1738; opacity: 0; mix-blend-mode: multiply; } .room[data-light='dark'] .room__night { opacity: 0.66; } .room[data-light='lamp'] .room__night { opacity: 0.22; }

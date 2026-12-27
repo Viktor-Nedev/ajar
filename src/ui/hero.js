@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { forgetLink, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
-import { buildCity, buildStars, buildStreet } from './city.js';
+import { buildCity, buildSky, buildStars, buildStreet } from './city.js';
 import { buildHouse, drawHouse, markHour, pad, STATE_NAMES, stopTour } from './facade.js';
 import { setSky, skyFor } from './sky.js';
 import { makeSmog } from './smog.js';
@@ -11,6 +11,7 @@ let stage; let painted; let smog; let sun;
 
 export function initHero({ reduced }) {
   stage = $('.hero__stage');
+  buildSky($('.sky'));
   buildStars($('.sky__stars'));
   buildCity($('.city'));
   buildStreet($('.street'));

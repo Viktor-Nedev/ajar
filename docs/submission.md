@@ -13,7 +13,7 @@ The right hour to open a window. Ajar models the air inside your room for the ne
 
 **Video:** see [video-script.md](video-script.md).
 
-**Built with:** javascript, vite, gsap, lenis, svg, canvas, open-meteo, copernicus-cams, node.js, playwright, github-actions
+**Built with:** javascript, vite, gsap, lenis, svg, canvas, webp, open-meteo, copernicus-cams, node.js, playwright, github-actions
 
 ---
 
@@ -49,8 +49,8 @@ Phaff, fitted to 33 measurements on real buildings. A mass balance and a two-par
 beam search tries thousands of day plans and keeps the one that is easiest on the people in the room, with rules real
 people need: nobody gets up at night, no open window on an empty ground floor, at least one airing a day.
 
-The forecast comes from Open-Meteo and the Copernicus air model. The building, the neighbours and the cat are drawn in
-code. It runs entirely in the browser and is hosted for free on GitHub Pages.
+The forecast comes from Open-Meteo and the Copernicus air model. The building is put together
+from about 140 painted pieces, and code opens its windows, moves the sky and fills the air with dust. It runs entirely in the browser and is hosted for free on GitHub Pages.
 
 ## Challenges
 

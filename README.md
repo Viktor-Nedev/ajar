@@ -76,8 +76,9 @@ tools/        backtest, screenshots, demo recorder (needs ffmpeg)
 tests/        node --test
 ```
 
-The site is plain JavaScript with Vite, GSAP and Lenis. All drawings are SVG and canvas code in this repository. It works
-with a keyboard, with a screen reader and with reduced motion, and shows a saved day when there is no connection.
+The site is plain JavaScript with Vite, GSAP and Lenis. The painted parts of the building are in `src/art/`; the windows,
+the sky, the smog and the charts are moved by code. It works with a keyboard, with a screen reader and with reduced
+motion, and shows a saved day when there is no connection.
 
 ## Privacy
 

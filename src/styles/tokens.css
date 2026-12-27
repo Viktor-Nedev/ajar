@@ -5,7 +5,7 @@
   --night: #0d1530;
   --enamel: #1e4fa3;
   --enamel-deep: #163b7d;
-  --wall: #e3b04f;
+  --wall: #dcae5e;
   --wall-shade: #c68f35;
   --wall-light: #f0c874;
   --stone: #efe6d0;
@@ -26,11 +26,12 @@
   --series-habit: #2f8f6b;
 
   /* The sky, set by sky.js */
-  --sky-1: #6fb2dd;
-  --sky-2: #a9d8e6;
-  --sky-3: #f0e4c4;
   --sky-ink: #16213a;
   --dark: 0;
+  --dusk: 0;
+  --deep: 0;
+  --grey: 0;
+  --cloud: 0.4;
   --smoke: 0;
 
   --sign: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;

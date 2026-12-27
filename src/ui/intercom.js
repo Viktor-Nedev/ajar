@@ -1,5 +1,6 @@
 // The intercom by the street door. Ring a name, get an answer.
-import { PEOPLE } from './doors.js';
+import { pic } from './art.js';
+import { NEIGHBOURS } from './doors.js';
 
 const LINES = [
   ['How sure are you about my room?', 'The recipe is solid, your room is a guess. The physics is published and tested, but we only know what you told us. Real rooms leak more or less, and forecasts miss. Trust the timing more than the exact numbers.'],
@@ -14,10 +15,10 @@ const LINES = [
 
 export function initIntercom() {
   const box = document.querySelector('.intercom');
-  box.innerHTML = `<div class="intercom__speaker" aria-hidden="true">${'<i></i>'.repeat(7)}</div><ul>${LINES.map(([q, a], i) => `<li><h3><button type="button" aria-expanded="${i === 0}" aria-controls="line-${i}" id="ring-${i}"><i aria-hidden="true"></i><span>${q}</span></button></h3><div class="intercom__answer" id="line-${i}" role="region" aria-labelledby="ring-${i}"${i ? ' hidden' : ''}><p>${a}</p></div></li>`).join('')}</ul>`;
+  box.innerHTML = `<div class="intercom__speaker" aria-hidden="true">${pic('grille')}</div><ul>${LINES.map(([q, a], i) => `<li><h3><button type="button" aria-expanded="${i === 0}" aria-controls="line-${i}" id="ring-${i}"><i aria-hidden="true"></i><span>${q}</span></button></h3><div class="intercom__answer" id="line-${i}" role="region" aria-labelledby="ring-${i}"${i ? ' hidden' : ''}><p>${a}</p></div></li>`).join('')}</ul>`;
   // Whoever answers comes to the window.
-  const pane = document.querySelector('.ask__window'); const faces = Object.values(PEOPLE);
-  const come = (i) => { pane.innerHTML = `<svg viewBox="0 0 240 330">${faces[i % faces.length]}</svg><i></i>`; };
+  const pane = document.querySelector('.ask__window');
+  const come = (i) => { const { id } = NEIGHBOURS[i % NEIGHBOURS.length]; pane.innerHTML = `<span>${pic(id)}${pic(`${id}-2`)}</span>`; };
   come(1);
   const buttons = [...box.querySelectorAll('button')];
   box.addEventListener('click', (event) => {

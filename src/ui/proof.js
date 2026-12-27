@@ -2,6 +2,7 @@
 import { gsap } from 'gsap';
 import results from '../data/backtest.json';
 import { SOURCES } from '../data/sources.js';
+import { piece, tile } from './art.js';
 import { onceVisible, reduced } from './motion.js';
 
 const format = new Intl.NumberFormat('en');
@@ -34,16 +35,23 @@ export function initProof() {
   initPipes();
 }
 
-function gauge(x, y, r, angle, name) {
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#c9a24a"/><circle r="${r * 0.84}" fill="#f7f1e1"/><path d="M${-r * 0.55} ${r * 0.32}A${r * 0.64} ${r * 0.64} 0 1 1 ${r * 0.55} ${r * 0.32}" fill="none" stroke="#16213a" stroke-width="${r * 0.06}" stroke-dasharray="${r * 0.05} ${r * 0.16}"/><path d="M${r * 0.3} ${-r * 0.56}A${r * 0.64} ${r * 0.64} 0 0 1 ${r * 0.55} ${r * 0.32}" fill="none" stroke="#a8462c" stroke-width="${r * 0.12}"/><path class="needle" style="--a:${angle}deg" d="M0 ${r * 0.14}V${-r * 0.6}" stroke="#a8462c" stroke-width="${r * 0.08}" stroke-linecap="round"/><circle r="${r * 0.1}" fill="#16213a"/><text y="${r * 0.58}" text-anchor="middle" font-size="${r * 0.24}">${name}</text></g>`;
-}
+// The boiler room. Sizes follow the thickness of a pipe, so that every part fits the next one.
+const THICK = 58;
+const at = (x, y, change, inside) => `<g transform="translate(${x} ${y})${change ? ` ${change}` : ''}">${inside}</g>`;
+const centred = (name, width, height, px = 0.5, py = 0.5, className = '') => piece(name, -width * px, -height * py, width, height, className, 'none');
+const run = (x, y, length, turn = 0) => at(x, y, `rotate(${turn}) translate(0 ${-THICK / 2})`, `<rect width="${length}" height="${THICK}" fill="url(#pipe-run)"/>`);
+const elbow = (x, y, sx, sy) => { const size = THICK / 0.398; return at(x, y, `scale(${sx} ${sy})`, centred('elbow', size, size, 0.752, 0.748)); };
+const tee = (x, y, turn) => at(x, y, `rotate(${turn})`, centred('tee', THICK * 3.19, THICK * 2.2, 0.5, 0.715));
+const flange = (x, y, turn = 0) => at(x, y, `rotate(${turn})`, centred('pipe', THICK * 3.17, THICK * 1.72));
+const gauge = (x, y, r, angle, name) => at(x, y, '', `${centred('clamp', r * 3.35, r * 2.28)}${centred('gauge', r * 2, r * 2)}<text y="${r * 0.52}" text-anchor="middle" font-size="${r * 0.27}">${name}</text><g class="needle" style="--a:${angle}deg">${centred('needle', r * 0.155, r * 0.757, 0.5, 0.898)}</g>`);
 
 function initPipes() {
-  const pipe = (d) => `<path d="${d}" fill="none" stroke="#5b2f16" stroke-width="44"/><path d="${d}" fill="none" stroke="#b56a35" stroke-width="36"/><path d="${d}" fill="none" stroke="#e6a26a" stroke-width="7" transform="translate(-7 -8)" opacity=".75"/><path class="flow" d="${d}" fill="none" stroke="#ffd9a8" stroke-width="5" stroke-dasharray="4 46" stroke-linecap="round"/>`;
-  const joint = (x, y, turn = 0) => `<rect x="${x - 27}" y="${y - 13}" width="54" height="26" rx="4" fill="#8f4f24" stroke="#4a2410" stroke-width="3" transform="rotate(${turn} ${x} ${y})"/>`;
+  const flow = (d) => `<path class="flow" d="${d}" fill="none" stroke="#ffe6bd" stroke-width="5" stroke-dasharray="4 46" stroke-linecap="round" opacity=".7"/>`;
   document.querySelector('.pipes').innerHTML = `<svg viewBox="0 0 1600 1100" preserveAspectRatio="xMidYMin slice">
-    ${pipe('M-40 96H1060Q1120 96 1120 156V286Q1120 346 1180 346H1660')}${pipe('M1390 -40V470Q1390 530 1450 530H1660')}${pipe('M64 -40V1150')}
-    ${joint(400, 96, 90)}${joint(900, 96, 90)}${joint(1120, 220)}${joint(1390, 150)}${joint(1390, 420)}${joint(64, 330)}${joint(64, 800)}
-    ${gauge(1250, 196, 78, 38, 'CO₂')}${gauge(1262, 474, 60, -34, '°C')}
-    <g class="valve" transform="translate(64 560)"><circle r="50" fill="none" stroke="#a8462c" stroke-width="14"/><path d="M-44 0H44M0-44V44" stroke="#a8462c" stroke-width="11"/><circle r="13" fill="#c9a24a"/></g></svg>`;
+    <defs>${tile('pipe-run', 'pipe-run', THICK * 2.525, THICK)}</defs>
+    ${run(1390, -60, 495, 90)}${run(1485, 530, 200)}${elbow(1390, 530, -1, 1)}
+    ${run(-60, 96, 1085)}${run(1120, 190, 62, 90)}${run(1215, 346, 460)}${run(64, -60, 1240, 90)}
+    ${elbow(1120, 96, 1, -1)}${elbow(1120, 346, -1, 1)}${tee(64, 96, 90)}${flange(420, 96)}${flange(900, 96)}${flange(64, 800, 90)}
+    ${flow('M100 96H1080Q1120 96 1120 136V306Q1120 346 1160 346H1660')}${flow('M1390 -40V490Q1390 530 1430 530H1660')}${flow('M64 -40V1150')}
+    ${gauge(1258, 346, 80, 38, 'CO₂')}${gauge(1390, 176, 64, -34, '°C')}${at(64, 560, '', centred('valve', 132, 132, 0.5, 0.5, 'valve'))}</svg>`;
 }
