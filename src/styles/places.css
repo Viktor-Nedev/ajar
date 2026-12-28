@@ -22,6 +22,12 @@
 .field input:not([type='radio'], [type='checkbox']) { width: 100%; height: 46px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; padding: 0 12px; font: 650 1.1rem/1 var(--body); color: var(--ink); }
 .field > label { font: 700 1.05rem/1.2 var(--label); margin-bottom: 6px; display: block; }
 
+/* A window with two leaves inside a picture */
+.hw__sky { fill: var(--glass, #a9cfe4); transition: fill 0.5s; }
+.hw__leaf { transform-box: fill-box; transition: transform 0.8s var(--out); } .hw__leaf--l { transform-origin: 0 50%; } .hw__leaf--r { transform-origin: 100% 50%; }
+.hw[data-state='ajar'] .hw__leaf--r { transform: scaleX(0.62) skewY(-5deg); }
+.hw:is([data-state='open'], [data-state='burst']) .hw__leaf--l { transform: scaleX(0.26) skewY(9deg); } .hw:is([data-state='open'], [data-state='burst']) .hw__leaf--r { transform: scaleX(0.26) skewY(-9deg); }
+
 .printout { display: none; }
 @media (max-width: 860px) {
   .scene { min-height: 0; } .scene__sky .layer { width: 900px; left: -140px; }
@@ -29,6 +35,7 @@
 }
 @media print {
   .place :is(.lift, .lift-toggle, .grain, .skip, .bar) { display: none !important; }
+  html:has(body.is-printing), body.is-printing { background: #fff !important; }
   body.is-printing > :not(.printout) { display: none !important; }
   body.is-printing > .printout { display: block; color: #000; }
 }
