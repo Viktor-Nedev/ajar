@@ -26,6 +26,11 @@ Read in December 2026.
 
 The planner also starts to count daytime heat from 27 °C, the thermostat advice in the WHO heat fact sheet.
 
+| CO₂ in a classroom | up to 1,000 ppm is fine, above 2,000 ppm is not acceptable | German Environment Agency (UBA), advice for schools |
+| Where a baby sleeps | 16 to 20 °C | [NHS, safer sleep](https://www.nhs.uk/conditions/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/) |
+| Cold corner of the wall | 80% humidity, above it mould can grow | Common line in building physics. Why it matters: [WHO, dampness and mould, 2009](https://www.who.int/publications/i/item/9789289041683) |
+| Pollen, daily mean | "high" from alder 100, birch 70, grass 50, mugwort 15, ragweed 11 grains per m³ | MeteoSwiss, pollen classes |
+
 ## The physics
 
 | Part of the model | Value | Source |
@@ -36,10 +41,45 @@ The planner also starts to count daytime heat from 27 °C, the thermostat advice
 | Loss of NO₂ indoors | 0.11 to 1.4 per hour, we use 0.75 | [Logue et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3888569/) |
 | PM2.5 through cracks, and settling | p 0.3 to 1, k 0.1 to 5 per hour, we use 0.8 and 0.5 | Thatcher et al. 2003. Our pair is chosen so that the share indoors lands inside the MESA Air range. A test checks this. |
 
+| Water in the air | four sleeping people 1.12 litres a night, a load of laundry 5 litres, a shower 1.5 litres | Science Learning Hub, New Zealand |
+| Frying | 89 mg of PM2.5 an hour, the mean of the tests. Homes differ by a factor of up to 350 | Hu, Singer and Logue 2012, Lawrence Berkeley National Laboratory, report LBNL-5890E |
+| Candles and incense | 9 mg an hour for a candle, 154 to 255 for incense | [Ongwandee and Pipithakul 2010](https://ph01.tci-thaijo.org/index.php/aer/article/view/9702), chamber tests |
+| People in a classroom | CO₂ an hour for a pupil and a teacher | NIST Technical Note 2213, table 1 |
+| Home-made filters | 189 m³ of clean air an hour with one filter, 681 with four and a ring | [US EPA](https://www.epa.gov/air-research/research-diy-air-cleaners-reduce-wildfire-smoke-indoors), tested with wildfire smoke. The page gives 111 and 401 without a unit. We read them as cubic feet a minute, the usual unit there. |
+| The same box elsewhere | 1,020 to 1,450 m³ an hour, about 58 dollars of parts | [Dal Porto et al. 2022](https://doi.org/10.1080/02786826.2022.2054674). We use the lower EPA numbers. |
+
+## Pregnancy, babies and children
+
+Official advice only. The site sends people to a midwife or a doctor, and does not promise fewer illnesses.
+
+| Claim | Source | Notes |
+|---|---|---|
+| More early births where there was more fine dust or ozone in 19 of 24 studies, lower birth weight in 25 of 29 | [Bekkar et al., JAMA Network Open 2020](https://doi.org/10.1001/jamanetworkopen.2020.8243) | A review of US studies. They show a link, not a cause, and give no pooled size. |
+| Pregnant women are at higher risk in the heat | [UK government, keep cool at home](https://www.gov.uk/government/publications/beat-the-heat-resources-for-hot-weather/beat-the-heat-keep-cool-at-home-checklist) | |
+| 309,000 children under five died in 2021 from smoke of open fires and simple stoves | [WHO, household air pollution](https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health) | |
+| Overheating and smoke raise the risk of sudden infant death | [NHS, safer sleep](https://www.nhs.uk/conditions/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/) | |
+| Windows of small children open less than 6.5 cm, blind cords tied up | [NHS, baby and toddler safety](https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/baby-and-toddler-safety/) | A screen does not hold a child: [US CPSC, 2026](https://www.cpsc.gov/Newsroom/News-Releases/2026/CPSC-Urges-Families-to-Protect-Children-During-National-Window-Safety-Week) |
+| Babies in a pram breathe up to 44% more pollution than their parents, a cover cuts small particles by up to 39% | [Sharma and Kumar 2020](https://doi.org/10.1016/j.envint.2020.105671), University of Surrey | 89 trips in one English town. |
+| No direct sun before six months, never a blanket over the pram | [NHS, safety in the sun](https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/safety-in-the-sun/) | |
+
+## School
+
+| Claim | Source | Notes |
+|---|---|---|
+| Air every 20 minutes for about five, with all windows wide open, and in every break | German Environment Agency (UBA) | Written during the COVID years, against germs. |
+| Pupils worked 12% faster in fresher air | [Wargocki et al. 2020](https://doi.org/10.1016/j.buildenv.2020.106749) | For CO₂ falling from 2,100 to 900 ppm, pooled from several studies. |
+
+The sixteen claims of "Myth or fact" carry their source next to each answer, in [`myths.js`](../src/data/myths.js). The twenty answers
+of the intercom are in [`answers.js`](../src/data/answers.js).
+
 ## Weather and air
 
 [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Air quality comes from the CAMS ENSEMBLE forecast of the Copernicus
-programme: squares of about 11 km in Europe and 45 km elsewhere. It describes a town, not a street.
+programme: squares of about 11 km in Europe and 45 km elsewhere. It describes a town, not a street. Pollen comes from the same place,
+for Europe only.
+
+[Sensor.Community](https://sensor.community/) adds the street: cheap sensors on balconies. We leave out indoor and broken ones, take the
+middle of at least three, and never let them move the forecast by more than a factor of two, because they read too high in damp air.
 
 ## What is our own assumption
 
@@ -47,6 +87,8 @@ programme: squares of about 11 km in Europe and 45 km elsewhere. It describes a 
 - The heat model stands for an older brick building with double glazing. Walls, roof and glass are typical values, not yours.
 - The weights for each person (for example 1.6 for dust with a child with asthma) are priorities, not medical risk.
 - Hazards are added up. Real bodies are not that simple.
+- An air cleaner in "what if" gives 200 m³ of clean air an hour, a common size for one room.
+- The points of the game and the hours for the pram are our own sorting, not a medical score.
 
 ## What nobody knows yet
 

@@ -46,6 +46,9 @@ Frying, candles, incense, laundry, showers and guests add dust, water or people 
 where they come from are in [`events.js`](../src/engine/events.js). Frying differs by a factor of hundreds between homes, so read it
 as "a lot", not as a number.
 
+The "what if" buttons on the second floor add one of these to today and search for a new plan. The site compares the two plans in numbers. It never puts
+the trial into a shared link, so nobody gets a card for a dinner that was not cooked.
+
 ## 5. How bad is an hour
 
 Each hazard becomes a number that is about 1 at its guideline line:
@@ -85,16 +88,29 @@ minutes.
 The reasons on the site are not written by hand. For each step we replay the day with only that step changed and quote
 the hazard that would have grown most, at the hour where the difference is largest.
 
-## 8. Checks
+## 8. The same engine in other places
+
+- **Two flats, one sky** ([`compare.js`](../src/engine/compare.js)): two people, the same weather. The reasons come from the answers that differ and count most.
+- **The machine in the cellar** ([`machine.js`](../src/engine/machine.js)): the steady state of the formulas above, for one wind, one temperature and one opening.
+- **The filter on the bench**: the room keeps its window plan and gets the clean air of the box, so the numbers show the box alone. "Try it in my room" then
+  plans the day again.
+- **The calendar in the hall** ([`almanac.js`](../src/data/almanac.js)): the days of the [backtest](backtest.md) one by one. Clicking a day loads its real weather
+  and plans it again for your room.
+- **The game** ([`game.js`](../src/engine/game.js)): your window and the plan through the same day, scored by the same burden.
+- **Street sensors** ([`sensors.js`](../src/data/sensors.js)): the forecast is bent towards the middle of the sensors within 6 km, fully now and half after six hours.
+
+## 9. Checks
 
 - [`tests/room.test.js`](../tests/room.test.js): the steady state matches the exact solution, and the share of outdoor
   dust indoors lies in the range measured in the MESA Air homes.
 - [`tests/planner.test.js`](../tests/planner.test.js): the plan is never worse than a habit by its own score, and the rules hold.
 - [`tests/data.test.js`](../tests/data.test.js): gaps in the forecast, and days with 23 and 25 hours.
 - [`tests/more.test.js`](../tests/more.test.js): damp, cooking, pollen, four days, the classroom, street sensors.
+- [`tests/machine.test.js`](../tests/machine.test.js), [`tests/compare.test.js`](../tests/compare.test.js), [`tests/game.test.js`](../tests/game.test.js),
+  [`tests/almanac.test.js`](../tests/almanac.test.js): the cellar, the two flats, the game and the past days.
 - [`docs/validation.md`](validation.md): the model next to sensors in two real homes.
 - [`docs/backtest.md`](backtest.md): 1,488 room-days of real weather in 12 cities, also with a forecast that is wrong.
 
-## 9. What it leaves out
+## 10. What it leaves out
 
 Neighbouring rooms, doors, smoking, noise, and the street in front of your house. Street sensors nearby help with the last one where there are any.

@@ -13,5 +13,9 @@ export const SOURCES = [
   { fact: 'Sleep suffers when CO₂ in the bedroom passes 1,150 ppm. ', source: 'Fan et al. 2023, Technical University of Denmark', url: 'https://doi.org/10.1016/j.scitotenv.2023.163805' },
   { fact: '222,000 early deaths in the EU in 2024 from fine dust above the WHO guideline. ', source: 'European Environment Agency, November 2026', url: 'https://www.eea.europa.eu/en/newsroom/news/updated-data-shows-over-220-000-premature-deaths-attributable-to-fine-particle-air-pollution' },
   { fact: '62,775 heat deaths in Europe in the summer of 2024. ', source: 'Janoš et al., Nature Medicine 2025', url: 'https://doi.org/10.1038/s41591-025-03954-7' },
+  { fact: 'Candles, incense: how much dust they give off. ', source: 'Ongwandee and Pipithakul 2010', url: 'https://ph01.tci-thaijo.org/index.php/aer/article/view/9702' },
+  { fact: 'Damp rooms go with more breathing trouble, allergies and asthma. ', source: 'WHO, dampness and mould, 2009', url: 'https://www.who.int/publications/i/item/9789289041683' },
+  { fact: 'What a home-made filter cleans in an hour. ', source: 'US EPA, DIY air cleaners', url: 'https://www.epa.gov/air-research/research-diy-air-cleaners-reduce-wildfire-smoke-indoors' },
+  { fact: 'Two measured homes in London, to check the model. ', source: 'Van Rooyen et al., Mendeley Data, CC BY 4.0', url: 'https://doi.org/10.17632/47gjkbm29h.2' },
   { fact: 'Americans spend about 90% of their time indoors. ', source: 'US EPA, indoor air quality', url: 'https://www.epa.gov/report-environment/indoor-air-quality' },
 ];

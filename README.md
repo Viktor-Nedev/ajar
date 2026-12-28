@@ -9,21 +9,58 @@ HackTheCure 2026, track: Environmental Development.
 On 30 January 2026 the air over Sofia held 10 µg/m³ of fine dust in the afternoon and 107 in the evening. Same street,
 same window, ten times the dust. Air quality apps show the street. People sleep in rooms.
 
-Ajar works out what happens **inside one room** over the next 24 hours: dust, traffic fumes, ozone, heat, cold and stale
-air. Then it says when to open the window, when to leave it ajar, when to air for ten minutes and when to shut it. The
-plan fits on a card for the fridge, in English or Bulgarian, for people who do not use apps.
+Ajar works out what happens **inside one room** over the next 24 hours: dust, traffic fumes, ozone, pollen, heat, cold,
+damp and stale air. Then it says when to open the window, when to leave it ajar, when to air for ten minutes and when to
+shut it. The plan fits on a card for the fridge, in twelve languages, for people who do not use apps.
 
-No account, no sensor, no server, any city.
+No account, nothing to buy, any city.
 
-## What it does
+## Start here
+
+Three minutes, four clicks:
+
+1. **[Hold the window yourself](https://viktor-nedev.github.io/ajar/#window)** through one real evening of smog, and try to beat the plan.
+2. **[Ask what happens if you fry dinner](https://viktor-nedev.github.io/ajar/#flat)** in a room like yours.
+3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for eight things that are not right.
+4. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
+
+Then the honest part: [does it work, and where does it fail](#does-it-work).
+
+## The building
+
+Every floor is one part of the answer.
 
 | | |
 |---|---|
-| ![The toy window in the evening smog](docs/screens/window.jpg) | **Hold the window yourself.** Pull it open through one real evening in Sofia and watch the room fill with dust. Then let Ajar hold it. |
-| ![Four doors with four neighbours](docs/screens/neighbours.jpg) | **Four neighbours, four plans.** The same day is not the same risk for a child with asthma, a grandmother under the roof, a newborn and a man with a weak heart. |
-| ![The room with its settings](docs/screens/room.jpg) | **Your room.** Floor, window, sun, sleeping hours, air cleaner. |
-| ![The steps and the temperature chart](docs/screens/steps.jpg) | **Your plan.** Every step says why, and what would happen if you did the opposite. |
-| ![The printed card](docs/screens/card.jpg) | **The card.** Print it, save it as a picture, add reminders to a calendar or send a link. |
+| ![The game with the window in the evening smog](docs/screens/window.jpg) | **4. Beat Ajar.** Five real days: smog in Sofia, smoke in Toronto, a heatwave in Athens, frost in Kraków, winter in Delhi. You move the window, the room fills with dust, and at the end you get points and one lesson. |
+| ![Four doors with four neighbours, one of them open](docs/screens/neighbours.jpg) | **3. The neighbours.** One day is not one risk. A child with asthma, a grandmother under the roof, a newborn and a man with a weak heart get four plans. Put any two side by side and read why they differ. |
+| ![The room with its settings and the what-if buttons](docs/screens/room.jpg) | **2. Your room.** Floor, window, sun, sleeping hours. Then "what if": fry dinner, light candles, dry laundry, invite guests, buy an air cleaner. The whole day is planned again. |
+| ![A fridge with the window card and magnets for twelve languages](docs/screens/card.jpg) | **1. The fridge.** The plan as a card: twelve languages, three paper sizes, a code that opens the plan on a phone. Print it, save it as a picture or add it to a calendar. |
+| ![A calendar of replayed days](docs/screens/calendar.jpg) | **G. The proof.** Every replayed day is a square, coloured by how much the plan helped. The days on which a habit did better are there too. Click one and the building plays it again. |
+| ![A machine with three valves and a workbench with a home-made filter](docs/screens/cellar.jpg) | **B. The cellar.** Turn the valves for wind, cold and the window, and watch the gauges. Next to it, build a filter out of a fan and see what it does in your room. |
+
+The intercom at the street door answers twenty questions, with a search.
+
+## The town
+
+| | |
+|---|---|
+| ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
+| ![A nursery with eight numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with eight dangers. The best hour for the pram. A card for the first week at home. |
+| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with three experiments. |
+| ![A pharmacy with a drawer for every language](docs/screens/pharmacy.jpg) | **[The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/).** Many cards on one sheet, a poster for the door, a list of who to call on a hot or smoggy day, a calendar that renews itself, and a small window for any website. |
+| ![A station board with cities and their best hour](docs/screens/square.jpg) | **[The square](https://viktor-nedev.github.io/ajar/square/).** A station board and a map of 66 cities with the best hour in each. Dust sensors on nearby balconies correct the forecast for your streets. |
+
+It all works on a phone, with a keyboard and with a screen reader.
+
+## Who it is for
+
+- **People at risk from bad air and heat at home.** Older people under the roof, children with asthma, weak hearts. They
+  get a plan for their room instead of a number for their city.
+- **Parents.** Pregnancy, the first weeks and small children, with official advice only and a clear line where the
+  doctor takes over.
+- **Teachers, pharmacists and neighbours.** People others already trust. They get a timetable, a poster, a lesson and
+  cards to hand out, and myths answered with sources.
 
 ## Does it work?
 
@@ -45,15 +82,16 @@ And where it does not help:
 
 The whole table, city by city: [docs/backtest.md](docs/backtest.md).
 
-We also held the model against sensors in two real homes, and it made us weaken our own window:
-[docs/validation.md](docs/validation.md).
+**Against real sensors.** We also held the model against 1,741 night hours measured in two London homes by other
+researchers. Measured inside: 4.0 µg/m³. Our model: 4.8. It follows single hours only weakly, and it showed that our window left ajar moved
+too much air. We halved it, and our own headline number fell from 48% to 42%: [docs/validation.md](docs/validation.md).
 
 ## How it works
 
 1. **Outside.** Hourly forecast from [Open-Meteo](https://open-meteo.com/) and the Copernicus air model (CAMS).
 2. **What gets in.** Wind and warmth push air through the opening. The formula by De Gids and Phaff was fitted to 33
    measurements on real buildings.
-3. **What stays.** A mass balance and a small heat model, in steps of five minutes.
+3. **What stays.** A mass balance for dust, gases, CO₂ and water, and a small heat model, in steps of five minutes.
 4. **What to do.** A search over four window positions for every hour. Nobody has to get up at night, and every plan airs
    the room at least once a day unless there is thick smoke outside.
 
@@ -66,36 +104,44 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 39 tests: physics, planner, data, page
+npm test          # 89 tests: physics, planner, data, languages, page
 npm run build     # static files in dist/
 npm run backtest  # repeat the study (downloads past weather once)
 ```
 
 ```
-src/engine/   physics, planner and explanations. No dependencies, no page
-src/data/     forecast, five saved days, sources, results of the backtest
-src/ui/       the building: hero, toy, neighbours, room, charts, card
-tools/        backtest, screenshots, demo recorder (needs ffmpeg)
+src/engine/   physics, planner, damp, classroom, game. No dependencies, no page
+src/data/     forecast, sensors, cities, myths and answers with sources, results of the backtest
+src/i18n/     the card in twelve languages
+src/ui/       the building, floor by floor
+src/places/   home, nursery, school, pharmacy, square
+src/shell/    the lift, the map of the town, the city field
+tools/        backtest, comparison with real homes, plans for 66 cities, screenshots
 tests/        node --test
 ```
 
-The site is plain JavaScript with Vite, GSAP and Lenis. The painted parts of the building are in `src/art/`; the windows,
-the sky, the smog and the charts are moved by code. It works with a keyboard, with a screen reader and with reduced
-motion, and shows a saved day when there is no connection.
+The site is plain JavaScript with Vite, GSAP and Lenis. The painted parts are in `src/art/`; the windows, the sky, the smog and
+the charts are moved by code. Four times a day a GitHub Action works out the plans for 66 cities and publishes them as
+calendars. That is all the infrastructure there is, and it costs nothing to run.
 
 ## Privacy
 
-There is no server of ours and no tracking. The browser asks Open-Meteo for the weather at the chosen city. The answers
-about the room stay in the browser. In a shared link they travel after the `#`, which browsers do not send to servers.
+There is no server of ours and no tracking. The browser asks Open-Meteo for the weather at the chosen city, and
+Sensor.Community for nearby sensors only when somebody presses the button. Rooms, the diary and the call list stay in the
+browser. In a shared link the answers travel after the `#`, which browsers do not send to servers.
 
 ## Safety
 
 Ajar gives an estimate from a model. It is not a medical device and not medical advice. With a stove, gas heater or
 fireplace never seal a room, and fit a carbon monoxide alarm. With small children fit a window guard first.
 
+Before a clinic or a pharmacy hands out cards in a language, a native speaker should read that language once.
+
 ## Thanks
 
-- Weather and air quality: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Air quality: CAMS ENSEMBLE data provider, Copernicus.
+- Weather, air and pollen: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Air quality: CAMS ENSEMBLE data provider, Copernicus.
+- Street sensors: the volunteers of [Sensor.Community](https://sensor.community/). Coastlines and borders: Natural Earth, public domain.
+- Measured homes: Van Rooyen et al., [doi:10.17632/47gjkbm29h.2](https://doi.org/10.17632/47gjkbm29h.2), CC BY 4.0.
 - Others think about windows too, and we learned from them: Breeze In, Open Your Windows and Coolhouse. By their own
   descriptions they tell you when the air outside is good, or use sensors at home. Ajar follows the room for a whole day.
 - Fonts: Sofia Sans and Caveat, SIL Open Font License.
