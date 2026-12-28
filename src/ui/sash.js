@@ -1,9 +1,9 @@
-// The toy on the fourth floor: hold the window yourself through one real evening in Sofia.
+// The game on the fourth floor: hold the window yourself through five real days and try to beat Ajar.
 import { gsap } from 'gsap';
-import { DEFAULTS, loadSaved, planFor } from '../store.js';
-import { openingSpeed } from '../engine/airflow.js';
-import { relax } from '../engine/room.js';
-import { AJAR_GAP, CO2_ASLEEP_LPH, CO2_AWAKE_LPH, CO2_OUT, LEAKAGE, POLLUTANTS } from '../engine/constants.js';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DEFAULTS, loadSaved, planFor, SAVED_DAYS } from '../store.js';
+import { AJAR_GAP, STEPS_PER_HOUR } from '../engine/constants.js';
+import { costliestHour, GAME_ROOM, newGame, points, weighRun } from '../engine/game.js';
 import { AIR, pic, piece, quilt, QUILTS, tile } from './art.js';
 import { layer } from './city.js';
 import { clamp, lerp } from './color.js';
@@ -14,10 +14,10 @@ const VIEW = { wide: [0, 0, 1240, 560], tall: [372, 0, 560, 560] };
 const HINGE = [636, 372]; // bottom of the sash
 const SASH = 236; // its length on screen
 const WINDOW = { width: 1.2, height: 1.4 };
-const VOLUME = 16 * 2.6;
 const MAX_ANGLE = 62;
-const HOUR_MS = 1500;
-const FIRST = 7; // the saved day starts at 07:00, the toy at 14:00
+const HOUR_MS = 1250;
+const DAYS = [['sofia', 'sky-night-s'], ['toronto', 'sky-smog-s'], ['athens', 'sky-day-s'], ['krakow', 'sky-dusk-s'], ['delhi', 'sky-smog-s']];
+const KEY = 'ajar:game:v1';
 
 const angleOf = (pull) => MAX_ANGLE * (pull / 100) ** 1.5;
 const pullOf = (angle) => 100 * (clamp(angle, 0, MAX_ANGLE) / MAX_ANGLE) ** (1 / 1.5);
@@ -27,17 +27,6 @@ export function tiltArea(angle) {
   return Math.min(gap * (WINDOW.width + WINDOW.height), WINDOW.width * WINDOW.height);
 }
 const AJAR_PULL = pullOf((Math.asin(AJAR_GAP / (2 * WINDOW.height)) * 360) / Math.PI);
-
-/** One small step of the toy's room. Same physics as the planner. */
-export function breathe(room, w, area, people, hours) {
-  const q = area ? (0.5 * area * openingSpeed(w.wind, 20, w.temp, WINDOW.height) * 3600) / VOLUME : 0;
-  const cracks = LEAKAGE.normal;
-  const { p, k } = POLLUTANTS.pm25;
-  return {
-    pm25: relax(room.pm25, (cracks * p + q) * w.pm25, cracks + q + k, hours),
-    co2: relax(room.co2, (cracks + q) * CO2_OUT + (people.litres * 1000) / VOLUME, cracks + q, hours),
-  };
-}
 
 // The street side, one box that follows the scale of the scene.
 const OUTSIDE = `<div class="toy__out">${AIR}${layer('city-far', { sizes: '900px' })}${layer('city-mid', { sizes: '900px' })}${layer('city-near', { sizes: '900px' })}<div class="toy__street"></div>${pic('car', 'toy__car')}</div>`;
@@ -69,6 +58,24 @@ const mixHour = (a, b, t) => ({
   sun: { altitude: lerp(a.sun.altitude, b.sun.altitude, t) },
 });
 
+const RACE = [['you', 'You'], ['ajar', 'Ajar'], ['closed', 'Always shut'], ['tilt', 'Always ajar']];
+const pad = (h) => `${String(h).padStart(2, '0')}:00`;
+const number = new Intl.NumberFormat('en');
+
+/** What went wrong, in one sentence. */
+function lesson(plan, hours) {
+  const h = costliestHour(plan, hours);
+  if (!h) return 'There was no hour in which Ajar did much better.';
+  const [pm, co2, t] = [Math.round(h.mine.pm25), number.format(Math.round(h.mine.co2 / 10) * 10), Math.round(h.mine.temp)]; const at = `Your hardest hour was ${pad(h.clock)}:`;
+  const open = h.mine.area > 0.05;
+  if (h.why === 'pm25') return `${at} ${pm} µg/m³ of dust in the room${open && h.outside.pm25 > h.mine.pm25 * 0.8 ? ', and the window stood open' : ', still there from the hours before'}.`;
+  if (h.why === 'stale') return `${at} the air was used up, ${co2} ppm of CO₂. A narrow gap would have been enough.`;
+  if (h.why === 'heat') return `${at} ${t}° in the room and ${Math.round(h.outside.temp)}° outside.${h.outside.temp < h.mine.temp - 1 ? ' That was the time to open wide.' : ' Shut out the heat before it comes in.'}`;
+  if (h.why === 'cold') return `${at} the room was down to ${t}°.`;
+  if (h.why === 'damp') return `${at} the cold corner of the wall was wet. That is how mould starts.`;
+  return `${at} too much ${h.why === 'o3' ? 'ozone' : 'exhaust gas'} came in from outside.`;
+}
+
 export async function initSash() {
   const root = document.querySelector('[data-toy]');
   const get = (name) => root.querySelector(`[data-toy="${name}"]`);
@@ -82,25 +89,37 @@ export async function initSash() {
   const canvas = root.querySelector('.toy__dust');
   const ctx = canvas.getContext('2d');
   const range = get('angle');
+  const end = root.querySelector('.toy__end');
+  const cards = root.querySelector('.toy__days');
+  const about = Object.fromEntries(SAVED_DAYS.map((d) => [d.id, d]));
+  cards.innerHTML = DAYS.map(([id, sky]) => `<button type="button" class="dayc" data-day="${id}" aria-pressed="false">${pic(sky)}<span><b>${about[id].name}</b><small>${about[id].title}</small></span><em></em></button>`).join('');
+  root.querySelector('.race').insertAdjacentHTML('beforeend', RACE.map(([id, name]) => `<div class="race__row race__row--${id}"><dt>${name}</dt><dd><i data-race="${id}"></i></dd></div>`).join(''));
 
-  const { series, start } = await loadSaved('sofia');
-  const plan = planFor(DEFAULTS, { series, start });
+  let scores = {}; try { scores = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* private mode */ }
+  const plans = {}; // worked out when somebody picks the day
+  async function planOf(id) {
+    if (!plans[id]) {
+      const { series, start } = await loadSaved(id);
+      const plan = planFor({ ...DEFAULTS, ...GAME_ROOM }, { series, start });
+      const totals = { ajar: weighRun(plan.day, plan.run.hours), closed: weighRun(plan.day, plan.habits.closed.hours), tilt: weighRun(plan.day, plan.habits.ajar.hours) };
+      plans[id] = { plan, totals, max: Math.max(...Object.values(totals).map((l) => l.at(-1))) * 1.04 };
+    }
+    return plans[id];
+  }
+
+  let day = 'sofia'; let now = await planOf(day); let { plan } = now;
   const pm = plan.day.hours.slice(0, 24).map((h) => Math.round(h.pm25));
   document.querySelector('[data-fact="low"]').textContent = Math.min(...pm);
   document.querySelector('[data-fact="high"]').textContent = Math.max(...pm);
-  const hourAt = (h) => plan.day.hours[(h + 14 - FIRST) % 24];
-  const people = (clock) => ({ litres: 2 * (clock >= 23 || clock < 7 ? CO2_ASLEEP_LPH : CO2_AWAKE_LPH) });
-
-  // The same night with Ajar at the window, to compare with.
+  const hourAt = (h) => plan.day.hours[Math.min(h, plan.day.hours.length - 1)];
   const heldBy = (h, part) => {
-    const position = plan.positions[(h + 14 - FIRST) % 24];
+    const position = plan.positions[Math.min(23, h)];
     if (position === 'burst') return part < 1 / 6 ? 100 : 0;
     return { closed: 0, ajar: AJAR_PULL, open: 100 }[position];
   };
-  const fresh = () => ({ pm25: 5, co2: 700 });
-  let room = fresh(); let shadow = fresh();
-  let time = 0; let pull = 30; let angle = angleOf(30); let hold = 'you'; let paused = reduced; let visible = false;
-  let sums = [0, 0, 0]; let last = null; let score = ''; let painted = -1000;
+  let game = newGame(plan);
+  let time = 0; let pull = 0; let angle = 0; let hold = 'ajar'; let paused = reduced; let visible = false; let over = false;
+  let last = null; let painted = -1000;
 
   // Specks of dust, in scene coordinates.
   const N = 300;
@@ -127,7 +146,7 @@ export async function initSash() {
   }
 
   function dust(delta, w) {
-    const want = { out: Math.round(clamp(w.pm25 / 110) * 170) + 4, in: Math.round(clamp(room.pm25 / 90) * 130) };
+    const want = { out: Math.round(clamp(w.pm25 / 110) * 170) + 4, in: Math.round(clamp(game.state.pm25 / 90) * 130) };
     const count = { out: 0, in: 0 };
     const dt = delta / 1000;
     const open = Math.sin((angle * Math.PI) / 180) * SASH;
@@ -166,72 +185,92 @@ export async function initSash() {
   function frame(_, delta) {
     if (!visible) return;
     const dt = Math.min(delta, 130);
-    if (!paused) time += dt / HOUR_MS;
-    if (time >= 24) finish();
-    const h = Math.floor(time) % 24; const part = time - Math.floor(time);
+    if (!paused && !over) time += dt / HOUR_MS;
+    const h = Math.min(23, Math.floor(time)); const part = Math.min(1, time - h);
     const w = mixHour(hourAt(h), hourAt(h + 1), part);
     if (hold === 'ajar') pull += (heldBy(h, part) - pull) * Math.min(1, dt / 90);
     angle += (angleOf(pull) - angle) * Math.min(1, dt / 70);
-    if (!paused) {
-      const step = dt / HOUR_MS;
-      const breath = people(w.clock);
-      room = breathe(room, w, tiltArea(angle), breath, step);
-      shadow = breathe(shadow, w, tiltArea(angleOf(heldBy(h, part))), breath, step);
-      sums = [sums[0] + room.pm25 * step, sums[1] + shadow.pm25 * step, sums[2] + step];
-    }
+    // Ajar's own window moves at the full hour exactly, so that the demonstration gives the numbers of the plan.
+    while (!paused && !game.done && game.steps < time * STEPS_PER_HOUR) { const i = Math.floor(game.steps / STEPS_PER_HOUR); game.step(tiltArea(hold === 'ajar' ? angleOf(heldBy(i, (game.steps % STEPS_PER_HOUR) / STEPS_PER_HOUR)) : angle)); }
     show(w);
     dust(dt, w);
+    if (game.done && !over) finish();
+  }
+
+  function race() {
+    const h = Math.min(23, Math.floor(time)); const part = Math.min(1, time - h);
+    for (const [id, list] of Object.entries(now.totals)) root.querySelector(`[data-race="${id}"]`).style.width = `${(100 * lerp(h ? list[h - 1] : 0, list[h], part)) / now.max}%`;
+    root.querySelector('[data-race="you"]').style.width = `${hold === 'you' ? Math.min(100, (100 * game.burden) / now.max) : 0}%`;
   }
 
   function show(w) {
     placeGrab();
-    if (performance.now() - painted > 110) { painted = performance.now(); paintSky([stage], skyFor(w)); }
-    murk.style.opacity = (clamp(room.pm25 / 110) * 0.5).toFixed(3);
-    stage.classList.toggle('is-bad', room.pm25 > 35);
-    get('out').textContent = Math.round(w.pm25);
-    get('in').textContent = Math.round(room.pm25);
-    get('air').textContent = new Intl.NumberFormat('en').format(Math.round(room.co2 / 10) * 10);
-    const clock = `${String(w.clock).padStart(2, '0')}:00`;
+    const { pm25, co2, tAir } = game.state;
+    if (performance.now() - painted > 110) { painted = performance.now(); paintSky([stage], skyFor(w)); race(); }
+    murk.style.opacity = (clamp(pm25 / 110) * 0.5).toFixed(3);
+    stage.classList.toggle('is-bad', pm25 > 35);
+    get('out').textContent = Math.round(w.pm25); get('warm-out').textContent = Math.round(w.temp);
+    get('in').textContent = Math.round(pm25); get('warm-in').textContent = Math.round(tAir);
+    get('air').textContent = number.format(Math.round(co2 / 10) * 10);
+    root.querySelector('.is-air').classList.toggle('is-over', co2 > 1500); root.querySelector('.is-warm').classList.toggle('is-over', tAir > 26 || tAir < 17);
+    const clock = pad(w.clock);
     if (clock !== last) {
       last = clock; get('clock').textContent = clock;
       if (hold === 'ajar') range.value = Math.round(pull);
       range.style.setProperty('--fill', `${range.value}%`);
-      if (!score && sums[2] > 2) tell('So far');
     }
   }
-  const tell = (when) => {
-    const [mine, ajar] = [sums[0] / sums[2], sums[1] / sums[2]].map(Math.round);
-    const who = hold === 'ajar' ? 'the room averages' : 'your room averages';
-    get('score').textContent = `${when}, ${who} ${mine} µg/m³ of dust.${hold === 'ajar' ? '' : ` With Ajar at the window: ${ajar}.`}`;
-  };
-  function finish() {
-    tell('A full day done');
-    const [mine, ajar] = [sums[0] / sums[2], sums[1] / sums[2]];
-    if (hold === 'you') get('score').textContent += mine > ajar * 1.15 ? ' Try again, or let Ajar hold it.' : room.co2 > 1900 ? ' Little dust, but the air got very stale.' : ' You are good at this.';
-    score = 'done'; setTimeout(() => { score = ''; }, 9000);
-    time = 0; sums = [0, 0, 0]; room = fresh(); shadow = fresh();
+
+  const total = () => DAYS.reduce((a, [id]) => a + (scores[id] ?? 0), 0);
+  const played = () => DAYS.filter(([id]) => scores[id] !== undefined).length;
+  function drawCards() {
+    cards.querySelectorAll('.dayc').forEach((b) => { const id = b.dataset.day; b.setAttribute('aria-pressed', String(id === day)); b.querySelector('em').textContent = scores[id] ?? ''; b.classList.toggle('is-won', scores[id] >= 100); });
+    get('total').textContent = played() ? `${total()} points from ${played()} of 5 days` : 'Follow Ajar exactly and you get 100 points a day. You may do better.';
   }
 
-  // Whoever takes the window starts with a fresh day, so that the two scores can be compared.
-  const give = (who) => {
-    if (hold === who) return;
-    hold = who; press();
-    time = 0; sums = [0, 0, 0]; room = fresh(); shadow = fresh(); score = ''; get('score').textContent = '';
+  function finish() {
+    over = true;
+    if (hold === 'ajar') { setTimeout(() => { if (over && hold === 'ajar') restart(); }, 1600); return; }
+    const got = points(plan, game.burden); const best = scores[day] ?? -1;
+    scores[day] = Math.max(best, got); try { localStorage.setItem(KEY, JSON.stringify(scores)); } catch { /* private mode */ }
+    drawCards();
+    const next = DAYS.map(([id]) => id).find((id) => scores[id] === undefined);
+    const word = got > 100 ? 'You beat Ajar.' : got >= 90 ? 'As good as Ajar.' : got >= 60 ? 'Better than any habit.' : got > 25 ? 'Not bad. The room had a hard time.' : 'About as good as doing nothing.';
+    end.innerHTML = `<p class="toy__points"><b>${got}</b> points</p><h3>${word}</h3><p>${lesson(plan, game.hours)}</p><div class="toy__next">${next ? `<button type="button" class="btn btn--lamp" data-go="${next}">Next: ${about[next].name}</button>` : '<button type="button" class="btn btn--lamp" data-copy>Copy my score</button>'}<button type="button" class="btn btn--line" data-go="${day}">Try again</button></div>${next ? '' : `<p class="toy__sum">All five days: ${total()} points</p>`}`;
+    end.hidden = false; get('score').textContent = `${got} points. ${word} ${lesson(plan, game.hours)}`;
+    if (!reduced) gsap.from(end, { y: 26, scale: 0.94, autoAlpha: 0, duration: 0.5, ease: 'back.out(1.7)' });
+  }
+
+  function restart() { time = 0; game = newGame(plan); over = false; last = null; end.hidden = true; painted = -1000; }
+  /** Whoever takes the window starts with a fresh day, so that the scores can be compared. */
+  const give = (who, again = false) => {
+    if (hold === who && !again && !over) return;
+    hold = who; root.querySelectorAll('[data-hold]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hold === hold)));
+    root.classList.toggle('is-mine', hold === 'you'); get('score').textContent = ''; restart();
   };
   const take = () => give('you');
-  const press = () => root.querySelectorAll('[data-hold]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hold === hold)));
-  range.addEventListener('input', () => { take(); pull = Number(range.value); range.style.setProperty('--fill', `${pull}%`); });
-  range.style.setProperty('--fill', `${pull}%`);
-  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', () => { give(b.dataset.hold); if (paused) pause(false); }));
+  async function pickDay(id, who = hold) {
+    const mine = pickDay.run = (pickDay.run ?? 0) + 1;
+    day = id; drawCards(); const loaded = await planOf(id); if (mine !== pickDay.run) return;
+    now = loaded; plan = now.plan; give(who, true); drawCards();
+  }
+  cards.addEventListener('click', (event) => { const b = event.target.closest('[data-day]'); if (b) pickDay(b.dataset.day); });
+  end.addEventListener('click', async (event) => {
+    const go = event.target.closest('[data-go]'); if (go) { pull = 0; range.value = 0; await pickDay(go.dataset.go, 'you'); pause(false); range.focus({ preventScroll: true }); }
+    const copy = event.target.closest('[data-copy]');
+    if (copy) { const text = `Beat Ajar: ${DAYS.map(([id]) => `${about[id].name} ${scores[id]}`).join(', ')}. ${total()} points in all. https://viktor-nedev.github.io/ajar/#window`; try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = `${total()} points`; } }
+  });
+  range.addEventListener('input', () => { const to = Number(range.value); take(); pull = to; range.value = to; range.style.setProperty('--fill', `${to}%`); if (paused && !over) pause(false); });
+  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.hold === 'you' && hold !== 'you') { pull = 0; range.value = 0; } give(b.dataset.hold); pause(false); }));
   const pause = (value) => { paused = value; get('pause').setAttribute('aria-pressed', String(paused)); get('pause').textContent = paused ? 'Play' : 'Pause'; };
   get('pause').addEventListener('click', () => pause(!paused));
-  pause(paused);
+  pause(paused); drawCards();
 
   const drag = (event) => {
     const box = stage.getBoundingClientRect();
     const [hx, hy] = toScreen(...HINGE);
     const a = (Math.atan2(event.clientX - box.left - hx, hy - (event.clientY - box.top)) * 180) / Math.PI;
-    take(); pull = pullOf(a); range.value = Math.round(pull); range.style.setProperty('--fill', `${pull}%`);
+    take(); if (paused && !over) pause(false); pull = pullOf(a); range.value = Math.round(pull); range.style.setProperty('--fill', `${pull}%`);
   };
   grab.addEventListener('pointerdown', (e) => { grab.setPointerCapture(e.pointerId); root.classList.add('is-touched'); drag(e); });
   grab.addEventListener('pointermove', (e) => { if (grab.hasPointerCapture(e.pointerId)) drag(e); });
@@ -241,4 +280,5 @@ export async function initSash() {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '60px' }).observe(stage);
   show(mixHour(hourAt(0), hourAt(1), 0));
   gsap.ticker.add(frame);
+  ScrollTrigger.refresh();
 }

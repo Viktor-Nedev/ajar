@@ -108,27 +108,32 @@
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">4</span>
           <h2 id="window-h" data-lines>Same window.<br /><span data-fact="times">Ten</span> times the dust.</h2>
-          <p class="lede">On 30 January 2026 the air over Sofia held <b data-fact="low">10</b> µg/m³ of fine dust in the afternoon and <b data-fact="high">107</b> in the evening. Pull the window open and watch what the room gets.</p>
+          <p class="lede">On 30 January 2026 the air over Sofia held <b data-fact="low">10</b> µg/m³ of fine dust in the afternoon and <b data-fact="high">107</b> in the evening. Can you hold the window better than Ajar? Five real days, half a minute each.</p>
         </header>
 
         <div class="toy" data-toy>
+          <div class="toy__days" role="group" aria-label="Which day?"></div>
           <div class="toy__stage">
             <div class="toy__scene" aria-hidden="true"></div>
             <canvas class="toy__dust" aria-hidden="true"></canvas>
-            <div class="toy__gauge toy__gauge--out"><span>Outside</span><b data-toy="out">0</b><small>µg/m³</small></div>
-            <div class="toy__gauge toy__gauge--in"><span>In the room</span><b data-toy="in">0</b><small>µg/m³</small><p>CO₂ <span data-toy="air">700</span> ppm</p></div>
+            <div class="toy__gauge toy__gauge--out"><span>Outside</span><b data-toy="out">0</b><small>µg/m³</small><p><span data-toy="warm-out">0</span>°</p></div>
+            <div class="toy__gauge toy__gauge--in"><span>In the room</span><b data-toy="in">0</b><small>µg/m³</small><p class="is-air">CO₂ <span data-toy="air">700</span> ppm</p><p class="is-warm"><span data-toy="warm-in">20</span>°</p></div>
             <div class="toy__clock plate"><b data-toy="clock">07:00</b></div>
             <div class="toy__grab" aria-hidden="true"><i></i></div>
+            <div class="toy__end" hidden></div>
           </div>
           <div class="toy__controls">
-            <label class="range"><span>How far is the window open?</span><input type="range" min="0" max="100" value="30" data-toy="angle" /></label>
-            <div class="toy__who" role="group" aria-label="Who holds the window">
-              <button type="button" class="chip" aria-pressed="true" data-hold="you">I hold it</button>
-              <button type="button" class="chip" aria-pressed="false" data-hold="ajar">Let Ajar hold it</button>
+            <div class="toy__hand">
+              <label class="range"><span>How far is the window open?</span><input type="range" min="0" max="100" value="0" data-toy="angle" /></label>
+              <div class="toy__who" role="group" aria-label="Who holds the window">
+                <button type="button" class="chip" aria-pressed="false" data-hold="you">I hold it</button>
+                <button type="button" class="chip" aria-pressed="true" data-hold="ajar">Show me Ajar</button>
+                <button type="button" class="chip chip--quiet" data-toy="pause" aria-pressed="false">Pause</button>
+              </div>
             </div>
-            <button type="button" class="chip chip--quiet" data-toy="pause" aria-pressed="false">Pause</button>
+            <div class="toy__board"><p>Dust, heat and stale air so far. <b>Less is better.</b></p><dl class="race"></dl><p class="toy__total" data-toy="total"></p></div>
           </div>
-          <p class="toy__score" role="status" data-toy="score"></p>
+          <p class="sr" role="status" data-toy="score"></p>
         </div>
 
         <ul class="facts" aria-label="Why it matters">
