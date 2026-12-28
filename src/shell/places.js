@@ -7,7 +7,7 @@ export const PLACES = [
   { id: 'building', path: '', name: 'The building', what: '24 windows, one for each hour', icon: line('M5 21V4h14v17M3 21h18M9 8h1.500M13.500 8H15M9 12h1.500M13.500 12H15M10 21v-4.500h4V21') },
   { id: 'home', path: 'home/', name: 'My home', what: 'All your rooms, four days ahead', icon: line('M3 11.500L12 4l9 7.500M5.500 10v10h13V10M12 20v-9M5.500 15h13') },
   { id: 'pharmacy', path: 'pharmacy/', name: 'The pharmacy', what: 'Cards for people without an app', icon: line('M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z') },
-  { id: 'square', path: 'square/', name: 'The square', what: 'Sixty cities, hour by hour', icon: line('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.300l3.500 2') },
+  { id: 'square', path: 'square/', name: 'The square', what: 'Sixty-six cities, hour by hour', icon: line('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.300l3.500 2') },
 ];
 
 const root = document.documentElement.dataset.root ?? './';
