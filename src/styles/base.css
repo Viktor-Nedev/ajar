@@ -114,7 +114,7 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 /* Until a floor is near (unpack in art.js), its painted backgrounds are not fetched. */
 :is(.floor, .night):not(.is-near), :is(.floor, .night):not(.is-near)::before, :is(.floor, .night):not(.is-near)::after, :is(.floor, .night):not(.is-near) *, :is(.floor, .night):not(.is-near) *::before, :is(.floor, .night):not(.is-near) *::after { background-image: none !important; border-image-source: none !important; }

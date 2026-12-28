@@ -101,6 +101,18 @@ export async function loadForecast(place, { signal, days = 5 } = {}) {
   return toSeries(air, weather, place);
 }
 
+/** The same for many places with two questions instead of two for each. */
+export async function loadMany(places, { signal, days = 4 } = {}) {
+  const all = (key) => places.map((p) => p[key].toFixed(3)).join(',');
+  const where = { latitude: all('lat'), longitude: all('lon'), timeformat: 'unixtime', timezone: 'auto', past_days: 1, forecast_days: days };
+  const [air, weather] = await Promise.all([
+    getJson(query(AIR, { ...where, hourly: `${AIR_VARS},${POLLEN_VARS}` }), signal),
+    getJson(query(WEATHER, { ...where, hourly: WEATHER_VARS, wind_speed_unit: 'ms' }), signal),
+  ]);
+  const list = (x) => (Array.isArray(x) ? x : [x]);
+  return places.map((place, i) => toSeries(list(air)[i], list(weather)[i], place));
+}
+
 /** Past days, for the backtest and the saved examples. */
 export async function loadPast(place, from, to, { signal } = {}) {
   const where = { latitude: place.lat.toFixed(3), longitude: place.lon.toFixed(3), timeformat: 'unixtime', timezone: 'auto', start_date: from, end_date: to };

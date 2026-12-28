@@ -2,71 +2,17 @@
 import { gsap } from 'gsap';
 import { localName } from '../data/openmeteo.js';
 import { makeLink, SAVED_DAYS, state, subscribe } from '../store.js';
+import { WORDS } from '../i18n/words.js';
 import { pad } from './facade.js';
+import { cardOf, fillCard, jobsOf } from './paper.js';
 import { makeCalendar } from './ics.js';
 import { onceVisible, reduced } from './motion.js';
 
-export const WORDS = {
-  en: {
-    locale: 'en-GB', title: 'Window card', for: 'For', from: 'From', to: 'to', at: 'At', now: 'Now', until: 'until',
-    act: { closed: 'Shut the window', ajar: 'Leave it ajar', open: 'Open it wide', burst: 'Air 10 minutes, then shut' },
-    allShut: 'Keep the window shut all day', who: { anyone: 'anyone', asthma: 'a child with asthma', older: 'an older person', baby: 'a newborn', heart: 'a heart or lung condition', pregnant: 'someone expecting a baby', hayfever: 'someone with hay fever' },
-    fire: 'Stove, gas heater or fireplace? Never seal the room. Fit a carbon monoxide alarm.',
-    child: 'Small children: fit a window guard first.', hot: 'Dangerous heat: spend the hot hours somewhere cooler and drink water.',
-    sick: 'Worse breathing, confusion or fainting: call a doctor.', note: 'An estimate from a model, not medical advice.', stamp: ['Good for', 'one day'],
-  },
-  bg: {
-    locale: 'bg-BG', title: 'План за прозореца', for: 'За', from: 'От', to: 'до', at: 'В', now: 'Сега', until: 'до',
-    act: { closed: 'Затвори прозореца', ajar: 'Открехни го', open: 'Отвори широко', burst: 'Проветри 10 минути и затвори' },
-    allShut: 'Дръж прозореца затворен цял ден', who: { anyone: 'всеки', asthma: 'дете с астма', older: 'възрастен човек', baby: 'новородено', heart: 'човек с болно сърце или бял дроб', pregnant: 'бременна', hayfever: 'човек със сенна хрема' },
-    fire: 'Печка, газ или камина? Никога не уплътнявай стаята. Сложи датчик за въглероден оксид.',
-    child: 'Малки деца: първо сложи предпазител на прозореца.', hot: 'Опасна жега: прекарай горещите часове на по-хладно и пий вода.',
-    sick: 'По-тежко дишане, обърканост или припадък: обади се на лекар.', note: 'Това е оценка от модел, не медицински съвет.', stamp: ['Важи', 'един ден'],
-  },
-};
 let lang = 'en';
 let localPlace = null; // the city's name in the language of the card
 
-/** Shutting the window after a 10-minute airing is part of the airing, not a separate job. */
-const jobs = () => state.steps.filter((s, i, all) => !(s.position === 'closed' && all[i - 1]?.position === 'burst'));
-
-/** Everything the card says, once, so that screen, print and picture always agree. */
-export function cardContent(words = WORDS[lang]) {
-  const { plan, steps, alerts, place, zone, settings } = state;
-  const first = plan.day.hours[0].t;
-  const date = new Intl.DateTimeFormat(words.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone }).format(first * 1000);
-  const allShut = steps.every((s) => s.position === 'closed');
-  const has = (id) => alerts.some((a) => a.id === id);
-  return {
-    title: words.title, place: localPlace ?? place.name, date, who: `${words.for}: ${words.who[settings.profile]}`,
-    hours: plan.positions.map((position, i) => ({ position, clock: plan.day.hours[i].clock })),
-    steps: allShut ? [{ position: 'closed', time: '24 h', act: words.allShut }]
-      : jobs().map((s, i) => ({ position: s.position, time: i === 0 ? words.now : s.start, act: words.act[s.position] })),
-    care: [has('heat') && words.hot, words.fire, (settings.profile === 'baby' || settings.profile === 'asthma') && words.child, words.sick].filter(Boolean),
-    note: words.note, stamp: words.stamp,
-  };
-}
-
-const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
-const glyph = (position) => { const g = el('span', 'glyph'); g.dataset.state = position; g.setAttribute('aria-hidden', 'true'); g.append(el('i'), el('i')); return g; };
-
-function draw() {
-  const box = document.querySelector('#rx'); const c = cardContent();
-  box.lang = lang;
-  const head = el('header', 'rx__head');
-  const words = el('div'); words.append(el('h3', '', c.title), el('p', '', `${c.place}, ${c.date}`), el('p', 'rx__who', c.who));
-  head.append(el('span', 'rx__logo', 'Ajar'), words);
-  const day = el('div', 'rx__day'); day.setAttribute('aria-hidden', 'true');
-  c.hours.forEach((h, i) => { const cell = el('span', 'rx__hour'); cell.append(glyph(h.position), el('small', '', i % 3 === 0 ? pad(h.clock) : '')); day.append(cell); });
-  const list = el('ol', 'rx__steps');
-  c.steps.forEach((s) => { const li = el('li'); li.dataset.state = s.position; li.append(glyph(s.position), el('b', '', s.time), el('span', 'rx__act', s.act)); list.append(li); });
-  const care = el('ul', 'rx__care'); care.append(...c.care.map((t) => el('li', '', t)));
-  const stamp = el('div', 'rx__stamp'); stamp.setAttribute('aria-hidden', 'true'); stamp.append(el('b', '', c.stamp[0]), el('span', '', c.stamp[1]));
-  const foot = el('footer', 'rx__foot'); foot.append(el('span', '', c.note), el('span', '', 'viktor-nedev.github.io/ajar'));
-  box.replaceChildren(head, day, list, care, stamp, foot);
-  box.classList.toggle('rx--long', c.steps.length > 6);
-  box.style.setProperty('--grow', Math.min(1.7, Math.max(1, 8 / (c.steps.length + 1))).toFixed(2));
-}
+const cardContent = (words = WORDS[lang]) => cardOf(state, words, localPlace ?? state.place.name);
+const draw = () => fillCard(document.querySelector('#rx'), cardContent(), lang);
 
 /** A6 at 300 dpi, drawn by hand so that it looks the same everywhere. */
 export async function drawPicture() {
@@ -122,7 +68,7 @@ export async function drawPicture() {
 /** Reminders for every change of the window that is still ahead. */
 export function reminders(words = WORDS[lang]) {
   const { plan } = state; const now = Date.now() / 1000;
-  return jobs().filter((s) => s.from > 0 || s.position !== 'closed').map((s) => ({
+  return jobsOf(state.steps).filter((s) => s.from > 0 || s.position !== 'closed').map((s) => ({
     start: plan.day.hours[s.from].t, minutes: s.position === 'burst' ? 10 : 15, title: words.act[s.position], text: `${words.note} https://viktor-nedev.github.io/ajar/`,
   })).filter((e) => e.start > now - 3600);
 }

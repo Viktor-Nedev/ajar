@@ -14,11 +14,12 @@ export function fold(line) {
   return out.join('\r\n ');
 }
 
-/** events: [{ start, minutes, title, text }] with start in unix seconds. */
-export function makeCalendar(events, { now = Date.now() / 1000, name = 'Ajar' } = {}) {
+/** events: [{ start, minutes, title, text }] with start in unix seconds. `every`: hours after which a subscribed calendar should ask again. */
+export function makeCalendar(events, { now = Date.now() / 1000, name = 'Ajar', tag = 'ajar', every = 0 } = {}) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ajar//Window plan//EN', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${escape(name)}`];
+  if (every) lines.push(`REFRESH-INTERVAL;VALUE=DURATION:PT${every}H`, `X-PUBLISHED-TTL:PT${every}H`);
   for (const e of events) {
-    lines.push('BEGIN:VEVENT', `UID:${stamp(e.start)}-${e.minutes}@ajar`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.start + e.minutes * 60)}`,
+    lines.push('BEGIN:VEVENT', `UID:${stamp(e.start)}-${e.minutes}@${tag}`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.start + e.minutes * 60)}`,
       `SUMMARY:${escape(e.title)}`, `DESCRIPTION:${escape(e.text)}`, 'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escape(e.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
   }
