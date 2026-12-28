@@ -125,5 +125,5 @@ classroom. We show our own failures in the same place as our successes.
 | Health impact | Named people at risk, alerts for heat, smog and carbon monoxide, [the nursery](https://viktor-nedev.github.io/ajar/nursery/), cards for those without a phone |
 | Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md). Free to run, works today in any city |
 | Originality | The room instead of the street, a full-day plan instead of a yes or no, a game and a fridge instead of a dashboard |
-| Execution | Live site with six places, 89 tests, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader |
+| Execution | Live site with six places, 96 tests, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
 | Communication | One picture: 24 windows are 24 hours |

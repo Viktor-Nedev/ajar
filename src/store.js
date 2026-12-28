@@ -23,6 +23,7 @@ export const SAVED_DAYS = [
 export const state = {
   settings: { ...DEFAULTS }, place: null, live: false, series: null, zone: 'UTC', start: 0,
   plan: null, steps: [], alerts: [], hour: 0, savedId: null, past: null, // past: a date from the archive, 2026-01-19
+  kept: null, // when the forecast came, if it is an old one because there is no connection
   whatIf: { events: [], cleaner: 0 }, before: null, // things tried out on the second floor; `before` is the plan without them
 };
 
@@ -104,11 +105,11 @@ export async function showPlace(place) {
   const mine = ++request;
   tell('loading');
   try {
-    const { series, zone } = await loadForecast(place);
+    const { series, zone, kept } = await loadForecast(place);
     const start = hourIndex(series, Date.now() / 1000);
     if (series.length - start < PLAN_HOURS) throw new Error('The forecast for this place is too short today.');
     if (mine !== request) return false;
-    Object.assign(state, { place, live: true, savedId: null, past: null, series, zone, start, hour: 0 });
+    Object.assign(state, { place, live: true, kept, savedId: null, past: null, series, zone, start, hour: 0 });
     if (!borrowed) home = place;
     compute(); remember(); tell('day');
     return true;
@@ -129,7 +130,7 @@ export async function showSaved(id) {
   const { file, series, zone, start } = await loadSaved(id);
   if (mine !== request) return false;
   const place = { name: file.name, region: file.region, lat: file.lat, lon: file.lon };
-  Object.assign(state, { place, live: false, savedId: id, past: null, series, zone, start, hour: 0 });
+  Object.assign(state, { place, live: false, kept: null, savedId: id, past: null, series, zone, start, hour: 0 });
   compute(); tell('day');
   return true;
 }
@@ -144,7 +145,7 @@ export async function showPast(place, date) {
     const start = series.findIndex((h, i) => i >= 24 && h.clock === 7);
     if (start < 0 || series.length - start < PLAN_HOURS) throw new Error('The archive has no full day here.');
     if (mine !== request) return false;
-    Object.assign(state, { place, live: false, savedId: null, past: date, series, zone, start, hour: 0 });
+    Object.assign(state, { place, live: false, kept: null, savedId: null, past: date, series, zone, start, hour: 0 });
     compute(); tell('day');
     return true;
   } catch (error) {
@@ -156,6 +157,9 @@ export async function showPast(place, date) {
 export const pastDate = () => SAVED_DAYS.find((d) => d.id === state.savedId)?.date
   ?? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${state.past}T12:00Z`));
 
+/** When an old forecast came, in the visitor's own time: "Monday 14:05". */
+export const keptAt = () => new Intl.DateTimeFormat('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(state.kept).replace(',', '');
+
 /** The visitor picked something here, so a link they came with no longer counts. */
 export function forgetLink() {
   borrowed = false;
@@ -165,7 +169,7 @@ export function forgetLink() {
 /** A page left open overnight would show yesterday's plan as today's. */
 export function freshen() {
   const first = state.live && state.series[state.start].t;
-  if (first && Date.now() / 1000 >= first + 3600) showPlace(state.place).catch(() => { /* the old plan is better than none */ });
+  if (first && (state.kept || Date.now() / 1000 >= first + 3600)) showPlace(state.place).catch(() => { /* the old plan is better than none */ });
 }
 
 /** Settings travel after the #, which browsers never send to a server. */

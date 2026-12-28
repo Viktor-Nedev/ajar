@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { forgetLink, pastDate, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
+import { forgetLink, keptAt, pastDate, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
 import { buildCity, buildSky, buildStars, buildStreet } from './city.js';
 import { pic } from './art.js';
 import { buildHouse, drawHouse, LEAVES, lightAt, markHour, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
@@ -77,7 +77,8 @@ function describePlace() {
     // One line only: the note about the hour sits right below.
     const full = [place.name, place.region].filter(Boolean).join(', ');
     const where = full.length > 44 && place.region ? `${place.name}, ${place.region.split(', ').at(-1)}` : full;
-    status(guessed ? `${place.name}, the next 24 hours. City guessed from your clock.` : `${where}, the next 24 hours from now.`);
+    if (state.kept) status(`${place.name}. No fresh forecast, so this plan uses the one from ${keptAt()}.`);
+    else status(guessed ? `${place.name}, the next 24 hours. City guessed from your clock.` : `${where}, the next 24 hours from now.`);
   } else {
     status(`${place.name}, ${pastDate()}. A real day from the archive.`);
   }

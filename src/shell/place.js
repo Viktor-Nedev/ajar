@@ -30,4 +30,5 @@ export async function openPlace(build) {
   try { await begin(); } catch { /* the saved day stays */ }
   ScrollTrigger.refresh();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+  addEventListener('online', freshen);
 }

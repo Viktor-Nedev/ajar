@@ -1,0 +1,23 @@
+{
+  "name": "Ajar: the right hour to open a window",
+  "short_name": "Ajar",
+  "description": "What to do with your window, hour by hour, for the room you sleep in.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1530",
+  "theme_color": "#16213a",
+  "categories": ["health", "weather"],
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My home", "url": "home/" },
+    { "name": "The nursery", "url": "nursery/" },
+    { "name": "The school", "url": "school/" }
+  ]
+}

@@ -51,5 +51,6 @@ started.then(({ guessed, offline }) => {
 }).catch(() => { document.querySelector('.hero__status').textContent = 'The page did not load completely. Please check the connection and reload.'; });
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+addEventListener('online', freshen);
 // A shared link pasted into an open page changes only the part after the #.
 addEventListener('hashchange', () => { if (/[#&](at|day)=/.test(location.hash)) location.reload(); });

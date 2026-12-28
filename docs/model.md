@@ -108,6 +108,7 @@ the hazard that would have grown most, at the hour where the difference is large
 - [`tests/more.test.js`](../tests/more.test.js): damp, cooking, pollen, four days, the classroom, street sensors.
 - [`tests/machine.test.js`](../tests/machine.test.js), [`tests/compare.test.js`](../tests/compare.test.js), [`tests/game.test.js`](../tests/game.test.js),
   [`tests/almanac.test.js`](../tests/almanac.test.js): the cellar, the two flats, the game and the past days.
+- [`tests/offline.test.js`](../tests/offline.test.js): an old forecast is only used when no new one comes, and it says its age.
 - [`docs/validation.md`](validation.md): the model next to sensors in two real homes.
 - [`docs/backtest.md`](backtest.md): 1,488 room-days of real weather in 12 cities, also with a forecast that is wrong.
 

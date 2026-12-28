@@ -51,7 +51,8 @@ The intercom at the street door answers twenty questions, with a search.
 | ![A pharmacy with a drawer for every language](docs/screens/pharmacy.jpg) | **[The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/).** Many cards on one sheet, a poster for the door, a list of who to call on a hot or smoggy day, a calendar that renews itself, and a small window for any website. |
 | ![A station board with cities and their best hour](docs/screens/square.jpg) | **[The square](https://viktor-nedev.github.io/ajar/square/).** A station board and a map of 66 cities with the best hour in each. Dust sensors on nearby balconies correct the forecast for your streets. |
 
-It all works on a phone, with a keyboard and with a screen reader.
+It all works on a phone, with a keyboard and with a screen reader. It can be added to the home screen, and without a connection it
+opens the places you have seen with the last forecast, and says how old that is.
 
 ## Who it is for
 
@@ -104,7 +105,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 89 tests: physics, planner, data, languages, page
+npm test          # 96 tests: physics, planner, data, languages, page, offline
 npm run build     # static files in dist/
 npm run backtest  # repeat the study (downloads past weather once)
 ```

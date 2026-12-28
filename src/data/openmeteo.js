@@ -86,7 +86,9 @@ export function toSeries(air, weather, { lat, lon }) {
 async function getJson(url, signal) {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}.`);
-  return response.json();
+  const data = await response.json();
+  const kept = Number(response.headers.get('x-ajar-kept')); // set by public/sw.js when the service did not answer
+  return kept ? Object.assign(data, { kept }) : data;
 }
 
 const query = (base, params) => `${base}?${new URLSearchParams(params)}`;
@@ -98,7 +100,7 @@ export async function loadForecast(place, { signal, days = 5 } = {}) {
     getJson(query(AIR, { ...where, hourly: `${AIR_VARS},${POLLEN_VARS}` }), signal),
     getJson(query(WEATHER, { ...where, hourly: WEATHER_VARS, wind_speed_unit: 'ms' }), signal),
   ]);
-  return toSeries(air, weather, place);
+  return { ...toSeries(air, weather, place), kept: air.kept || weather.kept ? Math.min(air.kept ?? Infinity, weather.kept ?? Infinity) : null };
 }
 
 /** The same for many places with two questions instead of two for each. */
