@@ -36,19 +36,19 @@ export function explainStretch(plan, stretch) {
   for (let i = stretch.from; i < Math.min(stretch.to + 6, run.hours.length); i++) window.push(i);
   let key = null;
   let gain = 0.02;
-  for (const k of ['pm25', 'no2', 'o3', 'heat', 'cold', 'stale']) {
+  for (const k of ['pm25', 'no2', 'o3', 'heat', 'cold', 'stale', 'damp', 'pollen']) {
     const diff = window.reduce((a, i) => a + (alt.hours[i].burden[k] - run.hours[i].burden[k])
       * day.profile[k] * (day.who[i].home ? 1 : 0.08), 0);
     if (diff > gain) { gain = diff; key = k; }
   }
   const span = day.hours.slice(stretch.from, stretch.to);
-  const outPeak = (field) => span.reduce((a, w) => (w[field] > a[field] ? w : a));
-  const outMean = (field) => span.reduce((a, w) => a + w[field], 0) / span.length;
+  const outPeak = (field) => span.reduce((a, w) => ((w[field] ?? 0) > (a[field] ?? 0) ? w : a));
+  const outMean = (field) => span.reduce((a, w) => a + (w[field] ?? 0), 0) / span.length;
   const facts = { key, other, gain, away: span.every((_, i) => !day.who[stretch.from + i].home) };
 
   if (key) {
-    const field = { heat: 'temp', cold: 'temp', stale: 'co2' }[key] ?? key;
-    const out = { heat: 'temp', cold: 'temp', stale: 'pm25' }[key] ?? key;
+    const field = { heat: 'temp', cold: 'temp', stale: 'co2', damp: 'corner' }[key] ?? key;
+    const out = { heat: 'temp', cold: 'temp', stale: 'pm25', damp: 'pm25' }[key] ?? key;
     const gap = (i) => Math.abs(alt.hours[i][field] - run.hours[i][field]);
     // Quote the hour in which the two choices differ the most.
     const i = window.reduce((best, j) => (gap(j) > gap(best) ? j : best), window[0]);
@@ -86,6 +86,11 @@ function sentence(stretch, f) {
     case 'cold':
       if (!shut) return `It is milder outside, about ${f.outside}°. Shut, the room would be at ${f.altValue}° instead of ${f.value}°.`;
       return `It is about ${f.outside}° outside. With the window ajar the room would drop to ${f.altValue}°. WHO asks for at least ${LIMITS.cold}°.`;
+    case 'damp':
+      if (shut) return `The air outside is wet. With the window ajar the cold corner of the wall would be at ${f.altValue}% humidity instead of ${f.value}%.`;
+      return `Dries the room. Without it the cold corner of the wall would be at ${f.altValue}% humidity instead of ${f.value}%. Above 80% mould can grow.`;
+    case 'pollen':
+      return shut ? `Pollen outside is highest around ${f.outsideAt}. Shut, most of it stays out.` : 'There is less pollen in the air at this hour, so this is the time to open.';
     case 'stale':
       return `Clears out stale air. Without it CO₂ would be at ${f.altValue} ppm instead of ${f.value}.`;
     default:

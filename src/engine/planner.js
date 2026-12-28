@@ -2,6 +2,7 @@ import { STATES } from './constants.js';
 import { simulateHour, startState } from './room.js';
 import { PROFILES, hourBurden, weigh } from './health.js';
 import { wallSun } from './solar.js';
+import { eventsAt } from './events.js';
 
 export const PLAN_HOURS = 24;
 const HORIZON = 30; // look a little past the plan so that its last hours stay honest
@@ -11,7 +12,7 @@ const AWAY_WEIGHT = 0.08;
 const KWH_COST = 0.05;
 const TOO_SMOKY = 75; // ug/m3 of PM2.5 outside. Above this nobody is told to open a window for its own sake
 
-/** Every plan airs the room at least once: damp, germs and smells are not in the model, but they are in the room. */
+/** Every plan airs the room at least once: germs and smells are not in the model, but they are in the room. */
 export const isAiring = (position, w) => position !== 'closed' && w.pm25 < TOO_SMOKY;
 export const airsRoom = (day, positions) => positions.slice(0, PLAN_HOURS).some((p, i) => isAiring(p, day.hours[i]));
 
@@ -25,6 +26,8 @@ export function makeHousehold(options = {}) {
     out: options.out ?? null, // [from, to] when nobody is home
     groundFloor: options.groundFloor ?? false,
     maxActions: options.maxActions ?? 6,
+    sleeps: options.sleeps ?? true, // false for a kitchen or a living room: at night it is empty
+    events: options.events ?? [], // frying, candles, laundry: see events.js
   };
 }
 
@@ -32,9 +35,11 @@ const between = (h, from, to) => (from <= to ? h >= from && h < to : h >= from |
 
 /** What the household is doing in a given clock hour. */
 export function whoAt(clock, household) {
-  const asleep = between(clock, household.bed, household.wake);
-  const home = asleep || !household.out || !between(clock, ...household.out);
-  return { people: household.people, asleep, home, night: asleep || clock >= 22 || clock < 6 };
+  const bedtime = between(clock, household.bed, household.wake);
+  const asleep = bedtime && household.sleeps;
+  const home = bedtime ? asleep : !household.out || !between(clock, ...household.out);
+  const extra = household.events?.length ? eventsAt(clock, household.events) : undefined;
+  return { people: household.people, asleep, home, night: bedtime || clock >= 22 || clock < 6, extra };
 }
 
 /** Shutters or curtains go down when it is hot and the sun is on the glass. */
@@ -72,7 +77,7 @@ function hourCost(out, who, position, previous, profile) {
 }
 
 /** Everything about the coming day that does not depend on the window. */
-export function makeDay(series, start, roomSpec, household) {
+export function makeDay(series, start, roomSpec, household, from = null) {
   const hours = series.slice(start, start + HORIZON);
   if (hours.length < PLAN_HOURS) throw new Error('Not enough forecast hours for a full day.');
   const who = hours.map((w) => whoAt(w.clock, household));
@@ -81,6 +86,7 @@ export function makeDay(series, start, roomSpec, household) {
   const before = { asleep: false, home: true };
 
   // Live through the previous day with ordinary habits, so that nobody starts from a blank room.
+  if (from) return { hours, who, shaded, before: from.before, state: from.state, position: from.position, room: roomSpec, household, profile: PROFILES[household.profile] };
   const past = series.slice(Math.max(0, start - 24), start);
   const warm = past.length >= 12 ? past : hours.slice(0, 24);
   let state = startState(warm[0], roomSpec);
@@ -190,6 +196,7 @@ export function summarize(day, run) {
     tempMax: max(home, 'temp'), tempMin: -max(home.map((h) => ({ t: -h.temp })), 't'),
     nightMax: night.length ? max(night, 'temp') : NaN,
     staleHours: home.filter((h) => h.co2 > 1150).length,
+    dampHours: hours.filter((h) => h.corner > 80).length, rh: avg(hours, 'rh'), pollen: avg(home, 'pollen'),
     heat: hours.reduce((a, h) => a + h.heat, 0),
     actions: hours.reduce((a, h) => a + h.actions, 0),
     cost: hours.reduce((a, h, i) => a + weigh(h.burden, day.profile) * (day.who[i].home ? 1 : AWAY_WEIGHT), 0),
@@ -197,8 +204,8 @@ export function summarize(day, run) {
 }
 
 /** The whole answer: the plan, the habits, and what each does to the room. */
-export function makePlan(series, start, roomSpec, household) {
-  const day = makeDay(series, start, roomSpec, household);
+export function makePlan(series, start, roomSpec, household, from = null) {
+  const day = makeDay(series, start, roomSpec, household, from);
   const habits = {};
   let positions = search(day);
   let run = play(day, positions);

@@ -2,15 +2,15 @@
   "rows": 1488,
   "cities": 12,
   "dusty": {
-    "n": 421,
-    "plan": 29.3,
-    "spoiled": 30.4,
-    "ajar": 57,
-    "closed": 25.9,
-    "routine": 31.9,
-    "vsAjar": 49,
+    "n": 381,
+    "plan": 30.9,
+    "spoiled": 32.1,
+    "ajar": 53.2,
+    "closed": 27.4,
+    "routine": 33.7,
+    "vsAjar": 42,
     "vsRoutine": 8,
-    "stalePlan": 13.3,
+    "stalePlan": 13.4,
     "staleClosed": 16.4,
     "staleRoutine": 12.1,
     "moreDustThanRoutine": 10
@@ -18,111 +18,111 @@
   "hot": {
     "n": 394,
     "plan": 29.2,
-    "spoiled": 29.2,
-    "ajar": 30.5,
+    "spoiled": 29.3,
+    "ajar": 30.7,
     "closed": 31.1,
     "routine": 30.6,
     "stillHot": 98
   },
   "burden": {
-    "plan": 72.2,
-    "spoiled": 73.7,
-    "routine": 85,
-    "ajar": 99.6,
-    "closed": 88
+    "plan": 72.7,
+    "spoiled": 74.2,
+    "routine": 85.4,
+    "ajar": 94.1,
+    "closed": 89
   },
   "clean": {
-    "n": 269,
-    "plan": 18.9,
-    "ajar": 28.7,
-    "routine": 23.4
+    "n": 308,
+    "plan": 19.5,
+    "ajar": 21.5,
+    "routine": 24.7
   },
   "spoiledWorseThanBestHabit": 24,
-  "actions": 2.5,
+  "actions": 2.3,
   "byCity": [
     {
+      "city": "Skopje",
+      "dusty": 31,
+      "dustSaved": 48,
+      "hot": 50,
+      "cooler": 2.5
+    },
+    {
       "city": "Sofia",
-      "dusty": 17,
-      "dustSaved": 53,
+      "dusty": 14,
+      "dustSaved": 49,
       "hot": 27,
       "cooler": 1.7
     },
     {
       "city": "Pernik",
-      "dusty": 12,
-      "dustSaved": 54,
+      "dusty": 7,
+      "dustSaved": 49,
       "hot": 9,
       "cooler": 2.1
     },
     {
-      "city": "Skopje",
-      "dusty": 33,
-      "dustSaved": 53,
-      "hot": 50,
-      "cooler": 2.5
-    },
-    {
       "city": "Sarajevo",
-      "dusty": 50,
-      "dustSaved": 54,
+      "dusty": 43,
+      "dustSaved": 49,
       "hot": 13,
       "cooler": 2.4
     },
     {
       "city": "Kraków",
-      "dusty": 47,
-      "dustSaved": 55,
+      "dusty": 44,
+      "dustSaved": 50,
       "hot": 14,
-      "cooler": 2.6
+      "cooler": 2.5
     },
     {
       "city": "Milan",
-      "dusty": 54,
-      "dustSaved": 55,
+      "dusty": 52,
+      "dustSaved": 49,
       "hot": 53,
       "cooler": 1.8
     },
     {
       "city": "Athens",
-      "dusty": 2,
+      "dusty": 0,
       "dustSaved": null,
       "hot": 61,
       "cooler": 2.3
     },
     {
       "city": "Madrid",
-      "dusty": 1,
+      "dusty": 0,
       "dustSaved": null,
       "hot": 57,
       "cooler": 1.1
     },
     {
       "city": "Toronto",
-      "dusty": 6,
-      "dustSaved": 49,
+      "dusty": 1,
+      "dustSaved": null,
       "hot": 10,
       "cooler": 1.2
     },
     {
       "city": "Los Angeles",
-      "dusty": 19,
-      "dustSaved": 52,
+      "dusty": 12,
+      "dustSaved": 44,
       "hot": 29,
       "cooler": 2.8
     },
     {
-      "city": "Santiago",
-      "dusty": 59,
-      "dustSaved": 53,
-      "hot": 8,
-      "cooler": 2.8
-    },
-    {
       "city": "Delhi",
-      "dusty": 121,
-      "dustSaved": 41,
+      "dusty": 119,
+      "dustSaved": 33,
       "hot": 63,
       "cooler": 1.3
+    },
+    {
+      "city": "Santiago",
+      "dusty": 58,
+      "dustSaved": 47,
+      "hot": 8,
+      "cooler": 2.8
     }
   ]
 }

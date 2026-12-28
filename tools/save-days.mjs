@@ -10,7 +10,7 @@ const DAYS = [
   { id: 'delhi', name: 'Delhi', region: 'India', lat: 28.61, lon: 77.21, date: '2026-01-17', title: 'Heavy winter smog' },
 ];
 const AIR = 'pm2_5,nitrogen_dioxide,ozone';
-const WEATHER = 'temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,cloud_cover,shortwave_radiation,direct_normal_irradiance,diffuse_radiation';
+const WEATHER = 'temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,cloud_cover,shortwave_radiation,direct_normal_irradiance,diffuse_radiation,dew_point_2m';
 const shift = (date, days) => new Date(Date.parse(date) + days * 864e5).toISOString().slice(0, 10);
 const get = async (base, params) => {
   const response = await fetch(`${base}?${new URLSearchParams(params)}`);

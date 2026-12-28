@@ -1,4 +1,4 @@
-import { WINDOW_FLOW, AJAR_GAP, LEAKAGE } from './constants.js';
+import { WINDOW_FLOW, AJAR_FLOW, AJAR_GAP, LEAKAGE } from './constants.js';
 
 /** Free opening of the window in m2 for a given position. */
 export function openArea(state, { width, height }) {
@@ -18,10 +18,10 @@ export function openingSpeed(wind10, tIn, tOut, height) {
 
 /** Air changes per hour, split into what comes through cracks and through the opening. */
 export function airChanges(state, room, wind10, tIn, tOut) {
-  const cracks = LEAKAGE[room.leakage] ?? LEAKAGE.normal;
+  const cracks = room.ach ?? LEAKAGE[room.leakage] ?? LEAKAGE.normal; // `ach` was measured, see calibrate.js
   const area = openArea(state, room.window);
   if (!area) return { cracks, opening: 0, total: cracks };
-  const flow = 0.5 * area * openingSpeed(wind10, tIn, tOut, room.window.height) * 3600;
-  const opening = flow / room.volume;
+  const flow = (state === 'ajar' ? AJAR_FLOW : 1) * 0.5 * area * openingSpeed(wind10, tIn, tOut, room.window.height) * 3600;
+  const opening = ((room.windows ?? 1) * flow) / room.volume;
   return { cracks, opening, total: cracks + opening };
 }

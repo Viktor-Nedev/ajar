@@ -32,10 +32,10 @@ These are results of our model, not measurements in real homes.
 
 | | Dusty days: PM2.5 indoors | Hours in stale air | Hot days: hottest at night |
 |---|---:|---:|---:|
-| **Ajar plan** | **29.3 µg/m³** | 13.3 | **29.2 °C** |
-| Airing morning and evening | 31.9 | 12.1 | 30.6 |
-| Always ajar | 57.0 | 0 | 30.5 |
-| Always shut | 25.9 | 16.4 | 31.1 |
+| **Ajar plan** | **30.9 µg/m³** | 13.4 | **29.2 °C** |
+| Airing morning and evening | 33.7 | 12.1 | 30.6 |
+| Always ajar | 53.2 | 0.3 | 30.7 |
+| Always shut | 27.4 | 16.4 | 31.1 |
 
 And where it does not help:
 
@@ -44,6 +44,9 @@ And where it does not help:
 - With a badly wrong forecast, one of the three habits did better on 24% of days.
 
 The whole table, city by city: [docs/backtest.md](docs/backtest.md).
+
+We also held the model against sensors in two real homes, and it made us weaken our own window:
+[docs/validation.md](docs/validation.md).
 
 ## How it works
 

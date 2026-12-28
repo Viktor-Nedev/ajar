@@ -12,7 +12,7 @@ The film lands in `video/ajar-demo.mp4`, 2:41 long. It has no sound. If you want
 | The neighbours | Four doors in an Athens heatwave | "One heatwave, four neighbours, four different plans. The same air is not the same risk for everyone." |
 | Your room | Form, steps, chart | "You tell it about your room. Every step says why, and what would happen if you did the opposite." |
 | The card | The card comes out of the mailbox | "The person who needs it most often has no app. So the plan prints as a card, in big letters, in English or Bulgarian." |
-| Proof | The noticeboard | "We replayed almost fifteen hundred room-days of real weather in twelve cities. In our model, people breathe 49% less dust on dusty days than with a window left ajar. And we show when it does not help." |
+| Proof | The noticeboard | "We replayed almost fifteen hundred room-days of real weather in twelve cities. In our model, people breathe 42% less dust on dusty days than with a window left ajar. And we show when it does not help." |
 | The boiler room | Formulas and sources | "Published physics, open code, and a source for every number." |
 | Night | AJAR in lit windows | "Air moves. So should your window." |
 

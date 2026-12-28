@@ -26,16 +26,23 @@ const listeners = new Set();
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 const tell = (change) => listeners.forEach((fn) => fn(state, change));
 
-/** A plan for the current weather and any settings, without touching the page. */
-export function planFor(s, { series, start } = state) {
+/** What the engine needs to know about a room with these answers. */
+export function specOf(s) {
   const room = makeRoom({
-    floor: s.floor, window: WINDOWS[s.window], leakage: s.leakage, facing: s.facing,
+    floor: s.floor, window: WINDOWS[s.window], leakage: s.leakage, ach: s.leak / 100, facing: s.facing,
     topFloor: s.level === 'top', cleaner: s.cleaner,
   });
   const household = makeHousehold({
     profile: s.profile, people: s.people, bed: s.bed, wake: s.wake,
     out: s.away && s.awayFrom !== s.awayTo ? [s.awayFrom, s.awayTo] : null, groundFloor: s.level === 'ground',
+    events: s.events, sleeps: s.sleeps,
   });
+  return { room, household };
+}
+
+/** A plan for the current weather and any settings, without touching the page. */
+export function planFor(s, { series, start } = state) {
+  const { room, household } = specOf(s);
   return makePlan(series, start, room, household);
 }
 
@@ -55,6 +62,7 @@ const remember = () => {
 
 export function setSettings(patch) {
   borrowed = false;
+  if (patch.leakage && patch.leakage !== state.settings.leakage) patch = { leak: 0, ...patch }; // a guess replaces the measurement
   state.settings = cleanSettings({ ...state.settings, ...patch });
   if (state.series) compute();
   remember();

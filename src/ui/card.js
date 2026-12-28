@@ -10,7 +10,7 @@ export const WORDS = {
   en: {
     locale: 'en-GB', title: 'Window card', for: 'For', from: 'From', to: 'to', at: 'At', now: 'Now', until: 'until',
     act: { closed: 'Shut the window', ajar: 'Leave it ajar', open: 'Open it wide', burst: 'Air 10 minutes, then shut' },
-    allShut: 'Keep the window shut all day', who: { anyone: 'anyone', asthma: 'a child with asthma', older: 'an older person', baby: 'a newborn', heart: 'a heart or lung condition' },
+    allShut: 'Keep the window shut all day', who: { anyone: 'anyone', asthma: 'a child with asthma', older: 'an older person', baby: 'a newborn', heart: 'a heart or lung condition', pregnant: 'someone expecting a baby', hayfever: 'someone with hay fever' },
     fire: 'Stove, gas heater or fireplace? Never seal the room. Fit a carbon monoxide alarm.',
     child: 'Small children: fit a window guard first.', hot: 'Dangerous heat: spend the hot hours somewhere cooler and drink water.',
     sick: 'Worse breathing, confusion or fainting: call a doctor.', note: 'An estimate from a model, not medical advice.', stamp: ['Good for', 'one day'],
@@ -18,7 +18,7 @@ export const WORDS = {
   bg: {
     locale: 'bg-BG', title: 'План за прозореца', for: 'За', from: 'От', to: 'до', at: 'В', now: 'Сега', until: 'до',
     act: { closed: 'Затвори прозореца', ajar: 'Открехни го', open: 'Отвори широко', burst: 'Проветри 10 минути и затвори' },
-    allShut: 'Дръж прозореца затворен цял ден', who: { anyone: 'всеки', asthma: 'дете с астма', older: 'възрастен човек', baby: 'новородено', heart: 'човек с болно сърце или бял дроб' },
+    allShut: 'Дръж прозореца затворен цял ден', who: { anyone: 'всеки', asthma: 'дете с астма', older: 'възрастен човек', baby: 'новородено', heart: 'човек с болно сърце или бял дроб', pregnant: 'бременна', hayfever: 'човек със сенна хрема' },
     fire: 'Печка, газ или камина? Никога не уплътнявай стаята. Сложи датчик за въглероден оксид.',
     child: 'Малки деца: първо сложи предпазител на прозореца.', hot: 'Опасна жега: прекарай горещите часове на по-хладно и пий вода.',
     sick: 'По-тежко дишане, обърканост или припадък: обади се на лекар.', note: 'Това е оценка от модел, не медицински съвет.', stamp: ['Важи', 'един ден'],

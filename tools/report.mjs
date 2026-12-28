@@ -37,6 +37,13 @@ export async function report(rows) {
     actions: +f1(avg(rows, 'plan', 'actions')), byCity,
   };
   await writeFile(new URL('../src/data/backtest.json', import.meta.url), `${JSON.stringify(out, null, 2)}\n`);
+  // Every day on its own, for the board on the ground floor: one line per city and season.
+  const days = {};
+  for (const r of rows.filter((x) => x.home === 'asthma')) {
+    ((days[r.city] ??= {})[r.season] ??= []).push([r.t, ...['plan', 'routine', 'ajar', 'closed'].flatMap((k) => [Math.round(r[k].cost), Math.round(r[k].pm25), +f1(r[k].night)])]);
+  }
+  for (const city of Object.values(days)) for (const list of Object.values(city)) list.sort((a, b) => a[0] - b[0]);
+  await writeFile(new URL('../src/data/days.json', import.meta.url), `${JSON.stringify(days)}\n`);
   await writeFile(new URL('../docs/backtest.md', import.meta.url), `# Backtest: would the plan have helped?
 
 We replayed real past days from Open-Meteo (CAMS air quality, ERA5 weather) in ${cities.length} cities, every third day of

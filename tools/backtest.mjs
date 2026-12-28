@@ -21,6 +21,7 @@ const HOMES = {
 
 const pick = (s) => ({
   pm25: s.pm25, stale: s.staleHours, co2: s.co2Night, night: s.nightMax, max: s.tempMax, min: s.tempMin, actions: s.actions, cost: s.cost,
+  damp: s.dampHours, pollen: s.pollen,
 });
 
 /** A forecast that is wrong the way forecasts are: too high or low for hours on end, and late or early. */
@@ -62,7 +63,7 @@ async function patiently(ask) {
 }
 
 async function past(name, lat, lon, season) {
-  const file = new URL(`../.cache/${name}-${season}.json`, import.meta.url);
+  const file = new URL(`../.cache/${name}-${season}-2.json`, import.meta.url);
   try { return JSON.parse(await readFile(file, 'utf8')); } catch { /* not cached yet */ }
   const data = await patiently(() => loadPast({ lat, lon }, ...SEASONS[season]));
   await mkdir(new URL('../.cache/', import.meta.url), { recursive: true });
@@ -84,7 +85,7 @@ async function runCity([name, lat, lon], season) {
       const wrong = makePlan(spoil(series, random), i, room, household);
       const real = makeDay(series, i, room, household);
       rows.push({
-        city: name, season, home,
+        city: name, season, home, t: series[i].t,
         plan: pick(plan.summary), spoiled: pick(summarize(real, play(real, wrong.run.positions))),
         ajar: pick(plan.habits.ajar.summary), closed: pick(plan.habits.closed.summary), routine: pick(plan.habits.routine.summary),
       });

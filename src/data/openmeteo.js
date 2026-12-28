@@ -1,5 +1,6 @@
 // Weather and air quality from Open-Meteo (CC BY 4.0). No key, no account, no server of ours.
 import { sunPosition } from '../engine/solar.js';
+import { POLLEN_HIGH } from '../engine/constants.js';
 
 const AIR = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
@@ -7,8 +8,10 @@ const ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive';
 const PLACES = 'https://geocoding-api.open-meteo.com/v1/search';
 
 const AIR_VARS = 'pm2_5,nitrogen_dioxide,ozone';
+const SPECIES = Object.keys(POLLEN_HIGH);
+const POLLEN_VARS = SPECIES.map((s) => `${s}_pollen`).join(',');
 const WEATHER_VARS = 'temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,cloud_cover,'
-  + 'shortwave_radiation,direct_normal_irradiance,diffuse_radiation';
+  + 'shortwave_radiation,direct_normal_irradiance,diffuse_radiation,dew_point_2m';
 
 /** Fill gaps of up to a few hours in a straight line. Longer holes mean we have no answer. */
 export function fillGaps(list, maxGap = 6) {
@@ -53,11 +56,20 @@ export function toSeries(air, weather, { lat, lon }) {
     cloud: column(weather, at, 'cloud_cover'), ghi: column(weather, at, 'shortwave_radiation'),
     dni: column(weather, at, 'direct_normal_irradiance'), dhi: column(weather, at, 'diffuse_radiation'),
   };
+  // Older saved files have no dew point, and only Europe has a pollen forecast.
+  if (weather.hourly.dew_point_2m) cols.dew = column(weather, at, 'dew_point_2m');
+  const pollen = SPECIES.filter((s) => air.hourly[`${s}_pollen`]?.some(Number.isFinite))
+    .map((s) => [s, times.map((t) => air.hourly[`${s}_pollen`][airAt.get(t)])]);
   const length = Math.min(times.length, ...Object.values(cols).map((c) => c.complete));
   const series = [];
   for (let i = 0; i < length; i++) {
     const hour = { t: times[i], clock: clock(times[i]) };
-    for (const [name, c] of Object.entries(cols)) hour[name] = Math.max(name === 'temp' ? -90 : 0, c.values[i]);
+    for (const [name, c] of Object.entries(cols)) hour[name] = Math.max(name === 'temp' || name === 'dew' ? -90 : 0, c.values[i]);
+    if (pollen.length) {
+      // 1 is the line above which MeteoSwiss calls the load high. Species add up.
+      hour.grains = Object.fromEntries(pollen.map(([s, list]) => [s, Math.max(0, list[i] ?? 0)]));
+      hour.pollen = pollen.reduce((sum, [s]) => sum + hour.grains[s] / POLLEN_HIGH[s], 0);
+    }
     // Irradiance is the mean of the hour just gone, so the sun belongs half an hour back.
     hour.sun = sunPosition(times[i] - 1800, lat, lon);
     series.push(hour);
@@ -79,11 +91,11 @@ async function getJson(url, signal) {
 
 const query = (base, params) => `${base}?${new URLSearchParams(params)}`;
 
-/** Yesterday, today and the next two days for a place. */
-export async function loadForecast(place, { signal } = {}) {
-  const where = { latitude: place.lat.toFixed(3), longitude: place.lon.toFixed(3), timeformat: 'unixtime', timezone: 'auto', past_days: 1, forecast_days: 3 };
+/** Yesterday, today and the next days for a place. */
+export async function loadForecast(place, { signal, days = 5 } = {}) {
+  const where = { latitude: place.lat.toFixed(3), longitude: place.lon.toFixed(3), timeformat: 'unixtime', timezone: 'auto', past_days: 1, forecast_days: days };
   const [air, weather] = await Promise.all([
-    getJson(query(AIR, { ...where, hourly: AIR_VARS }), signal),
+    getJson(query(AIR, { ...where, hourly: `${AIR_VARS},${POLLEN_VARS}` }), signal),
     getJson(query(WEATHER, { ...where, hourly: WEATHER_VARS, wind_speed_unit: 'ms' }), signal),
   ]);
   return toSeries(air, weather, place);
@@ -93,7 +105,7 @@ export async function loadForecast(place, { signal } = {}) {
 export async function loadPast(place, from, to, { signal } = {}) {
   const where = { latitude: place.lat.toFixed(3), longitude: place.lon.toFixed(3), timeformat: 'unixtime', timezone: 'auto', start_date: from, end_date: to };
   const [air, weather] = await Promise.all([
-    getJson(query(AIR, { ...where, hourly: AIR_VARS }), signal),
+    getJson(query(AIR, { ...where, hourly: `${AIR_VARS},${POLLEN_VARS}` }), signal),
     getJson(query(ARCHIVE, { ...where, hourly: WEATHER_VARS, wind_speed_unit: 'ms' }), signal),
   ]);
   return toSeries(air, weather, place);

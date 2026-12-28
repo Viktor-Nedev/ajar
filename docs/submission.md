@@ -66,9 +66,9 @@ from about 140 painted pieces, and code opens its windows, moves the sky and fil
 
 We tested the plan on 1,488 room-days of real weather in 12 cities, in our model:
 
-- on dusty days people breathe **49% less fine dust** than with the window left ajar;
+- on dusty days people breathe **42% less fine dust** than with the window left ajar;
 - on hot nights the room is **1.9 °C cooler** than with the window shut;
-- it takes about 2.5 moves a day.
+- it takes about 2.3 moves a day.
 
 We also show where it fails. In a heatwave the room is still too hot. With a badly wrong forecast, one of three simple habits did
 better on 24% of days.

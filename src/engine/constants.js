@@ -14,6 +14,12 @@ export const WINDOW_FLOW = { wind: 0.001, stack: 0.0035, turbulence: 0.01 };
 
 /** How far a tilted (ajar) window stands from its frame, in metres. */
 export const AJAR_GAP = 0.1;
+/**
+ * De Gids and Phaff measured windows that stood wide open. In three bedrooms with real CO2 readings (docs/validation.md)
+ * a window that was only ajar moved 1.7 to 7 times less air than their formula gives for our gap, so we count half.
+ * That is 1 to 3 air changes an hour, inside the 0.8 to 4 that the health office of Lower Saxony gives for a tilted window.
+ */
+export const AJAR_FLOW = 0.5;
 
 /** Minutes a "10-minute airing" keeps the window wide open. */
 export const BURST_MIN = 10;
@@ -46,6 +52,14 @@ export const CO2_OUT = 425;
 export const CO2_ASLEEP_LPH = 12;
 export const CO2_AWAKE_LPH = 18;
 
+/**
+ * Water. People: about 40 g an hour asleep (1.12 litres for four people a night, Science Learning Hub,
+ * New Zealand), 55 awake is our own step up from that. The coldest corner of an outer wall sits at
+ * Tout + fRsi (Tin - Tout); 0.70 is the least that DIN 4108-2 allows, so an old wall can be worse.
+ * Walls, beds and curtains soak water up and give it back, which we treat as extra volume of air.
+ */
+export const DAMP = { asleep: 40, awake: 55, corner: 0.7, soak: 4, mould: 80, humid: 65 };
+
 /** Lines we compare the room with. All from WHO except CO2 (DTU sleep studies). */
 export const LIMITS = {
   pm25: 15, // ug/m3, 24 h
@@ -58,5 +72,13 @@ export const LIMITS = {
   co2Fresh: 750, // ppm, no effect on sleep
   co2Stale: 1150, // ppm, sleep affected
 };
+
+/**
+ * Daily mean, grains per m3, at which MeteoSwiss calls the load "high". Our pollen number is the sum of
+ * grains / line over the species, so 1 means "high" for a single one. Big grains settle fast indoors:
+ * about 1 cm a second, in a room 2.6 m high, is 14 an hour.
+ */
+export const POLLEN_HIGH = { alder: 100, birch: 70, grass: 50, mugwort: 15, ragweed: 11 };
+export const POLLEN = { p: 0.1, k: 14 };
 
 export const STATES = ['closed', 'burst', 'ajar', 'open'];

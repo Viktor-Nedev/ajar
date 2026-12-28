@@ -28,5 +28,13 @@ export function makeAlerts(plan, { fire = false } = {}) {
     list.push({ id: 'cold', level: 'care', title: 'The room gets cold',
       text: `It dips to ${Math.round(summary.tempMin)}°. WHO suggests at least ${LIMITS.cold}°, and more for babies and older people.` });
   }
+  if (summary.dampHours >= 6) {
+    list.push({ id: 'damp', level: 'care', title: 'A cold corner is getting damp',
+      text: `For about ${summary.dampHours} hours the coldest corner of the wall stays above 80% humidity, and mould can grow there. Dry laundry in another room, put lids on pots, and pull furniture away from outer walls.` });
+  }
+  if (summary.pollen > 0 && day.household.profile === 'hayfever' && day.hours.slice(0, 24).some((h) => h.pollen > 1)) {
+    list.push({ id: 'pollen', level: 'care', title: 'A lot of pollen today',
+      text: 'Pollen comes in on hair and clothes as well. Shower and change when you come home, and dry laundry indoors, in a room you can air.' });
+  }
   return list;
 }
