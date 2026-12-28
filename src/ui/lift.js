@@ -18,7 +18,7 @@ export function initLift() {
 
   const button = document.querySelector('.lift-toggle');
   const menu = document.querySelector('.lift-menu');
-  menu.append(...links.map((a) => a.cloneNode(true)));
+  menu.append(...links.map((a) => a.cloneNode(true)), document.querySelector('.lift__town').cloneNode(true));
   const rest = [document.querySelector('main'), document.querySelector('footer')];
   const toggle = (open) => {
     menu.hidden = !open;
@@ -30,6 +30,7 @@ export function initLift() {
   };
   button.addEventListener('click', () => toggle(menu.hidden));
   menu.addEventListener('click', (event) => {
+    if (event.target.closest('[data-town]')) { toggle(false); return; }
     const link = event.target.closest('a');
     if (!link) return;
     event.preventDefault(); event.stopPropagation();

@@ -1,13 +1,4 @@
-import '@fontsource-variable/sofia-sans';
-import '@fontsource-variable/sofia-sans-condensed';
-import '@fontsource-variable/sofia-sans-extra-condensed';
-import '@fontsource-variable/caveat';
-import './styles/tokens.css';
-import './styles/base.css';
-import './styles/scene.css';
-import './styles/sections.css';
-import './styles/lower.css';
-import './styles/print.css';
+import './shell/look.js';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { begin, freshen, state, subscribe } from './store.js';
@@ -24,6 +15,7 @@ import { initCard } from './ui/card.js';
 import { initProof } from './ui/proof.js';
 import { initIntercom } from './ui/intercom.js';
 import { initFinale } from './ui/finale.js';
+import { openTown } from './shell/town.js';
 
 history.scrollRestoration = 'manual';
 initScroll();
@@ -37,6 +29,7 @@ initCard();
 initProof();
 initIntercom();
 initFinale();
+document.addEventListener('click', (event) => { if (event.target.closest('[data-town]')) openTown(); });
 
 const firstPlan = new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); done(); } }); });
 const started = begin();
