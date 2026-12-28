@@ -157,7 +157,7 @@ function drawWhatIf(what) {
   const [a, b] = [before.summary, plan.summary]; const facts = [];
   if (Math.abs(b.pm25 - a.pm25) >= 1) facts.push(`the dust you breathe goes from ${Math.round(a.pm25)} to ${Math.round(b.pm25)} µg/m³`);
   if (Math.abs(b.rh - a.rh) >= 2) facts.push(`the air holds ${b.rh > a.rh ? 'more' : 'less'} water, ${Math.round(b.rh)}% instead of ${Math.round(a.rh)}%`);
-  if (Math.abs(b.staleHours - a.staleHours) >= 1) facts.push(`${b.staleHours} hours in stale air instead of ${a.staleHours}`);
+  if (Math.abs(b.staleHours - a.staleHours) >= 1) facts.push(`${b.staleHours} ${b.staleHours === 1 ? 'hour' : 'hours'} in stale air instead of ${a.staleHours}`);
   const list = facts.length ? `${facts.join(', ')}.` : 'the room hardly notices.';
   say.replaceChildren(Object.assign(document.createElement('b'), { textContent: old ? 'The window plan stays the same.' : `New plan: ${inShort(plan.positions, plan.day.hours).replace(/^./, (c) => c.toLowerCase())}` }), ` ${list[0].toUpperCase()}${list.slice(1)}`);
 }
