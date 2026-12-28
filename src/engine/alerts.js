@@ -26,7 +26,7 @@ export function makeAlerts(plan, { fire = false } = {}) {
   }
   if (summary.tempMin < LIMITS.cold - 0.5) {
     list.push({ id: 'cold', level: 'care', title: 'The room gets cold',
-      text: `It dips to ${Math.round(summary.tempMin)}°. WHO suggests at least ${LIMITS.cold}°, and more for babies and older people.` });
+      text: day.household.profile === 'baby' ? `It dips to ${Math.round(summary.tempMin)}°. The NHS advises 16 to 20° where a baby sleeps, checked with a thermometer.` : `It dips to ${Math.round(summary.tempMin)}°. WHO suggests at least ${LIMITS.cold}°, and more for older people.` });
   }
   if (summary.dampHours >= 6) {
     list.push({ id: 'damp', level: 'care', title: 'A cold corner is getting damp',

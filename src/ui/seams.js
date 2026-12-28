@@ -2,7 +2,7 @@
 // of the room below) and a few things that stand by the walls.
 import { pic } from './art.js';
 
-const slab = (kind) => `<div class="slab slab--${kind}" aria-hidden="true"><i class="slab__deck"></i><div class="slab__core"><i class="slab__beams"></i></div><i class="slab__cornice"></i></div>`;
+export const slab = (kind) => `<div class="slab slab--${kind}" aria-hidden="true"><i class="slab__deck"></i><div class="slab__core"><i class="slab__beams"></i></div><i class="slab__cornice"></i></div>`;
 const curtains = '<div class="drapes" aria-hidden="true"><i class="drapes__rod"></i><i class="drapes__l"></i><i class="drapes__r"></i></div>';
 const things = (list) => `<div class="things" aria-hidden="true">${list.map(([name, where]) => pic(name, `thing thing--${where}`)).join('')}</div>`;
 

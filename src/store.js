@@ -7,7 +7,10 @@ import { cleanSettings, decodeLink, DEFAULTS, encodeLink, WINDOWS } from './sett
 import { hourIndex, loadForecast, searchPlaces, toSeries } from './data/openmeteo.js';
 
 const KEY = 'ajar:v1';
-const saved = import.meta.glob('./data/replay/*.json');
+const saved = {
+  toronto: () => import('./data/replay/toronto.json'), sofia: () => import('./data/replay/sofia.json'), athens: () => import('./data/replay/athens.json'),
+  krakow: () => import('./data/replay/krakow.json'), delhi: () => import('./data/replay/delhi.json'),
+};
 
 export const SAVED_DAYS = [
   { id: 'toronto', name: 'Toronto', bg: 'Торонто', title: 'Smoky July day', date: '18 July 2026' },
@@ -98,7 +101,7 @@ export async function showPlace(place) {
 }
 
 export async function loadSaved(id) {
-  const file = (await saved[`./data/replay/${id}.json`]()).default;
+  const file = (await saved[id]()).default;
   const { series, zone } = toSeries(file.air, file.weather, file);
   return { file, series, zone, start: series.findIndex((h, i) => i >= 24 && h.clock === 7) };
 }
