@@ -4,6 +4,7 @@
 .post .head { margin: 0; }
 .post__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
 .post__sheet { width: 100%; display: grid; gap: 8px; } .post__sheet .seg { color: var(--ink); } .post__sheet .check input { accent-color: var(--lamp); }
+.post__what { grid-column: 2; margin-top: 14px; padding: 12px 14px; border: 2px solid var(--lamp); border-radius: 8px; line-height: 1.4; } .post__what[hidden] { display: none; } .post__what button { border: 0; background: none; padding: 4px 0; color: var(--lamp); font: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .floor--post .btn { background: var(--lamp); border-color: var(--lamp); color: var(--ink); box-shadow: 0 4px 0 #a8741f; }
 .floor--post .btn--line { background: transparent; border-color: #fff; color: #fff; box-shadow: none; }
 .floor--post .btn--line:hover { background: #fff; color: var(--ink); }
@@ -22,7 +23,7 @@
 .fridge__card { position: relative; } .fridge__card.is-new { animation: swap5 0.55s var(--out); } @keyframes swap5 { from { transform: perspective(1200px) rotateY(76deg); opacity: 0.3; } }
 .fridge__pin { position: absolute; z-index: 4; top: -15px; width: 38px; height: auto; filter: drop-shadow(0 5px 3px rgb(40 20 6 / 0.45)); } .fridge__pin--l { left: 9%; } .fridge__pin--r { right: 9%; }
 .fridge__toys { position: relative; align-self: stretch; min-height: 420px; user-select: none; } .toy5 { position: absolute; cursor: grab; touch-action: none; filter: drop-shadow(0 6px 4px rgb(60 40 10 / 0.4)); } .toy5.is-held { cursor: grabbing; z-index: 5; filter: drop-shadow(0 16px 10px rgb(60 40 10 / 0.35)); } b.toy5 { font: 900 5rem/0.8 var(--sign); -webkit-text-stroke: 2px var(--ink); paint-order: stroke; }
-.toy5--cat { width: 74%; background: #fff; padding: 9px 9px 12px; text-align: center; } .toy5--cat img { display: block; width: 100%; height: auto; background: #cfe3ea; pointer-events: none; } .toy5 em { font: 700 1.5rem/1.2 var(--hand); display: block; margin-top: 6px; } .toy5--note { width: 74%; background: repeating-linear-gradient(transparent 0 27px, rgb(30 79 163 / 0.28) 27px 28px), #fff8d8; padding: 14px 16px 14px; } .toy5--note em { font-size: 1.62rem; line-height: 28px; margin: 0; } .toy5--note u { text-decoration-color: var(--brick); text-decoration-thickness: 3px; } .toy5--dot { width: 36px; height: auto; left: 45%; top: 65%; }
+.toy5--cat { width: min(74%, 214px); background: #fff; padding: 9px 9px 12px; text-align: center; } .toy5--cat img { display: block; width: 100%; height: auto; background: #cfe3ea; pointer-events: none; } .toy5 em { font: 700 1.5rem/1.2 var(--hand); display: block; margin-top: 6px; } .toy5--note { width: min(74%, 230px); background: repeating-linear-gradient(transparent 0 27px, rgb(30 79 163 / 0.28) 27px 28px), #fff8d8; padding: 14px 16px 14px; } .toy5--note em { font-size: 1.62rem; line-height: 28px; margin: 0; } .toy5--note u { text-decoration-color: var(--brick); text-decoration-thickness: 3px; } .toy5--dot { width: 36px; height: auto; left: 45%; top: 65%; }
 .fridge__feet { width: 82%; display: flex; justify-content: space-between; } .fridge__feet i { width: 54px; height: 24px; background: var(--ink); border-radius: 0 0 6px 6px; }
 .floor--post .skirt { height: 74px; }
 .rx { position: relative; z-index: 3; width: 100%; font-size: clamp(15px, 1.12vw, 17px); color: var(--ink); background: var(--paper); padding: 2em 1.6em 1.2em; border-radius: 4px; box-shadow: 0 10px 18px rgb(60 40 10 / 0.4); background: linear-gradient(#fffdf6, #fbf4e0); }
@@ -162,6 +163,7 @@
 @media (max-width: 860px) {
   .post, .ask { grid-template-columns: minmax(0, 1fr); } .post__actions, .post__status { grid-column: 1 / -1; } .post__actions .btn { flex: 1 1 100%; }
   .rx__logo { display: none; } .rx__head { grid-template-columns: 1fr; padding-right: 5.6em; } .rx h3 { font-size: 2.1em; } .rx__stamp { width: 5em; height: 5em; font-size: 0.92em; }
+  .post__what { grid-column: 1; }
   .mailbox { grid-column: 1; width: min(62%, 240px); justify-self: end; margin-top: 14px; } .post__sheet .seg { width: 100%; }
   .floor--post { padding-bottom: 0; } .fridge { margin: 0 -8px; width: calc(100% + 16px); } .fridge__top { border-radius: 34px 34px 8px 8px; padding: 16px 14px 18px; } .fridge__handle { display: none; } .fridge__brand { text-align: center; } .magnets { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fridge__door { grid-template-columns: minmax(0, 1fr); padding: 28px 12px 30px; } .fridge__toys { min-height: 0; height: 250px; } b.toy5 { font-size: 3.6rem; } .toy5--cat { width: 132px; top: 34% !important; } .toy5--note { width: 168px; left: 48% !important; top: 36% !important; } .toy5--dot { left: 70%; top: 32%; }
   .intercom__topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .intercom__find { grid-template-columns: minmax(0, 1fr); gap: 7px; }

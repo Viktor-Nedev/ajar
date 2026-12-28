@@ -14,7 +14,7 @@ const stop = (p) => `<a href="${linkTo(p.id)}"${p.id === here ? ' aria-current="
 
 /** `build` fills the page. It runs before the weather arrives and may subscribe to the store. */
 export async function openPlace(build) {
-  document.body.insertAdjacentHTML('afterbegin', `<nav class="lift lift--town" aria-label="Places"><div class="lift__dial" aria-hidden="true"><i class="lift__needle" style="rotate:${-70 + 28 * PLACES.findIndex((p) => p.id === here)}deg"></i></div><ol>${PLACES.map((p) => `<li>${stop(p)}</li>`).join('')}</ol><button type="button" class="lift__town" data-town>${MAP_ICON}<span>The town map</span></button></nav>
+  document.querySelector('.skip').insertAdjacentHTML('afterend', `<nav class="lift lift--town" aria-label="Places"><div class="lift__dial" aria-hidden="true"><i class="lift__needle" style="rotate:${-70 + 28 * PLACES.findIndex((p) => p.id === here)}deg"></i></div><ol>${PLACES.map((p) => `<li>${stop(p)}</li>`).join('')}</ol><button type="button" class="lift__town" data-town>${MAP_ICON}<span>The town map</span></button></nav>
     <button class="lift-toggle" type="button" data-town><i aria-hidden="true"></i><span>The town</span></button><div class="grain" aria-hidden="true"></div>`);
   document.querySelector('.scene').insertAdjacentHTML('afterbegin', `<div class="bar"><a class="plate bar__back" href="${linkTo('building')}" aria-label="Ajar, back to the building">Ajar</a><div class="where"></div></div>`);
   document.querySelector('.ending').innerHTML = `${slab('stone')}<div class="ending__street"><div class="ending__copy"><h2>Where next?</h2></div>${townStreet()}</div>

@@ -142,7 +142,7 @@ function words(b) {
 function drawPoster() {
   const { plan, shut } = view.result; const list = names(); const t = state.series[view.days[view.day].midnight].t;
   const end = (r, b) => r.trace.filter((p) => p.minute >= b.from && p.minute < b.from + b.minutes).at(-1).co2;
-  const table = el('table'); const head = el('tr'); head.append(...['Time', '', 'Windows', list.length ? 'Who' : '', 'CO₂ at the end'].map((x, i) => { const th = el('th', i === 4 ? 'sheet5__num' : '', x); th.scope = 'col'; return th; })); table.append(head);
+  const table = el('table'); const head = el('tr'); head.append(...['Time', 'Lesson', 'Windows', 'Who', 'CO₂ at the end'].map((x, i) => { const th = el('th', i === 4 ? 'sheet5__num' : '', x); if (i === 1 || (i === 3 && !list.length)) th.replaceChildren(el('span', 'sr', x)); th.scope = 'col'; return th; })); table.append(head);
   let turn = Number(dateOf(t, { day: 'numeric' }));
   for (const b of plan.blocks) {
     const tr = el('tr', `is-${b.kind}${b.choice.id === 'shut' ? '' : ' is-open'}`); const open = b.choice.id !== 'shut';

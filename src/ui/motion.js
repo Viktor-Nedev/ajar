@@ -31,8 +31,10 @@ export function initScroll() {
 export function goTo(target) {
   target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
-  if (lenis) lenis.scrollTo(target, { duration: 1.5, easing: (t) => 1 - (1 - t) ** 4 });
-  else target.scrollIntoView();
+  // Floors on the way fill up as we pass them and push the target down, so look again on arrival.
+  const settle = () => { const gap = target.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0); if (Math.abs(gap) > 6) (lenis ? lenis.scrollTo(target, { duration: 0.45 }) : target.scrollIntoView()); };
+  if (lenis) lenis.scrollTo(target, { duration: 1.5, easing: (t) => 1 - (1 - t) ** 4, onComplete: () => setTimeout(settle, 60) });
+  else { target.scrollIntoView(); setTimeout(settle, 400); }
 }
 export const holdScroll = (hold) => { if (lenis) lenis[hold ? 'stop' : 'start'](); document.documentElement.classList.toggle('is-held', hold); };
 

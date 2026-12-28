@@ -91,7 +91,7 @@ const SCENE = `<div class="shop__window" aria-hidden="true">${SKY}${CROSS}</div>
   ${pic('elena-2', 'shop__elena', { eager: true })}<div class="shop__counter" aria-hidden="true"></div>
   <div class="wrap shop__in">
     <div class="shop__cab">${JARS}<div class="cab"><div class="cab__top"><p>A language in every drawer</p></div><div class="cab__grid">${LANGUAGES.map((l) => `<button type="button" class="drawer" data-drawer="${l}" lang="${l}" aria-pressed="false"><span>${WORDS[l].name}</span><i></i></button>`).join('')}</div></div></div>
-    <div class="shop__card" aria-live="polite"></div>
+    <h2 class="sr">The card</h2><div class="shop__card" aria-live="polite"></div>
     <div class="shop__till">${select('for', 'A card for', Object.entries(PROFILES).map(([id, p]) => [id, p.label]))}${select('floor', 'Who lives', [['ground', 'On the ground floor'], ['middle', 'In the middle'], ['top', 'Under the roof']])}<button type="button" class="btn btn--lamp" data-one>Print this card</button></div>
   </div>`;
 
@@ -219,7 +219,7 @@ function drawCalls() {
   $('.calls__day').textContent = `${state.place.name}: ${first ? `${first} ${first === 1 ? 'call' : 'calls'} today` : 'a calm day, nobody has to be called'}${real ? '' : ' (an example)'}`;
   $('.calls__list ol').replaceChildren(...people.map((p, n) => {
     const done = p.called === today(); const li = el('li', `call5${p.score ? '' : ' call5--calm'}${done ? ' is-done' : ''}`);
-    const tick = el('button', 'call5__tick'); tick.type = 'button'; tick.dataset.called = p.i; tick.setAttribute('aria-pressed', String(done)); tick.setAttribute('aria-label', `Called ${p.name}`); tick.textContent = done ? '✓' : p.score ? n + 1 : '';
+    const tick = el('button', 'call5__tick'); tick.type = 'button'; tick.dataset.called = p.i; tick.setAttribute('aria-pressed', String(done)); tick.textContent = done ? '✓' : p.score ? n + 1 : ''; tick.setAttribute('aria-label', `${tick.textContent} Called ${p.name}`.trim());
     const text = el('div'); const head = el('h3', '', `${p.name} `); head.append(el('small', '', `${PROFILES[p.profile].label.toLowerCase()}${p.top ? ', under the roof' : ''}`));
     text.append(head, el('p', 'call5__why', p.why.length ? `${p.why.join(', ').replace(/^./, (c) => c.toUpperCase())}.` : 'No need to call today.'));
     if (p.say.length) text.append(el('p', 'call5__say', p.say.join(' ')));

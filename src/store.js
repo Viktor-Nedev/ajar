@@ -44,10 +44,18 @@ export function specOf(s) {
   return { room, household };
 }
 
-/** A plan for the current weather and any settings, without touching the page. */
+// One plan is thousands of little simulations. The neighbours, the bench and the buttons often ask for the same one.
+const made = new WeakMap(); // series -> plans by start and settings
+
+/** A plan for the current weather and any settings, without touching the page. Nobody may change what it returns. */
 export function planFor(s, { series, start } = state) {
-  const { room, household } = specOf(s);
-  return makePlan(series, start, room, household);
+  if (!made.has(series)) made.set(series, new Map());
+  const plans = made.get(series); const key = `${start} ${JSON.stringify(Object.entries(s).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
+  if (!plans.has(key)) {
+    if (plans.size > 60) plans.clear();
+    const { room, household } = specOf(s); plans.set(key, makePlan(series, start, room, household));
+  }
+  return plans.get(key);
 }
 
 function compute() {

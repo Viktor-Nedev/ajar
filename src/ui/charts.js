@@ -43,7 +43,7 @@ export function spread(labels, gap, top, bottom) {
 
 export function initCharts() {
   const bar = document.querySelector('.tabs'); const panel = document.querySelector('#chart-panel');
-  let tab = TABS[0]; let geometry = null; let parts = null;
+  let tab = TABS[0]; let geometry = null; let parts = null; let width = 0; // measured once: asking the browser again lays out the whole page
   bar.append(...TABS.map((t) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'chip', id: `tab-${t.id}`, textContent: t.name });
     b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'chart-panel');
@@ -68,7 +68,7 @@ export function initCharts() {
     const data = values(); const shown = SERIES.filter((s) => data[s.id]);
     const all = Object.values(data).flat();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; // the page is drawn smaller on wide screens
-    const W = Math.max(300, panel.clientWidth); const H = W < 520 ? 290 : Math.round(340 * Math.min(1.3, Math.max(0.8, rem)));
+    width ||= panel.clientWidth; const W = Math.max(300, width); const H = W < 520 ? 290 : Math.round(340 * Math.min(1.3, Math.max(0.8, rem)));
     const m = { l: 46, r: W < 520 ? 14 : 104, t: 18, b: 64 };
     const lo = tab.zero ? 0 : Math.floor(Math.min(...all) - 1);
     const hi = Math.max(tab.floor, ...all) * (tab.zero ? 1.06 : 1) + (tab.zero ? 0 : 1);
@@ -138,7 +138,6 @@ export function initCharts() {
     parts.tip.classList.toggle('is-left', i > 11);
   }
 
-  let width = 0;
   new ResizeObserver(() => { if (state.plan && Math.abs(panel.clientWidth - width) > 2) { width = panel.clientWidth; draw(); } }).observe(panel);
   return (change) => { if (change === 'hour' && geometry) point(); else draw(); };
 }

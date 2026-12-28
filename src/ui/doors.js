@@ -89,7 +89,7 @@ export function initDoors() {
     }
   };
   const duo = initDuo();
-  onceVisible(box, () => { work(); duo(); subscribe((_, change) => { if (change === 'day') { work(); duo(); } else if (change === 'plan') duo(); }); }, '300px 0px');
+  onceVisible(box, () => { work(); duo(); subscribe((_, change) => { if (change === 'day') { work(); duo(); } else if (change === 'plan') duo('you'); }); }, '300px 0px');
   subscribe((_, change) => { if (change === 'plan' || change === 'day') mark(); });
   if (state.plan) mark();
 }
@@ -105,8 +105,8 @@ function initDuo() {
     <table class="duo__table"><thead><tr><td></td><th scope="col"></th><th scope="col"></th></tr></thead><tbody></tbody></table>`;
   const pick = { a: root.querySelector('[name=a]'), b: root.querySelector('[name=b]') }; pick.a.value = 'mila'; pick.b.value = 'elena';
   const who = (id) => { const n = people.find((x) => x.id === id); return { ...n, name: n.short, set: n.id === 'you' ? state.settings : { ...DEFAULTS, ...n.set } }; };
-  const draw = () => {
-    if (!state.plan) return;
+  const draw = (only) => {
+    if (!state.plan || (only === 'you' && pick.a.value !== 'you' && pick.b.value !== 'you')) return;
     const [a, b] = [who(pick.a.value), who(pick.b.value)]; const [p, q] = [a, b].map((x) => (x.id === 'you' ? state.plan : planFor(x.set)));
     const row = (plan, other, side) => plan.positions.map((x, i) => `<i class="duo__${side}${x !== other.positions[i] ? ' is-apart' : ''}" data-state="${x}"></i>`).join('');
     root.querySelector('.duo__bars').innerHTML = `<b>${a.name}</b><div>${row(p, q, 'up')}</div><em>${p.day.hours.slice(0, 24).map((h, i) => `<span>${i % 3 ? '' : pad(h.clock)}</span>`).join('')}</em><b>${b.name}</b><div>${row(q, p, 'down')}</div>`;
@@ -117,6 +117,6 @@ function initDuo() {
     const rows = [['Dust they breathe, µg/m³', (s) => Math.round(s.pm25)], ['Warmest at night', (s) => `${Math.round(s.nightMax)}°`], ['Hours in stale air', (s) => s.staleHours], ['Times at the window', (s) => s.actions]];
     root.querySelector('tbody').innerHTML = rows.map(([name, f]) => `<tr><th scope="row">${name}</th><td>${f(p.summary)}</td><td>${f(q.summary)}</td></tr>`).join('');
   };
-  root.addEventListener('change', draw);
+  root.addEventListener('change', () => draw());
   return draw;
 }

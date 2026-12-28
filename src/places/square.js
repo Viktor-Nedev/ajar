@@ -43,7 +43,7 @@ const SCENE = `${SKY}<i class="scene__road" aria-hidden="true"></i>
     <div class="station__roof" aria-hidden="true"></div>
     <div class="station__case"><div class="station__head" data-title></div>
       <div class="station__cols" aria-hidden="true"><span>City</span><span>There now</span><span>Best hour to air</span><span>Today</span></div>
-      <ol class="station__rows" aria-label="Cities, and when to open a window there">${Array.from({ length: ROWS }, (_, i) => `<li><button type="button" class="line5" data-line="${i}"><span class="line5__in" aria-hidden="true">${flaps(SIZE[0], 'city')}${flaps(SIZE[1], 'now')}${flaps(SIZE[2], 'best')}${flaps(SIZE[3], 'kind')}<b class="line5__lamp"></b></span></button></li>`).join('')}</ol>
+      <ol class="station__rows" aria-label="Cities, and when to open a window there">${Array.from({ length: ROWS }, (_, i) => `<li><button type="button" class="line5" data-line="${i}"><span class="sr"></span><span class="line5__in" aria-hidden="true">${flaps(SIZE[0], 'city')}${flaps(SIZE[1], 'now')}${flaps(SIZE[2], 'best')}${flaps(SIZE[3], 'kind')}<b class="line5__lamp"></b></span></button></li>`).join('')}</ol>
       <div class="station__foot">${seg('region', 'Show', [['all', 'All'], ['europe', 'Europe'], ['america', 'Americas'], ['rest', 'Asia, Africa, Oceania']], 'all')}<div class="station__turn"><button type="button" data-page="-1" aria-label="The cities before">&larr;</button><output data-pages></output><button type="button" data-page="1" aria-label="More cities">&rarr;</button><button type="button" data-hold aria-pressed="false">Stop the board</button></div></div></div>
     <div class="station__legs" aria-hidden="true"><i></i><i></i></div></div>
   ${pic('petrov-2', 'plaza__who plaza__who--l', { eager: true })}${pic('mila-2', 'plaza__who plaza__who--r', { eager: true })}`;
@@ -74,7 +74,7 @@ function drawBoard() {
     const c = part[i]; const cells = (n) => $$(`.flap5--${n} i`, line); line.disabled = !c; const best = c && nextBest(c); const now = c && `${pad(at(c, 0).clock)}:${pad(new Date().getMinutes())}`;
     flip(cells('city'), c?.name ?? '', i); flip(cells('now'), now ?? '', i + 2); flip(cells('best'), c ? (best === null ? 'SHUT' : `${pad(best)}:00`) : '', i + 3); flip(cells('kind'), c ? KIND[kindNow(c)] : '', i + 4);
     line.dataset.kind = c ? kindNow(c) : ''; line.dataset.city = c?.id ?? '';
-    if (c) line.setAttribute('aria-label', `${c.name}, ${now} there now. ${best === null ? 'Keep the window shut today' : `Best hour to air ${pad(best)}:00`}. ${KIND[kindNow(c)]}.`); else line.removeAttribute('aria-label');
+    $('.sr', line).textContent = c ? `${c.name}, ${now} there now. ${best === null ? 'Keep the window shut today' : `Best hour to air ${pad(best)}:00`}. ${KIND[kindNow(c)]}.` : '';
   });
   $('[data-pages]').textContent = `${page + 1} of ${pages()}`;
 }

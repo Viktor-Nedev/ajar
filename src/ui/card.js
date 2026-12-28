@@ -1,7 +1,8 @@
 // The paper card: on screen, on the printer, as a picture and as calendar reminders.
 import { gsap } from 'gsap';
 import { localName } from '../data/openmeteo.js';
-import { makeLink, SAVED_DAYS, state, subscribe } from '../store.js';
+import { makeLink, SAVED_DAYS, setWhatIf, state, subscribe } from '../store.js';
+import { TRY } from './flat.js';
 import { LANGUAGES, WORDS } from '../i18n/words.js';
 import { pad } from './facade.js';
 import { cardOf, fillCard, jobsOf } from './paper.js';
@@ -123,6 +124,13 @@ const fileName = (ending) => `ajar-${state.place.name.normalize('NFD').replace(/
 export function initCard() {
   document.querySelector('.fridge').innerHTML = FRIDGE; playWithMagnets(document.querySelector('.fridge__toys')); setSheet('a6');
   document.querySelector('.post__sheet').addEventListener('change', (event) => { if (event.target.name === 'sheet') setSheet(event.target.value); if (event.target.name === 'code') { withCode = event.target.checked; draw(); } });
+  // A card with a dinner in it that nobody is going to fry would be a wrong card.
+  const tried = document.querySelector('.post__what');
+  const drawTried = () => {
+    const { events, cleaner } = state.whatIf; const names = TRY.filter(([id]) => (id === 'cleaner' ? cleaner > 0 : events.includes(id))).map(([, , text]) => text.replace(/^./, (c) => c.toLowerCase()));
+    tried.hidden = !names.length; tried.querySelector('span').textContent = `This card counts on what you tried on the second floor: ${names.join(', ')}. The code and the link leave it out.`;
+  };
+  tried.querySelector('button').addEventListener('click', () => setWhatIf({ events: [], cleaner: 0 })); drawTried();
   const status = document.querySelector('.post__status');
   const say = (text) => { status.textContent = text; };
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
@@ -145,7 +153,7 @@ export function initCard() {
     },
   };
   document.querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.card]()));
-  subscribe((_, change) => { if (change === 'day') translate(); if (change === 'day' || change === 'plan') { draw(); say(''); note(); } });
+  subscribe((_, change) => { if (change === 'day') translate(); if (change === 'day' || change === 'plan') { draw(); say(''); note(); drawTried(); } });
   const note = () => { const s = state.steps.find((x) => x.position !== 'closed'); document.querySelector('.toy5--note u').textContent = s ? s.start : '?'; };
   if (state.plan) { draw(); note(); }
   if (!reduced) {

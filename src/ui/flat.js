@@ -47,7 +47,7 @@ const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="
   <div class="room__air"></div><div class="room__night"></div>
   <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div><div><dt>Cold corner</dt><dd data-room="corner"></dd><small>% damp</small></div><div data-pollen hidden><dt>Pollen</dt><dd data-room="pollen"></dd><small></small></div></dl>`;
 
-const TRY = [['frying', 'smoke-1', 'We fry dinner'], ['candles', null, 'We light candles'], ['laundry', 'wash-1', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'grille', 'We get an air cleaner']];
+export const TRY = [['frying', 'smoke-1', 'We fry dinner'], ['candles', null, 'We light candles'], ['laundry', 'wash-1', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'grille', 'We get an air cleaner']];
 const CANDLE = '<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M14 22h12v26H14z" fill="#f6ecd2" stroke="#b99f6a" stroke-width="2"/><path d="M20 3c8 9 7 17 0 17s-8-8 0-17z" fill="#ffb53a" stroke="#b5611d" stroke-width="1.500"/></svg>';
 const CLEANER = 200; // m3 an hour, a medium one
 
@@ -91,11 +91,15 @@ export function initFlat() {
   what.innerHTML = `<h3>What if</h3><div class="whatif__row" role="group" aria-label="What if">${TRY.map(([id, art, text]) => `<button type="button" aria-pressed="false" data-try="${id}">${art ? pic(art) : CANDLE}<span>${text}</span></button>`).join('')}</div><p class="whatif__say" role="status"></p>`;
   what.addEventListener('click', (event) => {
     const b = event.target.closest('[data-try]'); if (!b) return;
-    const id = b.dataset.try; const { events, cleaner } = state.whatIf; let from = null;
+    b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); // answer the finger first, a slow phone needs a moment for the plan
+    requestAnimationFrame(() => setTimeout(() => tryOut(b.dataset.try)));
+  });
+  const tryOut = (id) => {
+    const { events, cleaner } = state.whatIf; let from = null;
     if (id === 'cleaner') setWhatIf({ cleaner: cleaner ? 0 : CLEANER });
     else { const on = events.includes(id); setWhatIf({ events: on ? events.filter((x) => x !== id) : [...events, id] }); if (!on) from = state.plan.day.hours.findIndex((h) => h.clock === EVENTS[id].clock); }
     if (from !== null && from >= 0 && from < 24) { stopTour(); setHour(from); }
-  });
+  };
   const drawCharts = initCharts();
 
   // While the hours run in the hero, nobody sees this floor. It catches up when somebody comes near.
@@ -138,7 +142,7 @@ function drawRoom(room, strip) {
   $('.room__air', room).style.opacity = (clamp(r.pm25 / 110) * 0.55).toFixed(3);
   const read = { pm25: [Math.round(r.pm25), r.pm25 > LIMITS.pm25], temp: [Math.round(r.temp), r.temp > (who.night ? LIMITS.heatNight : LIMITS.heatDay) || r.temp < LIMITS.cold], co2: [Math.round(r.co2 / 10) * 10, r.co2 > LIMITS.co2Stale] };
   read.corner = [Math.round(r.corner), r.corner > 80];
-  const some = plan.day.hours.some((h) => h.pollen > 0.05); $('[data-pollen]', room).hidden = !some; if (some) { const level = POLLEN_NAMES.findIndex(([top]) => r.pollen <= top); $('[data-room="pollen"]', room).textContent = POLLEN_NAMES[level][1]; $('[data-pollen]', room).classList.toggle('is-over', level > 1); }
+  const some = plan.day.hours.some((h) => h.pollen > 0.05); $('[data-pollen]', room).hidden = !some; if (some) { const level = POLLEN_NAMES.findIndex(([top]) => r.pollen <= top); $('[data-room="pollen"]', room).textContent = POLLEN_NAMES[level][1]; $('[data-pollen]', room).classList.toggle('is-over', level > 2); }
   for (const [key, [value, bad]] of Object.entries(read)) {
     const el = $(`[data-room="${key}"]`, room);
     el.textContent = number.format(value); el.parentElement.classList.toggle('is-over', bad);

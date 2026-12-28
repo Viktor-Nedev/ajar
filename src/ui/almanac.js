@@ -1,6 +1,6 @@
 // The calendar in the hall: every replayed day is a square, and every square can be played again in the building.
 import { because, CLASSES, classOf, isoDay, placeOf, readDay, savedBy, WAYS } from '../data/almanac.js';
-import { showPast } from '../store.js';
+import { forgetLink, showPast } from '../store.js';
 import { goTo, reduced } from './motion.js';
 
 const SEASONS = { december: 'December to February', june: 'June to August' };
@@ -67,7 +67,7 @@ export async function initAlmanac() {
     draw(); if (!reduced) { months.classList.remove('is-new'); void months.offsetWidth; months.classList.add('is-new'); }
   });
   button.addEventListener('click', async () => {
-    const { lat, lon, name } = placeOf(pick.city); button.disabled = true; note.textContent = 'Looking up the weather of that day.';
+    const { lat, lon, name } = placeOf(pick.city); forgetLink(); button.disabled = true; note.textContent = 'Looking up the weather of that day.';
     try {
       if (await showPast({ name, region: '', lat, lon }, isoDay(list[chosen].t))) { note.textContent = 'The whole building now shows that day, for the room you described on the second floor.'; goTo(document.querySelector('#roof')); }
     } catch { note.textContent = 'The archive did not answer. Check your connection and try again.'; }
