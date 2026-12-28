@@ -1,22 +1,34 @@
 /* ---------- 1: the card in the entrance hall ---------- */
 .floor--post { background: linear-gradient(180deg, rgb(20 48 104 / 0.42), rgb(12 32 76 / 0.66)), url('../art/t-blue.webp') 50% 0 / 460px, #1f4684; color: #fff; overflow: clip; }
-.post { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 84px); align-items: start; }
+.floor--post { padding-bottom: 0; } .post { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: center; } @media (min-width: 861px) { .floor--post > .post { width: min(100% - 210px, 178svh); } }
 .post .head { margin: 0; }
 .post__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
-.post__lang { display: flex; gap: 8px; width: 100%; }
-.floor--post .chip[aria-pressed='true'] { background: #fff; color: var(--ink); border-color: #fff; }
-.floor--post .chip:hover:not([aria-pressed='true']) { background: rgb(255 255 255 / 0.16); }
+.post__sheet { width: 100%; display: grid; gap: 8px; } .post__sheet .seg { color: var(--ink); } .post__sheet .check input { accent-color: var(--lamp); }
 .floor--post .btn { background: var(--lamp); border-color: var(--lamp); color: var(--ink); box-shadow: 0 4px 0 #a8741f; }
 .floor--post .btn--line { background: transparent; border-color: #fff; color: #fff; box-shadow: none; }
 .floor--post .btn--line:hover { background: #fff; color: var(--ink); }
 .post__status { grid-column: 2; margin-top: 16px; min-height: 3em; font-size: 1.08rem; overflow-wrap: anywhere; }
-.post__box { position: relative; display: grid; justify-items: center; }
-.mailbox { position: relative; z-index: 2; width: 100%; max-width: var(--box, 560px); aspect-ratio: 1300 / 444; background: url('../art/post-box.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 14px 16px rgb(5 14 36 / 0.5)); }
-.mailbox__name { position: absolute; left: 49.9%; top: 42.8%; transform: translate(-50%, -44%); font: 900 clamp(1.5rem, 2.9vw, 2.5rem)/1 var(--sign); color: #3b2a08; }
-.rx { position: relative; z-index: 3; width: 84%; max-width: calc(var(--box, 560px) * 0.84); margin-top: calc(min(100%, var(--box, 560px)) * -0.078); font-size: clamp(15px, 1.2vw, 17px); color: var(--ink); background: var(--paper); padding: 2em 1.6em 1.2em; border-radius: 0 0 6px 6px; box-shadow: 0 22px 44px rgb(5 14 36 / 0.5); background-image: linear-gradient(180deg, rgb(22 33 58 / 0.34), transparent 16px), linear-gradient(rgb(255 253 246 / 0.42), rgb(255 253 246 / 0.42)), url('../art/t-paper.webp'); background-size: auto, auto, 420px; }
+/* The post box of the flat, on the wall next to the fridge */
+.mailbox { grid-column: 2; position: relative; width: min(100%, 330px); aspect-ratio: 1300 / 444; margin-top: 26px; background: url('../art/post-box.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 14px 16px rgb(5 14 36 / 0.5)); }
+.mailbox__name { position: absolute; left: 49.9%; top: 42.8%; transform: translate(-50%, -44%); font: 900 1.45rem/1 var(--sign); color: #3b2a08; }
+/* The fridge. Everything on it is held by magnets, and the languages are magnets too. */
+.fridge { position: relative; z-index: 1; width: 100%; display: grid; justify-items: center; }
+.fridge__top, .fridge__door { position: relative; width: 100%; border: 5px solid var(--ink); background: linear-gradient(90deg, rgb(60 40 10 / 0.28), transparent 5%, rgb(255 255 255 / 0.5) 12%, transparent 26%, transparent 88%, rgb(60 40 10 / 0.24)), url('../art/t-paper.webp') 0 0 / 520px, #efe6d0; color: var(--ink); box-shadow: inset 0 -10px 0 rgb(60 40 10 / 0.12), 0 24px 40px rgb(5 14 36 / 0.45); }
+.fridge__top { border-radius: 58px 58px 10px 10px; padding: 26px 40px 26px 84px; } .fridge__door { border-radius: 10px 10px 34px 34px; margin-top: 7px; padding: 34px 26px 44px 84px; display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.fridge__handle { position: absolute; left: 30px; width: 24px; border-radius: 12px; border: 3px solid var(--ink); background: linear-gradient(90deg, #8d97a8, #fff 38%, #c3cad6 60%, #7c8698); box-shadow: 0 6px 6px rgb(60 40 10 / 0.35); } .fridge__top .fridge__handle { bottom: 22px; height: 92px; } .fridge__door .fridge__handle { top: 34px; height: 190px; }
+.fridge__brand { font: 900 2.1rem/1 var(--sign); color: var(--enamel); margin-bottom: 12px; }
+.magnets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; } .magnet { min-height: 46px; border: 0; border-radius: 9px; padding: 6px 4px; color: #fff; font: 750 1.12rem/1 var(--label); background: linear-gradient(rgb(255 255 255 / 0.3), transparent 45%), var(--c, #1e4fa3); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5), 0 0 0 2px var(--ink), 0 6px 6px rgb(60 40 10 / 0.35); transition: translate 0.2s var(--out), rotate 0.2s var(--out); }
+.magnet:nth-child(4n + 2) { --c: #a8462c; } .magnet:nth-child(4n + 3) { --c: #2f6b57; } .magnet:nth-child(4n) { --c: #7a3550; } .magnet:nth-child(odd) { rotate: -1.2deg; } .magnet:nth-child(3n) { rotate: 1.4deg; } .magnet:hover { translate: 0 -3px; rotate: 0deg; } .magnet[aria-pressed='true'] { --c: var(--lamp); color: var(--ink); rotate: 0deg; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6), 0 0 0 3px var(--ink), 0 8px 10px rgb(60 40 10 / 0.4); }
+.fridge__card { position: relative; } .fridge__card.is-new { animation: swap5 0.55s var(--out); } @keyframes swap5 { from { transform: perspective(1200px) rotateY(76deg); opacity: 0.3; } }
+.fridge__pin { position: absolute; z-index: 4; top: -15px; width: 38px; height: auto; filter: drop-shadow(0 5px 3px rgb(40 20 6 / 0.45)); } .fridge__pin--l { left: 9%; } .fridge__pin--r { right: 9%; }
+.fridge__toys { position: relative; align-self: stretch; min-height: 420px; user-select: none; } .toy5 { position: absolute; cursor: grab; touch-action: none; filter: drop-shadow(0 6px 4px rgb(60 40 10 / 0.4)); } .toy5.is-held { cursor: grabbing; z-index: 5; filter: drop-shadow(0 16px 10px rgb(60 40 10 / 0.35)); } b.toy5 { font: 900 5rem/0.8 var(--sign); -webkit-text-stroke: 2px var(--ink); paint-order: stroke; }
+.toy5--cat { width: 74%; background: #fff; padding: 9px 9px 12px; text-align: center; } .toy5--cat img { display: block; width: 100%; height: auto; background: #cfe3ea; pointer-events: none; } .toy5 em { font: 700 1.5rem/1.2 var(--hand); display: block; margin-top: 6px; } .toy5--note { width: 74%; background: repeating-linear-gradient(transparent 0 27px, rgb(30 79 163 / 0.28) 27px 28px), #fff8d8; padding: 14px 16px 14px; } .toy5--note em { font-size: 1.62rem; line-height: 28px; margin: 0; } .toy5--note u { text-decoration-color: var(--brick); text-decoration-thickness: 3px; } .toy5--dot { width: 36px; height: auto; left: 45%; top: 65%; }
+.fridge__feet { width: 82%; display: flex; justify-content: space-between; } .fridge__feet i { width: 54px; height: 24px; background: var(--ink); border-radius: 0 0 6px 6px; }
+.floor--post .skirt { height: 74px; }
+.rx { position: relative; z-index: 3; width: 100%; font-size: clamp(15px, 1.12vw, 17px); color: var(--ink); background: var(--paper); padding: 2em 1.6em 1.2em; border-radius: 4px; box-shadow: 0 10px 18px rgb(60 40 10 / 0.4); background: linear-gradient(#fffdf6, #fbf4e0); }
 .rx__head { display: grid; grid-template-columns: auto 1fr; gap: 1em; align-items: center; }
 .rx__logo { background: var(--enamel); color: #fff; font: 900 3em/1 var(--sign); padding: 0.18em 0.28em 0.08em; border-radius: 0.14em; box-shadow: inset 0 0 0 0.05em var(--enamel), inset 0 0 0 0.09em #fff; }
-.rx h3 { font-size: 2.75em; line-height: 0.9; } .rx:lang(bg) h3 { padding-right: 1.8em; } /* room for the stamp */ .rx__head p { font: 650 1.1em/1.2 var(--label); margin-top: 0.25em; } .rx__who { color: var(--ink-2); }
+.rx h3 { font-size: 2.3em; line-height: 0.92; } .rx__head { padding-right: 5.2em; } /* room for the stamp */ .rx__head p { font: 650 1.1em/1.2 var(--label); margin-top: 0.25em; } .rx__who { color: var(--ink-2); }
 .rx__day { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0.5em 0.4em; margin: 1.3em 0 1.1em; }
 .rx__hour small { display: block; font: 700 0.85em/1 var(--label); text-align: center; margin-top: 0.3em; min-height: 1em; font-variant-numeric: tabular-nums; }
 .glyph { display: block; position: relative; aspect-ratio: 1.05; background: var(--lamp); box-shadow: inset 0 0 0 0.14em var(--ink); overflow: hidden; }
@@ -30,6 +42,7 @@
 .rx--long .rx__steps li { padding: 0.32em 0; } .rx--long .rx__steps b { font-size: 1.7em; } .rx--long .rx__act { font-size: 1.5em; }
 .rx__care { background: #f9e4b5; padding: 0.8em 1em 0.7em; margin-top: 0.7em; display: grid; gap: 0.4em; font: 650 1.03em/1.25 var(--label); }
 .rx__care li { padding-left: 1.2em; position: relative; } .rx__care li::before { content: ''; position: absolute; left: 0; top: 0.32em; width: 0.55em; height: 0.55em; background: var(--brick); }
+.rx__code { grid-row: span 2; } .rx__code svg { display: block; width: 6.6em; height: 6.6em; } .rx--code .rx__foot { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; align-items: end; } .rx--code .rx__foot > span:last-child { align-self: start; }
 .rx__stamp { position: absolute; right: 0.6em; top: 0.9em; width: 5.6em; height: 5.6em; background: url('../art/stamp.webp') center / contain no-repeat; color: var(--brick); display: grid; place-content: center; text-align: center; rotate: 13deg; font: 800 1em/1.05 var(--sign); opacity: 0.96; mix-blend-mode: multiply; }
 .rx__stamp b { font-size: 1.05em; } .rx__stamp span { font-size: 1.35em; }
 .rx__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em 1em; margin-top: 0.9em; font: 650 0.95em/1.25 var(--label); color: var(--ink-2); }
@@ -114,7 +127,10 @@
 @media (max-width: 860px) { .works { grid-template-columns: repeat(2, 1fr); } .board { grid-template-columns: 1fr; } .pins--last { grid-template-columns: 1fr; } .sources__list ul { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {
   .post, .ask { grid-template-columns: minmax(0, 1fr); } .post__actions, .post__status { grid-column: 1 / -1; } .post__actions .btn { flex: 1 1 100%; }
-  .rx { width: 93%; } .rx__logo { display: none; } .rx:lang(bg) h3 { padding-right: 0; font-size: 2.45em; } .rx__head { grid-template-columns: 1fr; } .rx__head p { padding-right: 5.6em; } .rx__stamp { top: 4.4em; width: 5em; height: 5em; font-size: 0.92em; } .rx:lang(bg) .rx__stamp { top: 3.7em; right: 0.3em; } .ask .head { margin: 0; }   .ask__window { grid-column: 1 / -1; width: 200px; margin-top: 24px; border-width: 21px 19px 17px; } .ask__flowers { grid-column: 1 / -1; width: 188px; margin: -24px 0 0 6px; }
+  .rx__logo { display: none; } .rx__head { grid-template-columns: 1fr; padding-right: 5.6em; } .rx h3 { font-size: 2.1em; } .rx__stamp { width: 5em; height: 5em; font-size: 0.92em; }
+  .mailbox { grid-column: 1; width: min(62%, 240px); justify-self: end; margin-top: 14px; } .post__sheet .seg { width: 100%; }
+  .floor--post { padding-bottom: 0; } .fridge { margin: 0 -8px; width: calc(100% + 16px); } .fridge__top { border-radius: 34px 34px 8px 8px; padding: 16px 14px 18px; } .fridge__handle { display: none; } .fridge__brand { text-align: center; } .magnets { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fridge__door { grid-template-columns: minmax(0, 1fr); padding: 28px 12px 30px; } .fridge__toys { min-height: 0; height: 250px; } b.toy5 { font-size: 3.6rem; } .toy5--cat { width: 132px; top: 34% !important; } .toy5--note { width: 168px; left: 48% !important; top: 36% !important; } .toy5--dot { left: 70%; top: 32%; }
+    .ask__window { grid-column: 1 / -1; width: 200px; margin-top: 24px; border-width: 21px 19px 17px; } .ask__flowers { grid-column: 1 / -1; width: 188px; margin: -24px 0 0 6px; }
   .pipes { opacity: 0.42; }
 }
 @media (max-width: 560px) { .works { grid-template-columns: 1fr; } .board { border-width: 10px; padding: 16px 12px; } .pin { padding: 32px 16px 16px; } .bars dd { grid-template-columns: 1fr 2.7rem 3rem; } .pin td, .pin tbody th, .pin thead th { padding: 7px 6px; } }
@@ -124,5 +140,4 @@
 .awning { position: relative; z-index: 3; height: clamp(74px, 7vw, 112px); --s: clamp(44px, 4.4vw, 72px); margin-bottom: clamp(40px, 5vw, 84px); filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.55)); }
 .awning::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(20 10 10 / 0.5), transparent 30%, rgb(255 240 210 / 0.12) 62%, rgb(20 8 8 / 0.34)), repeating-linear-gradient(90deg, #b8442d 0 var(--s), #f3e4c6 var(--s) calc(var(--s) * 2)); mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--s) / 2 + 1px) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--s) / 2 - 1px), transparent calc(var(--s) / 2)) 0 100% / var(--s) calc(var(--s) / 2) repeat-x; }
 .awning::after { content: ''; position: absolute; inset: 0 0 auto; height: 16px; background: linear-gradient(rgb(255 240 214 / 0.3) 0 3px, transparent 3px 11px, rgb(30 14 4 / 0.6) 11px), url('../art/t-oak.webp') 0 0 / 560px; }
-@media screen and (min-width: 861px) and (max-width: 1100px) { .rx h3 { padding-right: 1.8em; } }
-@media screen and (min-width: 861px) { .post__box { --box: 660px; } } /* small print shrinks less than the paper it is on, see vite.config.js */
+@media screen and (min-width: 861px) and (max-width: 1100px) { .post { grid-template-columns: minmax(0, 1fr); } }

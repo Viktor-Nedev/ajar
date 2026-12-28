@@ -2,11 +2,11 @@
 @media print {
   @page { margin: 10mm; }
   html, body { background: #fff; overflow: visible; }
-  .preloader, .grain, .slab, .things, .skirt, .lift, .lift-toggle, .lift-menu, .skip, .hero, .night, .mailbox, .post .head, main > section:not(#card) { display: none !important; }
+  .preloader, .grain, .slab, .things, .skirt, .lift, .lift-toggle, .lift-menu, .skip, .hero, .night, .fridge__top, .fridge__toys, .fridge__pin, .fridge__handle, .fridge__feet, .post .head, main > section:not(#card) { display: none !important; }
   .floor--post { background: none; padding: 0; overflow: visible; } .floor--post::before { display: none; }
-  .wrap { width: 100%; } .post, .post__box { display: block; }
+  .wrap { width: 100%; } .post, .fridge, .fridge__door { display: block; width: 100% !important; border: 0; background: none; box-shadow: none; padding: 0; margin: 0; } .fridge__card { visibility: visible !important; opacity: 1 !important; transform: none !important; }
   .rx { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 2.6vw; box-shadow: none; background: #fff; transform: none !important; clip-path: none !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .rx__steps { font-size: calc(1em * var(--grow, 1)); }
-  .rx__logo { display: block; } .rx__head { grid-template-columns: auto 1fr; } .rx h3, .rx:lang(bg) h3 { font-size: 2.75em; padding-right: 0; } .rx__head p { padding-right: 0; }
+  .rx__logo { display: block; } .rx__head { grid-template-columns: auto 1fr; padding-right: 5.6em; } .rx h3 { font-size: 2.4em; }
   .rx__stamp { visibility: visible !important; opacity: 0.96 !important; top: 0 !important; right: 0.2em !important; width: 5.4em; height: 5.4em; font-size: 1em; rotate: none !important; transform: rotate(13deg) !important; }
 }

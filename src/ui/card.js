@@ -2,17 +2,23 @@
 import { gsap } from 'gsap';
 import { localName } from '../data/openmeteo.js';
 import { makeLink, SAVED_DAYS, state, subscribe } from '../store.js';
-import { WORDS } from '../i18n/words.js';
+import { LANGUAGES, WORDS } from '../i18n/words.js';
 import { pad } from './facade.js';
 import { cardOf, fillCard, jobsOf } from './paper.js';
 import { makeCalendar } from './ics.js';
 import { onceVisible, reduced } from './motion.js';
+import { pic } from './art.js';
+import { qrPaint, qrSvg } from './qr.js';
 
 let lang = 'en';
 let localPlace = null; // the city's name in the language of the card
 
 const cardContent = (words = WORDS[lang]) => cardOf(state, words, localPlace ?? state.place.name);
-const draw = () => fillCard(document.querySelector('#rx'), cardContent(), lang);
+let withCode = true;
+const draw = () => {
+  let code; if (withCode) { code = Object.assign(document.createElement('span'), { className: 'rx__code', innerHTML: qrSvg(makeLink(), { level: 'L' }) }); }
+  const box = document.querySelector('#rx'); fillCard(box, cardContent(), lang, code); box.classList.toggle('rx--code', withCode);
+};
 
 /** A6 at 300 dpi, drawn by hand so that it looks the same everywhere. */
 export async function drawPicture() {
@@ -28,10 +34,10 @@ export async function drawPicture() {
   g.font = `650 40px ${label}`;
   const care = c.care.map((t) => wrap(t, W - 2 * pad0 - 40));
   const careH = care.flat().length * 50 + care.length * 14 + 44;
-  const H = Math.max(1748, 640 + c.steps.length * rowH + careH + 190);
+  const codeH = withCode ? 260 : 0; const H = Math.max(1748, 640 + c.steps.length * rowH + careH + codeH + 190);
   canvas.width = W; canvas.height = H;
   const text = (t, x, y, font, colour = '#16213a', align = 'left') => { g.font = font; g.fillStyle = colour; g.textAlign = align; g.fillText(t, x, y); };
-  const fit = (t, width, size) => { g.font = `800 ${size}px ${sign}`; return Math.min(size, (size * width) / g.measureText(t).width); };
+  const fit = (t, width, size, face = sign, weight = 800) => { g.font = `${weight} ${size}px ${face}`; return Math.min(size, (size * width) / g.measureText(t).width); };
   const window = (x, y, w, h, position) => {
     g.fillStyle = position === 'closed' ? '#1e4fa3' : '#ffc45c'; g.fillRect(x, y, w, h);
     g.strokeStyle = '#16213a'; g.lineWidth = Math.max(3, w * 0.07); g.strokeRect(x, y, w, h);
@@ -46,8 +52,9 @@ export async function drawPicture() {
   g.strokeStyle = '#16213a'; g.lineWidth = 8; g.strokeRect(34, 34, W - 68, H - 68);
   g.fillStyle = '#1e4fa3'; g.beginPath(); g.roundRect(pad0, 90, 250, 168, 24); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.roundRect(pad0 + 12, 102, 226, 144, 16); g.stroke();
   text('Ajar', pad0 + 125, 218, `900 132px ${sign}`, '#fff', 'center');
-  text(c.title, pad0 + 290, 180, `900 118px ${sign}`); text(`${c.place}, ${c.date}`, pad0 + 290, 240, `650 44px ${label}`);
-  text(c.who, pad0, 330, `650 46px ${label}`, '#3a4560');
+  const room = W - 2 * pad0 - 290; const under = `${c.place}, ${c.date}`;
+  text(c.title, pad0 + 290, 180, `900 ${fit(c.title, room, 118, sign, 900)}px ${sign}`); text(under, pad0 + 290, 240, `650 ${fit(under, room, 44, label, 650)}px ${label}`);
+  text(c.who, pad0, 330, `650 ${fit(c.who, W - 2 * pad0, 46, label, 650)}px ${label}`, '#3a4560');
   const cell = (W - 2 * pad0) / 12;
   c.hours.forEach((h, i) => { const x = pad0 + (i % 12) * cell; const y = 372 + Math.floor(i / 12) * 122; window(x + 14, y, cell - 32, 66, h.position); if (i % 3 === 0) text(pad(h.clock), x + 14 + (cell - 32) / 2, y + 104, `700 34px ${label}`, '#3a4560', 'center'); });
   let y = 636;
@@ -61,6 +68,7 @@ export async function drawPicture() {
   });
   y += 24; g.fillStyle = '#f7dfa8'; g.fillRect(pad0, y, W - 2 * pad0, careH); y += 58;
   care.forEach((lines) => { g.fillStyle = '#a8462c'; g.fillRect(pad0 + 18, y - 24, 14, 14); lines.forEach((t) => { text(t, pad0 + 48, y, `650 40px ${label}`); y += 50; }); y += 14; });
+  if (withCode) { qrPaint(g, makeLink(), W - pad0 - 230, H - 350, 230, 'L'); g.font = `650 42px ${label}`; wrap(WORDS[lang].scan, W - 2 * pad0 - 300).forEach((t, i) => text(t, pad0, H - 250 + i * 50, `650 42px ${label}`)); }
   text(c.note, pad0, H - 78, `650 34px ${label}`, '#3a4560'); text('viktor-nedev.github.io/ajar', W - pad0, H - 78, `650 34px ${label}`, '#3a4560', 'right');
   return canvas;
 }
@@ -86,13 +94,40 @@ const save = (blob, name) => {
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 };
+const letter = (c, colour, x, y, turn) => `<b class="toy5" style="left:${x}%;top:${y}%;color:${colour};rotate:${turn}deg">${c}</b>`;
+const FRIDGE = `<div class="fridge__top"><i class="fridge__handle" aria-hidden="true"></i><p class="fridge__brand" aria-hidden="true">Ajar</p>
+    <div class="magnets" role="group" aria-label="Language of the card">${LANGUAGES.map((id) => `<button type="button" class="magnet" data-lang="${id}" lang="${id}" aria-pressed="${id === 'en'}">${WORDS[id].name}</button>`).join('')}</div></div>
+  <div class="fridge__door"><i class="fridge__handle" aria-hidden="true"></i><div class="fridge__card"><article class="rx" id="rx" aria-label="Your window card"></article>${pic('pin-red', 'fridge__pin fridge__pin--l')}${pic('pin-blue', 'fridge__pin fridge__pin--r')}</div>
+    <div class="fridge__toys" aria-hidden="true">${letter('A', '#a8462c', 8, 3, -9)}${letter('J', '#1e4fa3', 30, 5, 6)}${letter('A', '#d98a14', 50, 2, 11)}${letter('R', '#2f6b57', 74, 5, -6)}
+      <span class="toy5 toy5--cat" style="left:6%;top:21%;rotate:4deg">${pic('lost-cat')}<em>Found him!</em></span><span class="toy5 toy5--note" style="left:12%;top:68%;rotate:-3deg"><em>bread<br />milk<br />call Grandma<br />window at <u></u></em></span>${pic('pin-brass', 'toy5 toy5--dot')}</div></div>
+  <div class="fridge__feet" aria-hidden="true"><i></i><i></i></div>`;
+
+/** The letters, the cat and the note can be pushed around, like on any fridge. */
+function playWithMagnets(box) {
+  let held = null; let from = null;
+  box.addEventListener('pointerdown', (event) => { held = event.target.closest('.toy5'); if (!held) return; event.preventDefault(); held.setPointerCapture(event.pointerId); const [x = 0, y = 0] = (held.style.translate || '0px 0px').split(' ').map(parseFloat); from = [event.clientX - x, event.clientY - y]; held.classList.add('is-held'); });
+  box.addEventListener('pointermove', (event) => { if (held?.hasPointerCapture(event.pointerId)) held.style.translate = `${event.clientX - from[0]}px ${event.clientY - from[1]}px`; });
+  const drop = () => { held?.classList.remove('is-held'); held = null; };
+  box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
+}
+
+/** The size of the sheet goes into the print dialogue by itself. */
+const SHEETS = { a6: ['A6', '7mm'], a5: ['A5', '9mm'], a4: ['A4', '12mm'] };
+function setSheet(id) {
+  let style = document.querySelector('#sheet-size'); if (!style) { style = Object.assign(document.createElement('style'), { id: 'sheet-size' }); document.head.append(style); }
+  const [size, margin] = SHEETS[id]; style.textContent = `@media print { @page { size: ${size} portrait; margin: ${margin}; } }`;
+}
+
 const fileName = (ending) => `ajar-${state.place.name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.${ending}`;
 
 export function initCard() {
+  document.querySelector('.fridge').innerHTML = FRIDGE; playWithMagnets(document.querySelector('.fridge__toys')); setSheet('a6');
+  document.querySelector('.post__sheet').addEventListener('change', (event) => { if (event.target.name === 'sheet') setSheet(event.target.value); if (event.target.name === 'code') { withCode = event.target.checked; draw(); } });
   const status = document.querySelector('.post__status');
   const say = (text) => { status.textContent = text; };
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang; translate(); document.querySelectorAll('[data-lang]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); draw();
+    const card = document.querySelector('.fridge__card'); card.classList.remove('is-new'); void card.offsetWidth; card.classList.add('is-new');
   }));
   const actions = {
     print: () => window.print(),
@@ -110,13 +145,15 @@ export function initCard() {
     },
   };
   document.querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.card]()));
-  subscribe((_, change) => { if (change === 'day') translate(); if (change === 'day' || change === 'plan') { draw(); say(''); } });
-  if (state.plan) draw();
+  subscribe((_, change) => { if (change === 'day') translate(); if (change === 'day' || change === 'plan') { draw(); say(''); note(); } });
+  const note = () => { const s = state.steps.find((x) => x.position !== 'closed'); document.querySelector('.toy5--note u').textContent = s ? s.start : '?'; };
+  if (state.plan) { draw(); note(); }
   if (!reduced) {
-    const rx = document.querySelector('#rx'); gsap.set(rx, { clipPath: 'inset(100% -5% 0% -5%)', yPercent: -100 });
-    onceVisible(document.querySelector('.post__box'), () => gsap.timeline()
-      .to(rx, { clipPath: 'inset(0% -5% -5% -5%)', yPercent: 0, duration: 2.1, ease: 'steps(16)' })
-      .set(rx, { clearProps: 'clipPath,transform' })
-      .from('.rx__stamp', { scale: 2.6, autoAlpha: 0, duration: 0.35, ease: 'power4.in' }));
+    const card = document.querySelector('.fridge__card'); gsap.set(card, { autoAlpha: 0 });
+    onceVisible(document.querySelector('.fridge__door'), () => gsap.timeline()
+      .fromTo(card, { autoAlpha: 0, y: -60, rotate: -7, scale: 1.12 }, { autoAlpha: 1, y: 0, rotate: 0, scale: 1, duration: 0.7, ease: 'power3.out' })
+      .from('.fridge__pin', { scale: 2.4, autoAlpha: 0, duration: 0.28, stagger: 0.14, ease: 'power4.in' })
+      .from('.rx__stamp', { scale: 2.6, autoAlpha: 0, duration: 0.35, ease: 'power4.in' })
+      .set(card, { clearProps: 'all' }));
   }
 }

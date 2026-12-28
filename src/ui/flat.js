@@ -1,7 +1,9 @@
 // The second floor: your own room. Form, cutaway, steps and comparison.
 import { PROFILES } from '../engine/health.js';
 import { LIMITS } from '../engine/constants.js';
-import { setHour, setSettings, state, subscribe } from '../store.js';
+import { setHour, setSettings, setWhatIf, state, subscribe } from '../store.js';
+import { EVENTS } from '../engine/events.js';
+import { inShort } from './doors.js';
 import { AIR, pic, piece, quilt, QUILTS, tile } from './art.js';
 import { layer } from './city.js';
 import { LEAVES, lightAt, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
@@ -43,7 +45,11 @@ const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="
   <div class="room__window"><span class="win"><span class="win__hole"><span class="room__sky">${AIR}${layer('city-mid', { sizes: '700px' })}<i class="room__haze"></i></span>${PANES}</span>${LEAVES}${pic('w-sill', 'win__sill')}</span></div>
   <svg class="room__clock" viewBox="0 0 100 100">${piece('clock', 0, 0, 100, 100)}<path class="room__hand" d="M50 54V29" stroke="#16213a" stroke-width="6" stroke-linecap="round"/><path d="M50 54V20" stroke="#a8462c" stroke-width="3.500" stroke-linecap="round"/><circle cx="50" cy="50" r="4.500" fill="#16213a"/></svg>
   <div class="room__air"></div><div class="room__night"></div>
-  <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div></dl>`;
+  <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div><div><dt>Cold corner</dt><dd data-room="corner"></dd><small>% damp</small></div><div data-pollen hidden><dt>Pollen</dt><dd data-room="pollen"></dd><small></small></div></dl>`;
+
+const TRY = [['frying', 'smoke-1', 'We fry dinner'], ['candles', null, 'We light candles'], ['laundry', 'wash-1', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'grille', 'We get an air cleaner']];
+const CANDLE = '<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M14 22h12v26H14z" fill="#f6ecd2" stroke="#b99f6a" stroke-width="2"/><path d="M20 3c8 9 7 17 0 17s-8-8 0-17z" fill="#ffb53a" stroke="#b5611d" stroke-width="1.500"/></svg>';
+const CLEANER = 200; // m3 an hour, a medium one
 
 const number = new Intl.NumberFormat('en');
 
@@ -81,6 +87,15 @@ export function initFlat() {
     event.preventDefault(); stopTour(); setHour(to); strip.children[to].focus();
   });
   $('.steps').addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) { stopTour(); setHour(Number(b.dataset.from)); } });
+  const what = $('.whatif');
+  what.innerHTML = `<h3>What if</h3><div class="whatif__row" role="group" aria-label="What if">${TRY.map(([id, art, text]) => `<button type="button" aria-pressed="false" data-try="${id}">${art ? pic(art) : CANDLE}<span>${text}</span></button>`).join('')}</div><p class="whatif__say" role="status"></p>`;
+  what.addEventListener('click', (event) => {
+    const b = event.target.closest('[data-try]'); if (!b) return;
+    const id = b.dataset.try; const { events, cleaner } = state.whatIf; let from = null;
+    if (id === 'cleaner') setWhatIf({ cleaner: cleaner ? 0 : CLEANER });
+    else { const on = events.includes(id); setWhatIf({ events: on ? events.filter((x) => x !== id) : [...events, id] }); if (!on) from = state.plan.day.hours.findIndex((h) => h.clock === EVENTS[id].clock); }
+    if (from !== null && from >= 0 && from < 24) { stopTour(); setHour(from); }
+  });
   const drawCharts = initCharts();
 
   // While the hours run in the hero, nobody sees this floor. It catches up when somebody comes near.
@@ -89,7 +104,7 @@ export function initFlat() {
     if (change === 'loading' || change === 'ready') return;
     if (change === 'hour' && !near) { stale = true; return; }
     stale = false;
-    if (change !== 'hour') { fill(); drawStrip(strip); drawSteps(); drawAlerts(); drawVersus(); }
+    if (change !== 'hour') { fill(); drawStrip(strip); drawWhatIf(what); drawSteps(); drawAlerts(); drawVersus(); }
     drawRoom(room, strip);
     drawCharts(change);
   };
@@ -122,12 +137,29 @@ function drawRoom(room, strip) {
   $('.room__hand', room).style.transform = `rotate(${(w.clock % 12) * 30}deg)`;
   $('.room__air', room).style.opacity = (clamp(r.pm25 / 110) * 0.55).toFixed(3);
   const read = { pm25: [Math.round(r.pm25), r.pm25 > LIMITS.pm25], temp: [Math.round(r.temp), r.temp > (who.night ? LIMITS.heatNight : LIMITS.heatDay) || r.temp < LIMITS.cold], co2: [Math.round(r.co2 / 10) * 10, r.co2 > LIMITS.co2Stale] };
+  read.corner = [Math.round(r.corner), r.corner > 80];
+  const some = plan.day.hours.some((h) => h.pollen > 0.05); $('[data-pollen]', room).hidden = !some; if (some) { const level = POLLEN_NAMES.findIndex(([top]) => r.pollen <= top); $('[data-room="pollen"]', room).textContent = POLLEN_NAMES[level][1]; $('[data-pollen]', room).classList.toggle('is-over', level > 1); }
   for (const [key, [value, bad]] of Object.entries(read)) {
     const el = $(`[data-room="${key}"]`, room);
     el.textContent = number.format(value); el.parentElement.classList.toggle('is-over', bad);
   }
   [...strip.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === hour)); b.tabIndex = i === hour ? 0 : -1; });
   document.querySelectorAll('.steps button').forEach((b) => b.setAttribute('aria-pressed', String(hour >= Number(b.dataset.from) && hour < Number(b.dataset.to))));
+}
+
+const POLLEN_NAMES = [[0.1, 'None'], [0.5, 'Little'], [1, 'Some'], [Infinity, 'A lot']]; // 1 is where "high" begins in the classes of the weather offices
+
+function drawWhatIf(what) {
+  const { whatIf, before, plan } = state; const say = $('.whatif__say', what);
+  what.querySelectorAll('[data-try]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.try === 'cleaner' ? whatIf.cleaner > 0 : whatIf.events.includes(b.dataset.try))));
+  if (!before) { say.textContent = 'Tap one and the whole day is planned again, as if it happened in this room.'; return; }
+  const old = before.positions.join() === plan.positions.join();
+  const [a, b] = [before.summary, plan.summary]; const facts = [];
+  if (Math.abs(b.pm25 - a.pm25) >= 1) facts.push(`the dust you breathe goes from ${Math.round(a.pm25)} to ${Math.round(b.pm25)} µg/m³`);
+  if (Math.abs(b.rh - a.rh) >= 2) facts.push(`the air holds ${b.rh > a.rh ? 'more' : 'less'} water, ${Math.round(b.rh)}% instead of ${Math.round(a.rh)}%`);
+  if (Math.abs(b.staleHours - a.staleHours) >= 1) facts.push(`${b.staleHours} hours in stale air instead of ${a.staleHours}`);
+  const list = facts.length ? `${facts.join(', ')}.` : 'the room hardly notices.';
+  say.replaceChildren(Object.assign(document.createElement('b'), { textContent: old ? 'The window plan stays the same.' : `New plan: ${inShort(plan.positions, plan.day.hours).replace(/^./, (c) => c.toLowerCase())}` }), ` ${list[0].toUpperCase()}${list.slice(1)}`);
 }
 
 function drawSteps() {

@@ -23,6 +23,7 @@ export const SAVED_DAYS = [
 export const state = {
   settings: { ...DEFAULTS }, place: null, live: false, series: null, zone: 'UTC', start: 0,
   plan: null, steps: [], alerts: [], hour: 0, savedId: null,
+  whatIf: { events: [], cleaner: 0 }, before: null, // things tried out on the second floor; `before` is the plan without them
 };
 
 const listeners = new Set();
@@ -50,7 +51,9 @@ export function planFor(s, { series, start } = state) {
 }
 
 function compute() {
-  state.plan = planFor(state.settings);
+  const { events, cleaner } = state.whatIf; const trying = events.length > 0 || cleaner > 0;
+  state.plan = planFor(state.settings); state.before = trying ? state.plan : null;
+  if (trying) state.plan = planFor({ ...state.settings, events, cleaner: Math.max(cleaner, state.settings.cleaner) });
   state.steps = makeSteps(state.plan);
   state.alerts = makeAlerts(state.plan, { fire: state.settings.fire });
   state.hour = Math.min(state.hour, PLAN_HOURS - 1);
@@ -69,6 +72,13 @@ export function setSettings(patch) {
   state.settings = cleanSettings({ ...state.settings, ...patch });
   if (state.series) compute();
   remember();
+  tell('plan');
+}
+
+/** What if we fry dinner? Worked into today's plan, but never saved and never put in a link. */
+export function setWhatIf(patch) {
+  state.whatIf = { ...state.whatIf, ...patch };
+  if (state.series) compute();
   tell('plan');
 }
 

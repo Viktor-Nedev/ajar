@@ -153,7 +153,9 @@
           <h2 id="neighbours-h" data-lines>One building.<br />Four different days.</h2>
           <p class="lede">The same air is not the same risk for everyone. Ring a bell, and the plan for <b data-place>your city</b> is worked out again for whoever opens. Ring once more to shut the door.</p>
         </header>
+        <div class="saying" role="status" data-open="-1"><p>Ring a bell. Whoever opens tells you what they do today.</p></div>
         <div class="doors" role="group" aria-label="Whose plan do you want to see?"></div>
+        <div class="duo"></div>
         <p class="doors__note">The neighbours are made up. The weather and the numbers are not.</p>
       </div>
     </section>
@@ -174,6 +176,8 @@
             <div class="room__strip" role="group" aria-label="The plan, hour by hour"></div>
           </div>
         </div>
+
+        <div class="whatif"></div>
 
         <div class="alerts" aria-live="polite"></div>
 
@@ -197,11 +201,11 @@
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">1</span>
           <h2 id="card-h" data-lines>Put it on the fridge.</h2>
-          <p class="lede">The person who needs the plan most is often the one without the app. So it also comes on paper, in big letters, in English or Bulgarian.</p>
+          <p class="lede">The person who needs the plan most is often the one without the app. So it also comes on paper, in big letters, in twelve languages. Tap a magnet to change the language.</p>
           <div class="post__actions">
-            <div class="post__lang" role="group" aria-label="Language of the card">
-              <button type="button" class="chip" data-lang="en" aria-pressed="true">English</button>
-              <button type="button" class="chip" data-lang="bg" aria-pressed="false" lang="bg">Български</button>
+            <div class="post__sheet">
+              <fieldset class="field"><legend>Paper</legend><div class="seg"><label><input type="radio" name="sheet" value="a6" checked /><span>Small, A6</span></label><label><input type="radio" name="sheet" value="a5" /><span>A5</span></label><label><input type="radio" name="sheet" value="a4" /><span>Large print, A4</span></label></div></fieldset>
+              <label class="check"><input type="checkbox" name="code" checked /><span>Add a code that opens this plan on a phone</span></label>
             </div>
             <button type="button" class="btn" data-card="print">Print the card</button>
             <button type="button" class="btn btn--line" data-card="png">Save as picture</button>
@@ -209,11 +213,9 @@
             <button type="button" class="btn btn--line" data-card="link">Copy a link</button>
           </div>
           <p class="post__status" role="status"></p>
-        </header>
-        <div class="post__box">
           <div class="mailbox" aria-hidden="true"><span class="mailbox__name">Ajar</span></div>
-          <article class="rx" id="rx" aria-label="Your window card"></article>
-        </div>
+        </header>
+        <div class="fridge"></div>
       </div>
     </section>
 

@@ -1,5 +1,5 @@
 // Line charts drawn as SVG: outside, your plan, always ajar. One measure per chart.
-import { LIMITS } from '../engine/constants.js';
+import { DAMP, LIMITS } from '../engine/constants.js';
 import { setHour, state } from '../store.js';
 import { pad, STATE_NAMES, stopTour } from './facade.js';
 
@@ -7,6 +7,7 @@ const TABS = [
   { id: 'pm25', name: 'Dust', unit: 'µg/m³', title: 'Fine dust (PM2.5)', line: LIMITS.pm25, lineName: 'WHO daily limit, 15', floor: 30, zero: true },
   { id: 'temp', name: 'Warmth', unit: '°C', title: 'Temperature', line: null, floor: 0 },
   { id: 'co2', name: 'Stale air', unit: 'ppm', title: 'Carbon dioxide (CO₂)', line: LIMITS.co2Stale, lineName: 'Sleep suffers above', floor: 1300, zero: true },
+  { id: 'corner', name: 'Damp', unit: '%', title: 'Humidity in the cold corner of the wall', line: DAMP.mould, lineName: 'Mould can grow above', floor: 90, zero: true },
 ];
 const SERIES = [
   { id: 'out', name: 'Outside', colour: 'var(--series-out)', dash: '' },
@@ -58,7 +59,7 @@ export function initCharts() {
   const values = () => {
     const { day, run, habits } = state.plan;
     const pick = (list) => list.slice(0, 24).map((h) => h[tab.id]);
-    return { ...(tab.id === 'co2' ? {} : { out: pick(day.hours) }), habit: pick(habits.ajar.hours), plan: pick(run.hours) };
+    return { ...(tab.id in day.hours[0] ? { out: pick(day.hours) } : {}), habit: pick(habits.ajar.hours), plan: pick(run.hours) };
   };
 
   function draw() {
