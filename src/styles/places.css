@@ -19,6 +19,9 @@
 .row5__strip i[data-h]::after { content: attr(data-h); position: absolute; left: 0; bottom: -25px; font: 650 0.95rem/1 var(--label); font-style: normal; color: var(--ink-2); }
 .row5__strip i[data-state='burst'][data-h]::after { left: 0; }
 
+.field input:not([type='radio'], [type='checkbox']) { width: 100%; height: 46px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; padding: 0 12px; font: 650 1.1rem/1 var(--body); color: var(--ink); }
+.field > label { font: 700 1.05rem/1.2 var(--label); margin-bottom: 6px; display: block; }
+
 .printout { display: none; }
 @media (max-width: 860px) {
   .scene { min-height: 0; } .scene__sky .layer { width: 900px; left: -140px; }
