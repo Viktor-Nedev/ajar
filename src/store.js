@@ -4,7 +4,7 @@ import { makeHousehold, makePlan, PLAN_HOURS } from './engine/planner.js';
 import { makeSteps } from './engine/explain.js';
 import { makeAlerts } from './engine/alerts.js';
 import { cleanSettings, decodeLink, DEFAULTS, encodeLink, WINDOWS } from './settings.js';
-import { hourIndex, loadForecast, searchPlaces, toSeries } from './data/openmeteo.js';
+import { hourIndex, loadForecast, loadPast, searchPlaces, toSeries } from './data/openmeteo.js';
 
 const KEY = 'ajar:v1';
 const saved = {
@@ -22,7 +22,7 @@ export const SAVED_DAYS = [
 
 export const state = {
   settings: { ...DEFAULTS }, place: null, live: false, series: null, zone: 'UTC', start: 0,
-  plan: null, steps: [], alerts: [], hour: 0, savedId: null,
+  plan: null, steps: [], alerts: [], hour: 0, savedId: null, past: null, // past: a date from the archive, 2026-01-19
   whatIf: { events: [], cleaner: 0 }, before: null, // things tried out on the second floor; `before` is the plan without them
 };
 
@@ -100,7 +100,7 @@ export async function showPlace(place) {
     const start = hourIndex(series, Date.now() / 1000);
     if (series.length - start < PLAN_HOURS) throw new Error('The forecast for this place is too short today.');
     if (mine !== request) return false;
-    Object.assign(state, { place, live: true, savedId: null, series, zone, start, hour: 0 });
+    Object.assign(state, { place, live: true, savedId: null, past: null, series, zone, start, hour: 0 });
     if (!borrowed) home = place;
     compute(); remember(); tell('day');
     return true;
@@ -121,10 +121,32 @@ export async function showSaved(id) {
   const { file, series, zone, start } = await loadSaved(id);
   if (mine !== request) return false;
   const place = { name: file.name, region: file.region, lat: file.lat, lon: file.lon };
-  Object.assign(state, { place, live: false, savedId: id, series, zone, start, hour: 0 });
+  Object.assign(state, { place, live: false, savedId: id, past: null, series, zone, start, hour: 0 });
   compute(); tell('day');
   return true;
 }
+
+/** Any past day from the archive, from 07:00 to 07:00. The day before it only warms the room up. */
+export async function showPast(place, date) {
+  const mine = ++request;
+  tell('loading');
+  try {
+    const on = (days) => new Date(Date.parse(`${date}T12:00Z`) + days * 864e5).toISOString().slice(0, 10);
+    const { series, zone } = await loadPast(place, on(-1), on(2));
+    const start = series.findIndex((h, i) => i >= 24 && h.clock === 7);
+    if (start < 0 || series.length - start < PLAN_HOURS) throw new Error('The archive has no full day here.');
+    if (mine !== request) return false;
+    Object.assign(state, { place, live: false, savedId: null, past: date, series, zone, start, hour: 0 });
+    compute(); tell('day');
+    return true;
+  } catch (error) {
+    if (mine === request) tell('ready');
+    throw error;
+  }
+}
+/** The date of a day from the archive, in words. */
+export const pastDate = () => SAVED_DAYS.find((d) => d.id === state.savedId)?.date
+  ?? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${state.past}T12:00Z`));
 
 /** The visitor picked something here, so a link they came with no longer counts. */
 export function forgetLink() {
@@ -156,6 +178,7 @@ export async function begin() {
   borrowed = Boolean(link);
   await showSaved(link?.day ?? 'sofia'); // something real on the walls before the network answers
   if (link?.day) return { guessed: false };
+  if (link?.past) { try { await showPast(link.place, link.past); return { guessed: false }; } catch { return { offline: !state.live && state.savedId === 'sofia' }; } }
   const mine = request;
   try {
     home = memory.place && Number.isFinite(memory.place.lat) && Number.isFinite(memory.place.lon) ? memory.place : null;

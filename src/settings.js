@@ -30,11 +30,12 @@ export function cleanSettings(raw = {}) {
 
 const KEYS = Object.keys(DEFAULTS);
 
-export function encodeLink({ settings, live, place, savedId }) {
+export function encodeLink({ settings, live, place, savedId, past }) {
   const p = new URLSearchParams();
-  if (live && place) {
+  if ((live || past) && place) {
     p.set('at', `${place.lat.toFixed(2)},${place.lon.toFixed(2)}`);
     p.set('name', place.name);
+    if (past) p.set('past', past);
   } else if (savedId) p.set('day', savedId);
   for (const key of KEYS) {
     const value = settings[key];
@@ -52,5 +53,6 @@ export function decodeLink(hash, savedIds = []) {
   const place = p.has('at') && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
     ? { name: (p.get('name') || 'Your place').slice(0, 60), region: '', lat, lon } : null;
   const day = savedIds.includes(p.get('day')) ? p.get('day') : null;
-  return place || day ? { settings: cleanSettings(settings), place, day } : null;
+  const past = place && /^20\d\d-\d\d-\d\d$/.test(p.get('past') ?? '') && Number.isFinite(Date.parse(p.get('past'))) ? p.get('past') : null;
+  return place || day ? { settings: cleanSettings(settings), place, day, past } : null;
 }

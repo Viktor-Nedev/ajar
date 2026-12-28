@@ -2,6 +2,7 @@
 import { gsap } from 'gsap';
 import results from '../data/backtest.json';
 import { SOURCES } from '../data/sources.js';
+import { initAlmanac } from './almanac.js';
 import { piece, tile } from './art.js';
 import { onceVisible, reduced } from './motion.js';
 
@@ -32,6 +33,7 @@ export function initProof() {
   });
   document.querySelector('[data-cities]').innerHTML = `<h3>City by city</h3><div class="versus__scroll" tabindex="0" role="region" aria-label="Results by city"><table><thead><tr><th scope="col">City</th><th scope="col">Less dust than always ajar</th><th scope="col">Cooler nights than always shut</th></tr></thead><tbody>${results.byCity.map((c) => `<tr><th scope="row">${c.city}</th><td>${c.dustSaved === null ? '<small>too few dusty days</small>' : `${c.dustSaved}%`}</td><td>${c.cooler === null ? '<small>too few hot days</small>' : `${c.cooler.toFixed(1)}°`}</td></tr>`).join('')}</tbody></table></div>`;
   document.querySelector('.sources__list').innerHTML = `<ul>${SOURCES.map((s) => `<li><b>${s.fact}</b><a href="${s.url}">${s.source}</a></li>`).join('')}</ul>`;
+  onceVisible(document.querySelector('.alma'), initAlmanac, '900px 0px');
   initPipes();
 }
 

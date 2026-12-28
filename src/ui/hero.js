@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { forgetLink, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
+import { forgetLink, pastDate, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
 import { buildCity, buildSky, buildStars, buildStreet } from './city.js';
 import { pic } from './art.js';
 import { buildHouse, drawHouse, LEAVES, lightAt, markHour, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
@@ -79,8 +79,7 @@ function describePlace() {
     const where = full.length > 44 && place.region ? `${place.name}, ${place.region.split(', ').at(-1)}` : full;
     status(guessed ? `${place.name}, the next 24 hours. City guessed from your clock.` : `${where}, the next 24 hours from now.`);
   } else {
-    const day = SAVED_DAYS.find((d) => d.id === savedId);
-    status(`${place.name}, ${day.date}. A real day from the archive.`);
+    status(`${place.name}, ${pastDate()}. A real day from the archive.`);
   }
   document.querySelectorAll('.hero__days button').forEach((b) => b.setAttribute('aria-pressed', String(!live && b.dataset.day === savedId)));
 }

@@ -1,5 +1,5 @@
 // "Weather for Sofia": the city of the page, and a way to change it.
-import { SAVED_DAYS, searchPlaces, showPlace, showSaved, state, subscribe } from '../store.js';
+import { pastDate, SAVED_DAYS, searchPlaces, showPlace, showSaved, state, subscribe } from '../store.js';
 
 export function initWhere(box) {
   box.innerHTML = `<button type="button" class="where__now" aria-expanded="false" aria-controls="where-box"><span><b data-place>…</b><span class="where__when"></span></span></button>
@@ -36,7 +36,7 @@ export function initWhere(box) {
   const say = () => {
     if (!state.place) return;
     document.querySelectorAll('[data-place]').forEach((el) => { el.textContent = state.place.name; });
-    box.querySelector('.where__when').textContent = state.live ? 'from now, live forecast' : `${SAVED_DAYS.find((d) => d.id === state.savedId).date}, from the archive`;
+    box.querySelector('.where__when').textContent = state.live ? 'from now, live forecast' : `${pastDate()}, from the archive`;
   };
   subscribe((_, change) => { if (change === 'day') say(); if (change === 'loading') box.querySelector('.where__when').textContent = 'looking outside…'; if (change === 'ready') say(); });
   say();
