@@ -5,10 +5,14 @@ import { openPlace } from '../shell/place.js';
 import { $, el } from '../shell/tools.js';
 import { art, pic } from '../ui/art.js';
 import { slab } from '../ui/seams.js';
+import { LEAVES, PANES } from '../ui/facade.js';
 import { DOORS, drawFace } from '../avatar/face.js';
 import { anybody, openStudio } from '../avatar/studio.js';
 import { connected } from '../account/config.js';
 import { allKept, forgetAll, me, onMe, saveMe, today } from '../account/me.js';
+import { doneButton } from '../account/done.js';
+import { byDay, calendar, log, longest, onLog, ROOM_NAMES, streak } from '../account/log.js';
+import { canBeEarned } from '../account/mine.js';
 import { freshNick, nickName } from '../account/nick.js';
 import { allStored, comeIn, deleteMe, inWords, makeKey, moveIn, session, setCarry, signOut } from '../account/cloud.js';
 
@@ -23,6 +27,22 @@ const SCENE = `<div class="hall7" aria-hidden="true"><i class="hall7__beam"></i>
     <div class="right7"><div class="ward7"><div class="ward7__top"><h2>Who is in the mirror?</h2><button type="button" class="chip" data-any>Surprise me</button></div><div class="ward7__box"></div></div></div>
   </div>`;
 
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const CALENDAR = `<section class="floor cal8" id="windows">${slab('beams')}<div class="wrap cal8__grid">
+  <div class="cal8__house"><i class="cal8__cornice" aria-hidden="true"></i><ol class="cal8__week" aria-hidden="true">${WEEK.map((d) => `<li>${d}</li>`).join('')}</ol><ol class="cal8__days"></ol></div>
+  <div class="cal8__side"><h2>Your windows</h2><p class="cal8__lead"></p>
+    <div class="cal8__now"><p class="cal8__count"><b></b><span></span></p><div><label class="field"><span>Which room did you air?</span><select name="room8">${Object.entries(ROOM_NAMES).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><div class="cal8__done"></div></div></div>
+    <h3>Pins</h3><ul class="cal8__pins"></ul></div></div></section>`;
+
+/** Four weeks as the front of a house: a window with light in it is a day on which somebody aired. */
+function drawCalendar() {
+  const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); const day = today(); const [row, best] = [streak(log), longest(log)];
+  $('.cal8__days').innerHTML = calendar(log).map(({ day: d, list, future }, i) => `<li class="${d === day ? 'is-today' : future ? 'is-future' : ''}"><span class="win" data-state="${list.length ? 'open' : 'closed'}" data-light="${list.length ? 'lamp' : 'dark'}" style="--i:${i % 7}" aria-hidden="true"><span class="win__hole">${PANES}</span>${LEAVES}<span class="win__plate">${Number(d.slice(8))}</span></span><span class="sr">${long.format(new Date(`${d}T12:00:00`))}: ${future ? 'still to come' : list.length ? `aired ${list.length} ${list.length === 1 ? 'time' : 'times'}` : 'no window opened'}</span></li>`).join('');
+  $('.cal8__count b').textContent = row; $('.cal8__count span').textContent = row === 1 ? 'day in a row' : 'days in a row';
+  const days = byDay(log).size; const asked = log.filter((x) => x.on).length;
+  $('.cal8__lead').textContent = log.length ? `${log.length} ${log.length === 1 ? 'airing' : 'airings'} on ${days} ${days === 1 ? 'day' : 'days'}${asked ? `, ${asked} of them in the very hour of the plan` : ''}. ${best > row ? `Your longest row was ${best} days.` : row > 1 ? 'This is your longest row so far.' : ''}` : 'Say "I did it" after you have opened one, here or on any other page. Every day with fresh air lights a window in this house.';
+  $('.cal8__pins').replaceChildren(...canBeEarned().map((p) => { const li = el('li', me.pins.includes(p.id) ? 'is-mine' : ''); li.innerHTML = `<i class="pin8">${p.icon}</i>`; const text = el('span'); text.append(el('b', '', p.name), me.pins.includes(p.id) ? 'Yours.' : p.how); li.append(text); return li; }));
+}
 const PAGE = `<section class="floor keys7" id="keys">${slab('beams')}<div class="wrap keys7__grid">
   <article class="hooks7" hidden><h2>Your key</h2><div class="hooks7__in"></div></article>
   <article class="mat7"><h2>On the way out</h2><p>What Ajar knows about you is yours. Take it along, or leave without a trace.</p>
@@ -39,7 +59,7 @@ function sure(title, text, yes) {
 }
 
 function build() {
-  const title = $('.scene h1'); $('.scene').insertAdjacentHTML('beforeend', SCENE); $('.right7').prepend(title); $('#main').insertAdjacentHTML('beforeend', PAGE);
+  const title = $('.scene h1'); $('.scene').insertAdjacentHTML('beforeend', SCENE); $('.right7').prepend(title); $('#main').insertAdjacentHTML('beforeend', CALENDAR + PAGE);
   const draw = openStudio($('.ward7__box'), { get: now, set: (face) => saveMe({ face }) });
   $('[data-any]').addEventListener('click', () => { saveMe({ face: anybody() }); const f = $('.mirror7__face'); f.classList.remove('is-new'); void f.offsetWidth; f.classList.add('is-new'); });
 
@@ -52,6 +72,9 @@ function build() {
     button.disabled = false; paint();
   });
   form.addEventListener('click', (event) => { if (event.target.closest('[data-nick]')) saveMe({ nick: freshNick() }); });
+
+  /* The calendar */
+  const room = $('[name=room8]'); const again = doneButton($('.cal8__done'), () => ({ room: room.value })); room.addEventListener('change', again); onLog(drawCalendar); onMe(drawCalendar); drawCalendar();
 
   /* The keys */
   const hooks = $('.hooks7__in'); $('.hooks7').hidden = !connected; let shown = '';

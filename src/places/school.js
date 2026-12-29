@@ -205,7 +205,7 @@ function drawGame() {
   const right = game.votes.filter((v, i) => v === MYTHS[game.order[i]].true).length;
   $$('[data-vote]').forEach((b) => { b.hidden = done || over; }); const more = $('[data-more]'); more.hidden = !(done || over); more.textContent = over ? 'Play again' : game.at === MYTHS.length - 1 ? 'See the result' : 'Next one';
   const why = $('.rumour__why'); why.hidden = !done || over;
-  if (over) { $('.rumour__n').textContent = 'The result'; $('.rumour__say').textContent = `${right} of ${MYTHS.length} right. ${right > 13 ? 'Teach it to somebody at home.' : right > 9 ? 'Better than most grown-ups would do.' : 'Now you know more than this morning.'}`; return; }
+  if (over) { if (right > (Number(recall('ajar:myths:v1')) || 0)) { keep('ajar:myths:v1', right); dispatchEvent(new Event('ajar-pins')); } $('.rumour__n').textContent = 'The result'; $('.rumour__say').textContent = `${right} of ${MYTHS.length} right. ${right > 13 ? 'Teach it to somebody at home.' : right > 9 ? 'Better than most grown-ups would do.' : 'Now you know more than this morning.'}`; return; }
   $('.rumour__n').textContent = `${game.at + 1} of ${MYTHS.length}`; $('.rumour__say').textContent = m.say;
   if (done) { $('p', why).replaceChildren(el('b', '', vote === m.true ? 'Right. ' : 'Not quite. '), m.why); const a = $('a', why); a.href = m.source[1]; a.textContent = m.source[0]; }
 }

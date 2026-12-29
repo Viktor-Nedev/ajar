@@ -116,13 +116,17 @@ export async function loadMany(places, { signal, days = 4 } = {}) {
 }
 
 /** Past days, for the backtest and the saved examples. */
-export async function loadPast(place, from, to, { signal } = {}) {
+export async function loadPast(place, from, to, options) {
+  const { air, weather } = await askPast(place, from, to, options);
+  return toSeries(air, weather, place);
+}
+export async function askPast(place, from, to, { signal } = {}) {
   const where = { latitude: place.lat.toFixed(3), longitude: place.lon.toFixed(3), timeformat: 'unixtime', timezone: 'auto', start_date: from, end_date: to };
   const [air, weather] = await Promise.all([
     getJson(query(AIR, { ...where, hourly: `${AIR_VARS},${POLLEN_VARS}` }), signal),
     getJson(query(ARCHIVE, { ...where, hourly: WEATHER_VARS, wind_speed_unit: 'ms' }), signal),
   ]);
-  return toSeries(air, weather, place);
+  return { air, weather };
 }
 
 export async function searchPlaces(name, { signal, count = 6 } = {}) {

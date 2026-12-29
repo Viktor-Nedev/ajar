@@ -18,7 +18,7 @@ import { $, $$, DO, eager, el, keep, paintScene, printSheet, recall, showRoad, S
 const KEY = 'ajar:nursery:v1';
 const kept = recall(KEY) ?? {};
 const mine = { fixed: Array.isArray(kept.fixed) ? kept.fixed.filter((id) => CHECKS.some((c) => c.id === id)) : [], name: String(kept.name ?? '').slice(0, 24) };
-const save = () => keep(KEY, mine);
+const save = () => { keep(KEY, mine); dispatchEvent(new Event('ajar-pins')); };
 
 /* ---------- The room ---------- */
 

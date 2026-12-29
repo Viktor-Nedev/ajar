@@ -18,6 +18,7 @@ import { pad, STATE_NAMES } from '../ui/facade.js';
 import { clamp } from '../ui/color.js';
 import { $, $$, DO, eager, el, headline, HOURS, note, NOW, paintScene, printSheet, select, showRoad, SKY, strip } from '../shell/tools.js';
 import { slab } from '../ui/seams.js';
+import { doneButton } from '../account/done.js';
 
 /* ---------- The house, drawn once ---------- */
 
@@ -60,7 +61,7 @@ const on = () => ROOMS.filter((r) => home.rooms[r.id].on);
 
 const SCENE = `${SKY}
   <div class="wrap my">
-    <div class="my__left"><div class="next" aria-live="polite"><p class="next__label">Next at home</p><p class="next__time">…</p><p class="next__what"></p><p class="next__in"></p><ol class="next__more"></ol></div>
+    <div class="my__left"><div class="next" aria-live="polite"><p class="next__label">Next at home</p><p class="next__time">…</p><p class="next__what"></p><p class="next__in"></p><div class="next__done"></div><ol class="next__more"></ol></div>
       <div class="ifs" role="group" aria-label="What are you up to today?"><h2>What are you up to today?</h2><div class="ifs__row">${Object.keys(WHERE).map((id) => `<button type="button" data-event="${id}" aria-pressed="false">${{ frying: pic('ro-stove'), candles: pic('ro-candle'), laundry: pic('ro-rack'), shower: pic('ro-bath'), guests: pic('in-man') }[id]}<span>${EVENTS[id].name}</span></button>`).join('')}</div><p class="ifs__says" role="status">Tap one and the plan for that room is made again around it.</p></div></div>
     <div class="house5">${HOUSE}<div class="house5__tags"></div></div>
     <div class="clock5"><label class="sr" for="hour5">Hour</label><output class="clock5__now" for="hour5"></output><input id="hour5" type="range" min="0" max="23" value="0" /><div class="clock5__days" aria-hidden="true"></div></div>
@@ -109,9 +110,11 @@ const when = (t) => {
 
 /* ---------- Drawing ---------- */
 
+let asked = { room: 'bedroom' }; let drawDone = () => {};
 function drawNext() {
   const moves = nextMoves(on().filter((r) => view.plans[r.id]).map((r) => ({ room: r, plans: view.plans[r.id] })), nowIs());
   const [now, ...later] = moves; const box = $('.next');
+  asked = now ? { room: now.room.id, what: now.position, on: state.live && now.position !== 'closed' && now.t <= nowIs() } : { room: 'bedroom' }; drawDone();
   if (!now) { $('.next__time').textContent = 'Nothing to do'; $('.next__what').textContent = 'Every window stays as it is.'; $('.next__in').textContent = ''; $('.next__more').replaceChildren(); return; }
   const minutes = Math.round((now.t - nowIs()) / 60);
   $('.next__time', box).textContent = minutes <= 0 ? 'Now' : when(now.t);
@@ -293,7 +296,7 @@ function printDiary() {
 openPlace(() => {
   loadHome();
   $('.scene').insertAdjacentHTML('beforeend', SCENE);
-  $('.my__left').prepend($('.scene h1'));
+  $('.my__left').prepend($('.scene h1')); drawDone = doneButton($('.next__done'), () => asked);
   showRoad();
   $('#main').insertAdjacentHTML('beforeend', PAGE);
   $('.house5__tags').innerHTML = ROOMS.map((r) => `<button type="button" class="tag5" data-tag="${r.id}" style="${SPOT[r.id].map((v, i) => `--${'xyuv'[i]}:${v}%`).join(';')}" aria-pressed="false">${r.id === 'bedroom' ? '<i class="tag5__me" data-me="face"></i>' : ''}<b>${r.name}</b><small>…</small></button>`).join('');

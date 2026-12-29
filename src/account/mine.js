@@ -3,6 +3,8 @@ import { drawFace, drawSitting } from '../avatar/face.js';
 import { pic } from '../ui/art.js';
 import { connected } from './config.js';
 import { me, onMe } from './me.js';
+import { onLog } from './log.js';
+import { ALL_PINS, award, earned } from './pins.js';
 
 const root = document.documentElement.dataset.root ?? './';
 export const DOOR = `${root}door/`;
@@ -17,6 +19,22 @@ export const myFace = () => LOOKS.cat();
 export function initMine() {
   document.querySelector('.lift').insertAdjacentHTML('beforeend', `<a class="lift__town lift__me" href="${DOOR}"${atDoor ? ' aria-current="page"' : ''}><i data-me></i><span>My door</span></a>`);
   const paint = () => document.querySelectorAll('[data-me]').forEach((x) => { x.innerHTML = LOOKS[x.dataset.me](); x.classList.toggle('has-face', Boolean(me.face)); });
-  onMe(paint); paint(); addEventListener('ajar-me', paint);
+  onMe(paint); paint(); addEventListener('ajar-me', paint); initPins();
   if (connected && me.user) (window.requestIdleCallback ?? setTimeout)(() => import('./sync.js').then((m) => m.startSync()).catch(() => { /* next time */ }), { timeout: 4000 });
+}
+
+const recall = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+export const canBeEarned = () => ALL_PINS.filter((p) => p.id !== 'home' || connected);
+/** Looks what has been earned since the last time and says so in the corner of the page. */
+function initPins() {
+  const place = document.documentElement.dataset.here ?? 'building'; const seen = Array.isArray(recall('ajar:seen:v1')) ? recall('ajar:seen:v1') : [];
+  if (!seen.includes(place)) { seen.push(place); try { localStorage.setItem('ajar:seen:v1', JSON.stringify(seen)); } catch { /* private mode */ } }
+  const look = () => {
+    const fresh = award(earned({ nursery: recall('ajar:nursery:v1'), game: recall('ajar:game:v1'), daily: recall('ajar:daily:v1'), seen, myths: recall('ajar:myths:v1') }));
+    if (!fresh.length) return;
+    const pin = ALL_PINS.find((p) => p.id === fresh.at(-1)); document.querySelector('.won8')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `<a class="won8" role="status" href="${DOOR}#windows"><i class="pin8">${pin.icon}</i><span><b>A new pin: ${pin.name}</b>${fresh.length > 1 ? `And ${fresh.length - 1} more. ` : ''}It waits behind your door.</span></a>`);
+    const card = document.querySelector('.won8'); setTimeout(() => card.classList.add('is-gone'), 7000); setTimeout(() => card.remove(), 7600);
+  };
+  onLog(look); addEventListener('ajar-pins', look); setTimeout(look, 3500);
 }

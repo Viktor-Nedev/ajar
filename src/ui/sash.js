@@ -2,6 +2,8 @@
 import { gsap } from 'gsap';
 import { deg } from '../data/units.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { cleanPlayed, nextAt, playedRow, squares, utcDay } from '../data/daily.js';
+import { toSeries } from '../data/openmeteo.js';
 import { DEFAULTS, loadSaved, planFor, SAVED_DAYS } from '../store.js';
 import { AJAR_GAP, STEPS_PER_HOUR } from '../engine/constants.js';
 import { costliestHour, GAME_ROOM, newGame, points, weighRun } from '../engine/game.js';
@@ -19,6 +21,7 @@ const MAX_ANGLE = 62;
 const HOUR_MS = 1250;
 const DAYS = [['toronto', 'sky-smog-s'], ['athens', 'sky-day-s'], ['krakow', 'sky-dusk-s'], ['delhi', 'sky-smog-s'], ['sofia', 'sky-night-s']];
 const KEY = 'ajar:game:v1';
+const DAILY = 'ajar:daily:v1';
 
 const angleOf = (pull) => MAX_ANGLE * (pull / 100) ** 1.5;
 const pullOf = (angle) => 100 * (clamp(angle, 0, MAX_ANGLE) / MAX_ANGLE) ** (1 / 1.5);
@@ -97,10 +100,35 @@ export async function initSash() {
   root.querySelector('.race').insertAdjacentHTML('beforeend', RACE.map(([id, name]) => `<div class="race__row race__row--${id}"><dt>${name}</dt><dd><i data-race="${id}"></i></dd></div>`).join(''));
 
   let scores = {}; try { scores = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* private mode */ }
+  /* The game of the day. If the packed days cannot be fetched, one of the saved ones takes its place. */
+  let tries = {}; try { tries = cleanPlayed(JSON.parse(localStorage.getItem(DAILY))); } catch { /* private mode */ }
+  const dayNow = utcDay(); const banner = root.querySelector('.day9'); let daily = null;
+  const askDaily = fetch('./feeds/daily.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((all) => {
+    const x = all[dayNow]; if (x) return { ...x, title: 'The same for everybody' };
+    const spare = SAVED_DAYS[Math.floor(Date.parse(dayNow) / 864e5) % SAVED_DAYS.length]; return { ...spare, spare: spare.id };
+  });
+  async function loadDaily() {
+    const x = await askDaily; if (x.spare) return loadSaved(x.spare);
+    const { series } = toSeries(x.air, x.weather, x); return { series, start: series.findIndex((h, i) => i >= 24 && h.clock === 7) };
+  }
+  const inWords = (d, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00Z`));
+  const sayDate = (x) => (x.spare ? x.date : inWords(x.date, { day: 'numeric', month: 'long', year: 'numeric' }));
+  function drawDaily() {
+    if (!daily) return; const mine = tries[dayNow]; const row = playedRow(tries, dayNow); const on = day === 'daily';
+    banner.innerHTML = `<p class="day9__leaf" aria-hidden="true"><span>${inWords(dayNow, { month: 'short' })}</span><b>${Number(dayNow.slice(8))}</b></p><div class="day9__say"><h3>Today's window: ${daily.name}</h3><p>${mine ? `${mine.points} points${row > 1 ? `, ${row} days in a row` : ''}. The next one comes at ${nextAt()}.` : `${sayDate(daily)}, the same day for everybody. Only the first try counts.`}</p></div>${mine ? `<p class="day9__squares" role="img" aria-label="How the day went, in steps of three hours">${mine.squares}</p><button type="button" class="btn" data-share>Share it</button>` : `<button type="button" class="btn btn--lamp" data-go="daily">${on ? 'Start over' : 'Play today'}</button>`}`;
+    banner.classList.toggle('is-on', on);
+  }
+  const shareText = () => { const t = tries[dayNow]; return `Ajar, ${inWords(dayNow, { day: 'numeric', month: 'long' })}: ${t.points} points\n${t.squares}\nHold the window through a day in ${t.city}: https://viktor-nedev.github.io/ajar/#window`; };
+  const share = async (button) => {
+    const text = shareText(); const was = button.textContent;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text }); return; } catch (error) { if (error.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { button.textContent = 'No clipboard here'; } setTimeout(() => { button.textContent = was; }, 2200);
+  };
+
   const plans = {}; // worked out when somebody picks the day
   async function planOf(id) {
     if (!plans[id]) {
-      const { series, start } = await loadSaved(id);
+      const { series, start } = id === 'daily' ? await loadDaily() : await loadSaved(id);
       const plan = planFor({ ...DEFAULTS, ...GAME_ROOM }, { series, start });
       const totals = { ajar: weighRun(plan.day, plan.run.hours), closed: weighRun(plan.day, plan.habits.closed.hours), tilt: weighRun(plan.day, plan.habits.ajar.hours) };
       plans[id] = { plan, totals, max: Math.max(...Object.values(totals).map((l) => l.at(-1))) * 1.04 };
@@ -226,17 +254,34 @@ export async function initSash() {
   const played = () => DAYS.filter(([id]) => scores[id] !== undefined).length;
   function drawCards() {
     cards.querySelectorAll('.dayc').forEach((b) => { const id = b.dataset.day; b.setAttribute('aria-pressed', String(id === day)); b.querySelector('em').textContent = scores[id] ?? ''; b.classList.toggle('is-won', scores[id] >= 100); });
+    drawDaily();
     get('total').textContent = played() ? `${total()} points from ${played()} of 5 days` : 'Follow Ajar exactly and you get 100 points a day. You may do better.';
+  }
+
+  const wordFor = (got) => (got > 100 ? 'You beat Ajar.' : got >= 90 ? 'As good as Ajar.' : got >= 60 ? 'Better than any habit.' : got > 25 ? 'Not bad. The room had a hard time.' : 'About as good as doing nothing.');
+  function finishDaily() {
+    const got = points(plan, game.burden); const first = !tries[dayNow];
+    if (first) {
+      const cost = weighRun(plan.day, plan.run.hours).map((x, i, all) => x - (all[i - 1] ?? 0));
+      tries = cleanPlayed({ ...tries, [dayNow]: { points: got, squares: squares(game.hours.map((h) => h.cost), cost), city: daily.name } });
+      try { localStorage.setItem(DAILY, JSON.stringify(tries)); } catch { /* private mode */ }
+      dispatchEvent(new Event('ajar-pins')); dispatchEvent(new CustomEvent('ajar-score', { detail: { day: dayNow, points: got } }));
+    }
+    drawCards(); const mine = tries[dayNow];
+    end.innerHTML = `<p class="toy__points"><b>${got}</b> points</p><h3>${wordFor(got)}</h3><p>${first ? lesson(plan, game.hours) : `This was practice. Your first try stays: ${mine.points} points.`}</p>${first ? `<p class="toy__squares" aria-hidden="true">${mine.squares}</p>` : ''}<div class="toy__next"><button type="button" class="btn btn--lamp" data-share>Share it</button><button type="button" class="btn btn--line" data-see>See how Ajar did it</button></div>`;
+    end.hidden = false; get('score').textContent = `${got} points. ${wordFor(got)} ${lesson(plan, game.hours)}`;
+    if (!reduced) gsap.from(end, { y: 26, scale: 0.94, autoAlpha: 0, duration: 0.5, ease: 'back.out(1.7)' });
   }
 
   function finish() {
     over = true;
     if (hold === 'ajar') { setTimeout(() => { if (over && hold === 'ajar') restart(); }, 1600); return; }
+    if (day === 'daily') { finishDaily(); return; }
     const got = points(plan, game.burden); const best = scores[day] ?? -1;
     scores[day] = Math.max(best, got); try { localStorage.setItem(KEY, JSON.stringify(scores)); } catch { /* private mode */ }
-    drawCards();
+    drawCards(); dispatchEvent(new Event('ajar-pins'));
     const next = DAYS.map(([id]) => id).find((id) => scores[id] === undefined);
-    const word = got > 100 ? 'You beat Ajar.' : got >= 90 ? 'As good as Ajar.' : got >= 60 ? 'Better than any habit.' : got > 25 ? 'Not bad. The room had a hard time.' : 'About as good as doing nothing.';
+    const word = wordFor(got);
     end.innerHTML = `<p class="toy__points"><b>${got}</b> points</p><h3>${word}</h3><p>${lesson(plan, game.hours)}</p><div class="toy__next">${next ? `<button type="button" class="btn btn--lamp" data-go="${next}">Next: ${about[next].name}</button>` : '<button type="button" class="btn btn--lamp" data-copy>Copy my score</button>'}<button type="button" class="btn btn--line" data-go="${day}">Try again</button></div>${next ? '' : `<p class="toy__sum">All five days: ${total()} points</p>`}`;
     end.hidden = false; get('score').textContent = `${got} points. ${word} ${lesson(plan, game.hours)}`;
     if (!reduced) gsap.from(end, { y: 26, scale: 0.94, autoAlpha: 0, duration: 0.5, ease: 'back.out(1.7)' });
@@ -256,13 +301,19 @@ export async function initSash() {
     now = loaded; plan = now.plan; give(who, true); drawCards();
   }
   cards.addEventListener('click', (event) => { const b = event.target.closest('[data-day]'); if (b) pickDay(b.dataset.day); });
+  askDaily.then((x) => { daily = x; drawDaily(); });
+  root.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-share]')) { share(event.target.closest('[data-share]')); return; }
+    if (event.target.closest('[data-see]')) { give('ajar'); pause(false); return; }
+    if (banner.contains(event.target) && event.target.closest('[data-go]')) { pull = 0; range.value = 0; await pickDay('daily', 'you'); pause(false); stage.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); range.focus({ preventScroll: true }); }
+  });
   end.addEventListener('click', async (event) => {
     const go = event.target.closest('[data-go]'); if (go) { pull = 0; range.value = 0; await pickDay(go.dataset.go, 'you'); pause(false); range.focus({ preventScroll: true }); }
     const copy = event.target.closest('[data-copy]');
     if (copy) { const text = `Beat Ajar: ${DAYS.map(([id]) => `${about[id].name} ${scores[id]}`).join(', ')}. ${total()} points in all. https://viktor-nedev.github.io/ajar/#window`; try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = `${total()} points`; } }
   });
   range.addEventListener('input', () => { const to = Number(range.value); take(); pull = to; range.value = to; range.style.setProperty('--fill', `${to}%`); if (paused && !over) pause(false); });
-  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.hold === 'you' && hold !== 'you') { pull = 0; range.value = 0; } give(b.dataset.hold); pause(false); }));
+  root.querySelectorAll('[data-hold]').forEach((b) => b.addEventListener('click', async () => { if (b.dataset.hold === 'ajar' && day === 'daily' && !tries[dayNow]) { await pickDay(DAYS[0][0], 'ajar'); pause(false); return; } if (b.dataset.hold === 'you' && hold !== 'you') { pull = 0; range.value = 0; } give(b.dataset.hold); pause(false); }));
   const pause = (value) => { paused = value; get('pause').setAttribute('aria-pressed', String(paused)); get('pause').textContent = paused ? 'Play' : 'Pause'; };
   get('pause').addEventListener('click', () => pause(!paused));
   pause(paused); drawCards();

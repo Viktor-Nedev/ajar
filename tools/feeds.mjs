@@ -3,7 +3,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { CITIES } from '../src/data/cities.js';
 import { DAYS, packCity, planCity } from '../src/data/feed.js';
-import { loadMany } from '../src/data/openmeteo.js';
+import { dayAfter, suggest, utcDay } from '../src/data/daily.js';
+import { askPast, loadMany, toSeries } from '../src/data/openmeteo.js';
+import { GAME_ROOM, weighRun } from '../src/engine/game.js';
+import { DEFAULTS, planFor } from '../src/store.js';
 import { nextMoves } from '../src/engine/week.js';
 import { WORDS } from '../src/i18n/words.js';
 import { makeCalendar } from '../src/ui/ics.js';
@@ -46,3 +49,30 @@ try { await fresh(); } catch (error) {
   console.warn(`No new feeds: ${error.message}`);
   await kept().catch((e) => console.warn(`${e.message} The board will ask for the weather itself.`));
 }
+
+/* The game of the day: yesterday, today and the two days after. A day that is already out never changes. */
+const WANT = 20; // how much worse the worst habit has to be than Ajar, or there is nothing to play for
+async function daily() {
+  const today = utcDay(); const days = [-1, 0, 1, 2].map((n) => dayAfter(today, n));
+  const old = await fetch(`${SITE}feeds/daily.json`, { signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null), () => null);
+  const made = {};
+  for (const day of days) {
+    if (old?.[day]) { made[day] = old[day]; continue; }
+    let best = null;
+    for (let n = 0; n < 12 && (best?.gap ?? 0) < WANT; n += 1) {
+      const { city, date } = suggest(day, n);
+      try {
+        const { air, weather } = await askPast(city, dayAfter(date, -1), dayAfter(date, 2), { signal: AbortSignal.timeout(30_000) });
+        const { series } = toSeries(air, weather, city); const start = series.findIndex((h, i) => i >= 24 && h.clock === 7);
+        if (start < 0 || series.length - start < 26) continue;
+        const plan = planFor({ ...DEFAULTS, ...GAME_ROOM }, { series, start });
+        const sum = (run) => weighRun(plan.day, run.hours).at(-1); const habits = Object.values(plan.habits).map((run) => sum(run) - sum(plan.run)); const gap = Math.min(Math.max(...habits), 3 * Math.min(...habits)); // no habit may be nearly as good
+        if (gap > (best?.gap ?? 5)) best = { gap, day: { name: city.name, lat: city.lat, lon: city.lon, date, air: { hourly: slim(air.hourly) }, weather: { timezone: weather.timezone, hourly: slim(weather.hourly) } } };
+      } catch (error) { console.warn(`${day}: ${city.name}, ${date}: ${error.message}`); }
+    }
+    if (best) { made[day] = best.day; console.log(`${day}: ${best.day.name}, ${best.day.date}, worth ${best.gap.toFixed(1)}`); }
+  }
+  if (Object.keys(made).length) await writeFile(`${out}/daily.json`, JSON.stringify(made));
+}
+const slim = (hourly) => Object.fromEntries(Object.entries(hourly).filter(([k]) => !k.endsWith('_pollen')));
+await daily().catch((error) => console.warn(`No game of the day: ${error.message}`));
