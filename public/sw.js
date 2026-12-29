@@ -48,3 +48,21 @@ self.addEventListener('message', (event) => {
     for (const url of list) if (!(await shelf.match(url))) { try { const response = await fetch(url); if (response.status === 200) await keep(new Request(url), response); } catch { /* next time */ } }
   })());
 });
+
+// The bell. The message comes locked from supabase/functions/bell, and only this browser can open it.
+self.addEventListener('push', (event) => {
+  let say = {}; try { say = event.data.json(); } catch { /* a ring without words */ }
+  event.waitUntil(self.registration.showNotification(say.title ?? 'Ajar', {
+    body: say.body ?? 'Time to look at your windows.', tag: say.tag ?? 'bell', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { room: say.room },
+    actions: say.did ? [{ action: 'did', title: 'I did it' }] : [],
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close(); const { room } = event.notification.data ?? {};
+  const to = new URL(event.action === 'did' && /^\w+$/.test(room) ? `home/#did=${room}` : 'home/', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((c) => isOurs(c.url));
+    if (open && 'navigate' in open) { try { await open.focus(); await open.navigate(to); return; } catch { /* a page that does not listen to us yet */ } }
+    await self.clients.openWindow(to);
+  })());
+});

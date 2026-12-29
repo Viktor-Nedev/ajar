@@ -32,14 +32,16 @@ export function inWords(error) {
 const row = () => ({ id: me.user, name: me.name, nick: me.nick, avatar: me.face ?? [], pins: me.pins });
 export async function sendProfile() { if (me.user) await ask((await base()).from('profiles').upsert(row())); }
 
-let asked = false;
+let checked = null;
 /** Who is signed in on this device. A door that was deleted elsewhere becomes a guest again, and keeps what is in the browser. */
 export async function session() {
-  const db = await base(); let { session: s } = await ask(db.auth.getSession());
-  if (s && !asked) { // the key in this browser may belong to a door that is gone
-    const { error } = await db.auth.getUser(); asked = true;
-    if (error && [401, 403].includes(error.status)) { await db.auth.signOut({ scope: 'local' }).catch(() => {}); s = null; }
-  }
+  const db = await base();
+  // The key in this browser may belong to a door that is gone. Asked once on a page, and everybody waits for the answer.
+  checked ??= (async () => {
+    const { session: old } = await ask(db.auth.getSession()); if (!old) return;
+    const { error } = await db.auth.getUser(); if (error && [401, 403].includes(error.status)) await db.auth.signOut({ scope: 'local' }).catch(() => {});
+  })().catch((error) => { checked = null; throw error; });
+  await checked; const { session: s } = await ask(db.auth.getSession());
   if (!s && me.user) saveMe({ user: null, email: '' });
   if (s && (s.user.id !== me.user || (s.user.email ?? '') !== me.email)) saveMe({ user: s.user.id, email: s.user.email ?? '' });
   return s;

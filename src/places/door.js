@@ -11,6 +11,8 @@ import { anybody, openStudio } from '../avatar/studio.js';
 import { connected } from '../account/config.js';
 import { allKept, forgetAll, me, onMe, saveMe, today } from '../account/me.js';
 import { doneButton } from '../account/done.js';
+import { bellCan, switchOff } from '../account/bell.js';
+import { BELL, bellBox } from '../account/bellbox.js';
 import { letterbox } from '../account/letterbox.js';
 import { byDay, calendar, log, longest, onLog, ROOM_NAMES, streak } from '../account/log.js';
 import { canBeEarned } from '../account/mine.js';
@@ -44,7 +46,7 @@ function drawCalendar() {
   $('.cal8__lead').textContent = log.length ? `${log.length} ${log.length === 1 ? 'airing' : 'airings'} on ${days} ${days === 1 ? 'day' : 'days'}${asked ? `, ${asked} of them in the very hour of the plan` : ''}. ${best > row ? `Your longest row was ${best} days.` : row > 1 ? 'This is your longest row so far.' : ''}` : 'Say "I did it" after you have opened one, here or on any other page. Every day with fresh air lights a window in this house.';
   $('.cal8__pins').replaceChildren(...canBeEarned().map((p) => { const li = el('li', me.pins.includes(p.id) ? 'is-mine' : ''); li.innerHTML = `<i class="pin8">${p.icon}</i>`; const text = el('span'); text.append(el('b', '', p.name), me.pins.includes(p.id) ? 'Yours.' : p.how); li.append(text); return li; }));
 }
-const FAMILY = `<section class="floor kin9" id="family">${slab('stone')}<div class="wrap"><header class="head9"><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when, and can ring at each other: "Granny, it is time."</p></header><div class="post9"></div></div></section>`;
+const FAMILY = `<section class="floor kin9" id="family">${slab('pipes')}<div class="wrap"><header class="head9"><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when, and can ring at each other: "Granny, it is time."</p></header><div class="post9"></div></div></section>`;
 const PAGE = `<section class="floor keys7" id="keys">${slab('beams')}<div class="wrap keys7__grid">
   <article class="hooks7" hidden><h2>Your key</h2><div class="hooks7__in"></div></article>
   <article class="mat7"><h2>On the way out</h2><p>What Ajar knows about you is yours. Take it along, or leave without a trace.</p>
@@ -61,7 +63,7 @@ function sure(title, text, yes) {
 }
 
 function build() {
-  const title = $('.scene h1'); $('.scene').insertAdjacentHTML('beforeend', SCENE); $('.right7').prepend(title); $('#main').insertAdjacentHTML('beforeend', CALENDAR + (connected ? FAMILY : '') + PAGE);
+  const title = $('.scene h1'); $('.scene').insertAdjacentHTML('beforeend', SCENE); $('.right7').prepend(title); $('#main').insertAdjacentHTML('beforeend', CALENDAR + (bellCan() === 'none' ? '' : BELL(slab)) + (connected ? FAMILY : '') + PAGE);
   const draw = openStudio($('.ward7__box'), { get: now, set: (face) => saveMe({ face }) });
   $('[data-any]').addEventListener('click', () => { saveMe({ face: anybody() }); const f = $('.mirror7__face'); f.classList.remove('is-new'); void f.offsetWidth; f.classList.add('is-new'); });
 
@@ -78,6 +80,7 @@ function build() {
   /* The calendar */
   const room = $('[name=room8]'); const again = doneButton($('.cal8__done'), () => ({ room: room.value })); room.addEventListener('change', again); onLog(drawCalendar); onMe(drawCalendar); drawCalendar();
 
+  if ($('.bell9')) bellBox($('.bell9'));
   if (connected) letterbox($('.post9'), { kind: 'home' });
 
   /* The keys */
@@ -114,7 +117,7 @@ function build() {
     const yes = what === 'leave' ? await sure('Clear this browser?', `Your face, your rooms and the diary are erased here. ${me.email ? 'Your door stays, and your key opens it again.' : alone ? 'Your door has no key yet, so nobody can open it again, not even you.' : 'They are kept nowhere else.'}`, 'Clear it')
       : await sure('Delete everything?', `${me.user ? 'Your door, your families, every window in your calendar and all points are deleted from the database, and' : 'Everything Ajar knows about you is'} erased from this browser. It cannot be undone.`, 'Delete everything');
     if (!yes) return;
-    try { await (what === 'leave' ? signOut() : deleteMe()); } catch (error) { out.textContent = `Nothing was deleted. ${inWords(error)}`; return; }
+    try { if (me.user) await switchOff().catch(() => { /* there was no bell */ }); await (what === 'leave' ? signOut() : deleteMe()); } catch (error) { out.textContent = `Nothing was deleted. ${inWords(error)}`; return; }
     forgetAll(); location.assign(what === 'leave' ? '../' : location.pathname);
   });
 

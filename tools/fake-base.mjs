@@ -8,10 +8,15 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
+import { push } from '../supabase/functions/bell/push.js';
+import { messageFor } from '../supabase/functions/bell/words.js';
 
 const PORT = Number(process.env.PORT ?? 54330); let SITE = process.argv[2];
+let keys = null; // of the bell, new ones for every start
 if (SITE === '--try') {
-  SITE = '.cache/try'; Object.assign(process.env, { VITE_BASE_URL: `http://localhost:${PORT}`, VITE_BASE_KEY: 'test' }); // only for this build, nothing is written into the code
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  keys = { publicKey: Buffer.from(await crypto.subtle.exportKey('raw', pair.publicKey)).toString('base64url'), privateKey: (await crypto.subtle.exportKey('jwk', pair.privateKey)).d, contact: 'https://example.com/' };
+  SITE = '.cache/try'; Object.assign(process.env, { VITE_BASE_URL: `http://127.0.0.1:${PORT}`, VITE_BASE_KEY: 'test', VITE_PUSH_KEY: keys.publicKey }); // another origin than the pages, as in real life. Only for this build, nothing is written into the code
   await (await import('vite')).build({ build: { outDir: SITE, emptyOutDir: true }, logLevel: 'warn' });
 }
 const users = new Map(); const tokens = new Map(); const fresh = new Map(); let calls = 0;
@@ -77,12 +82,13 @@ const rpc = {
     t.members = t.members.filter((m) => m.group_id !== g || (who !== x.owner && m.user_id !== who)); if (who === x.owner) t.groups = t.groups.filter((y) => y.id !== g); return null;
   },
   people: (me, { g }) => { if (!inGroup(me, g)) return []; const x = t.groups.find((y) => y.id === g); return t.members.filter((m) => m.group_id === g).map((m) => t.profiles.find((p) => p.id === m.user_id)).filter(Boolean).map((p) => ({ id: p.id, name: x.kind === 'home' || p.id === me ? p.name : '', nick: p.nick, avatar: p.avatar, owner: x.owner === p.id })); },
-  set_bells: (me, { list }) => { t.bells = t.bells.filter((b) => b.user_id !== me || b.sent_at || b.what === 'ring'); const ok = list.filter((x) => Date.parse(x.at) > Date.now() - 6e4 && Date.parse(x.at) < Date.now() + 144 * HOUR); ok.forEach((x) => t.bells.push({ id: calls += 1, user_id: me, ...x, by_name: null, by_user: null, sent_at: null })); return ok.length; },
+  set_bells: (me, { list }) => { t.bells = t.bells.filter((b) => b.user_id !== me || b.sent_at || ['ring', 'test'].includes(b.what)); const ok = list.filter((x) => Date.parse(x.at) > Date.now() - 6e4 && Date.parse(x.at) < Date.now() + 144 * HOUR); ok.forEach((x) => t.bells.push({ id: calls += 1, user_id: me, ...x, by_name: null, by_user: null, sent_at: null })); return ok.length; },
   ring: (me, { who, g }) => {
     if (!inGroup(me, g) || !inGroup(who, g) || who === me || t.groups.find((x) => x.id === g).kind !== 'home') raise('not allowed');
     if (t.bells.some((b) => b.user_id === who && b.by_user === me && Date.parse(b.at) > Date.now() - 6e5)) return false;
     t.bells.push({ id: calls += 1, user_id: who, at: now(), room: 'living', what: 'ring', by_name: t.profiles.find((p) => p.id === me).name, by_user: me, sent_at: null }); return true;
   },
+  ring_me: (me) => { if (t.bells.filter((b) => b.user_id === me && b.what === 'test').length >= 3) return false; t.bells.push({ id: calls += 1, user_id: me, at: now(), room: 'living', what: 'test', by_name: null, by_user: null, sent_at: null }); return true; },
   top_scores: (me, { d }) => { const all = t.scores.filter((s) => s.day === d).sort((a, b) => b.points - a.points || Date.parse(a.at) - Date.parse(b.at)); return all.map((s) => { const p = t.profiles.find((x) => x.id === s.user_id); return { place: 1 + all.filter((x) => x.points > s.points).length, nick: p?.nick ?? [0, 0, 1], avatar: p?.avatar ?? [], points: s.points, me: s.user_id === me, players: all.length }; }).filter((x, i) => i < 20 || x.me); },
   delete_me: (me) => { users.delete(me); const gone = t.groups.filter((g) => g.owner === me).map((g) => g.id); for (const k of Object.keys(t)) t[k] = t[k].filter((x) => x.user_id !== me && x.owner !== me && !(k === 'profiles' && x.id === me) && !(k === 'members' && gone.includes(x.group_id))); return null; },
   ping: () => 1,
@@ -162,11 +168,18 @@ const server = createServer(async (request, response) => {
   try {
     let text = ''; for await (const x of request) text += x; const body = text ? JSON.parse(text) : {}; const me = tokens.get(headers.authorization?.replace('Bearer ', '')); const alive = users.has(me) ? me : null;
     const [, api, , name, fn] = url.pathname.split('/');
-    if (url.pathname === '/__all') { answer(200, { ...t, users: users.size, calls }); return; } // for the tests
+    if (url.pathname === '/__all') { answer(200, { ...t, users: users.size, calls, rung }); return; } // for the tests
     if (api === 'auth') { const job = auth[`${method} ${name}`]; if (!job) throw new No(404, 'not_found', url.pathname); if (/user/.test(name) && !alive) throw new No(403, 'user_not_found', 'User from sub claim in JWT does not exist'); answer(200, job({ query: url.searchParams, body, me: alive })); return; }
     if (api === 'rest' && name === 'rpc') { if (!rpc[fn]) throw new No(404, 'PGRST202', `no function ${fn}`); if (!alive && !['ping', 'top_scores'].includes(fn)) throw NOT_FOR_YOU; answer(200, rpc[fn](alive, body)); return; }
     if (api === 'rest') { const out = table(name, { method, query: url.searchParams, me: alive, body, prefer: headers.prefer ?? '', single: /vnd.pgrst.object/.test(headers.accept) }); answer(method === 'GET' ? 200 : method === 'DELETE' ? 204 : 201, out); return; }
     const path = normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''); const file = join(SITE ?? '.', path.endsWith('/') || path.endsWith('\\') ? `${path}index.html` : path); const data = await readFile(file); response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }); response.end(data);
   } catch (error) { if (error instanceof No) answer(error.status, { code: error.code, message: error.message, msg: error.message }); else answer(error.code === 'ENOENT' || error.code === 'EISDIR' ? 404 : 500, { message: String(error.message) }); if (process.env.LOUD) console.log(method, request.url, error.message); }
 });
-server.on('upgrade', upgrade); server.listen(PORT, () => console.log(`The stand-in for the database listens on http://localhost:${PORT}`));
+server.on('upgrade', upgrade); server.listen(PORT, '127.0.0.1', () => console.log(`The stand-in for the database listens on http://localhost:${PORT}`));
+
+/* ---------- The bell ---------- */
+
+const rung = [];
+if (keys) setInterval(async () => { // what pg_cron and the function "bell" do on the real server
+  for (const b of t.bells.filter((x) => !x.sent_at && Date.parse(x.at) <= Date.now())) { b.sent_at = now(); for (const p of t.pushes.filter((x) => x.user_id === b.user_id)) { const how = await push(p, messageFor(b), keys).catch((e) => e.message); rung.push([b.what, how]); if (how === 'gone') t.pushes = t.pushes.filter((x) => x !== p); } }
+}, 1000);

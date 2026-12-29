@@ -3,7 +3,7 @@ import { drawFace, drawSitting } from '../avatar/face.js';
 import { pic } from '../ui/art.js';
 import { connected } from './config.js';
 import { me, onMe } from './me.js';
-import { onLog } from './log.js';
+import { addAiring, justNow, onLog, ROOM_NAMES } from './log.js';
 import { ALL_PINS, award, earned } from './pins.js';
 
 const root = document.documentElement.dataset.root ?? './';
@@ -15,11 +15,17 @@ const mini = () => (me.face ? `<i class="mini">${drawFace(me.face)}</i>` : '');
 const LOOKS = { '': () => mini() || ICON, face: mini, cat: () => mini() || pic('cat-sit', '', { eager: true }), seat: () => (me.face ? drawSitting(me.face) : pic('cat-sit', 'shelter6__cat')) };
 export const myFace = () => LOOKS.cat();
 
+/** "I did it" on the notification of the bell opens the page with the room in its address. */
+function answerBell() {
+  const room = new URLSearchParams(location.hash.slice(1)).get('did'); if (!room) return;
+  history.replaceState(null, '', location.pathname + location.search); if (room in ROOM_NAMES && !justNow(room)) addAiring({ room, on: true });
+}
 /** Fills every [data-me] of the page, now and whenever something changes. */
 export function initMine() {
   document.querySelector('.lift').insertAdjacentHTML('beforeend', `<a class="lift__town lift__me" href="${DOOR}"${atDoor ? ' aria-current="page"' : ''}><i data-me></i><span>My door</span></a>`);
   const paint = () => document.querySelectorAll('[data-me]').forEach((x) => { x.innerHTML = LOOKS[x.dataset.me](); x.classList.toggle('has-face', Boolean(me.face)); });
   onMe(paint); paint(); addEventListener('ajar-me', paint); initPins();
+  answerBell(); addEventListener('hashchange', answerBell);
   // The quiet work begins when somebody has moved in, today or on an earlier visit.
   let busy = false; const work = () => { if (!connected || !me.user || busy) return; busy = true; import('./sync.js').then((m) => m.startSync()).then((on) => { busy = on; }, () => { busy = false; }); };
   onMe(work); (window.requestIdleCallback ?? setTimeout)(work, { timeout: 4000 });

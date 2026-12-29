@@ -13,5 +13,6 @@ export async function startSync() {
   await loadGroups().catch(() => {}); dispatchEvent(new Event('ajar-groups'));
   quiet(sendLog); let wait = 0; onLog(() => { clearTimeout(wait); wait = setTimeout(() => quiet(sendLog), 400); }); addEventListener('online', () => quiet(sendLog));
   quiet(sendHome); setInterval(() => { if (!document.hidden) quiet(sendHome); }, 6000); document.addEventListener('visibilitychange', () => quiet(sendHome));
+  import('./bell.js').then(({ bell, keepBells }) => { if (bell.on) keepBells(); }, () => {});
   return true;
 }

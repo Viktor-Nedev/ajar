@@ -42,7 +42,7 @@ export function loadHome() {
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch { /* nothing remembered */ }
   Object.assign(home, cleanHome(raw));
 }
-export function saveHome() { try { localStorage.setItem(KEY, JSON.stringify(home)); } catch { /* private mode */ } }
+export function saveHome() { try { localStorage.setItem(KEY, JSON.stringify(home)); } catch { /* private mode */ } if (typeof dispatchEvent === 'function') dispatchEvent(new Event('ajar-home')); }
 
 /** Answers for one room: the household from the building, what is usual for such a room, what the visitor changed. */
 export function settingsOf(id) {

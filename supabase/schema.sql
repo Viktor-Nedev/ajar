@@ -59,7 +59,7 @@ create index if not exists airings_group on public.airings (group_id, at desc);
 
 -- Where a phone can be rung, and when. No reason is kept, only the hour and the room.
 create table if not exists public.pushes (
-  endpoint text primary key check (endpoint like 'https://%' and char_length(endpoint) < 900),
+  endpoint text primary key check (char_length(endpoint) < 900 and endpoint ~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)*(push\.services\.mozilla|push\.apple|notify\.windows)\.com)/'), -- only the push services of the browsers
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   p256dh text not null check (char_length(p256dh) < 200),
   auth text not null check (char_length(auth) < 100),
@@ -247,10 +247,10 @@ declare me uuid := auth.uid(); n int;
 begin
   if me is null then raise exception 'sign in first'; end if;
   if jsonb_typeof(list) <> 'array' or jsonb_array_length(list) > 80 then raise exception 'too many bells'; end if;
-  delete from public.bells b where b.user_id = me and b.sent_at is null and b.what <> 'ring';
+  delete from public.bells b where b.user_id = me and b.sent_at is null and b.what not in ('ring', 'test');
   insert into public.bells (user_id, at, room, what)
     select me, x.at, x.room, x.what from jsonb_to_recordset(list) as x(at timestamptz, room text, what text)
-    where x.what in ('burst', 'ajar', 'open', 'shut', 'last', 'test') and x.at between now() - interval '1 minute' and now() + interval '6 days';
+    where x.what in ('burst', 'ajar', 'open', 'shut', 'last') and x.at between now() - interval '1 minute' and now() + interval '6 days';
   get diagnostics n = row_count;
   return n;
 end $$;
@@ -268,6 +268,30 @@ begin
     values (who, now(), 'living', 'ring', (select p.name from public.profiles p where p.id = me), me);
   return true;
 end $$;
+
+-- "Let me hear it": rings at the own phones within a minute. Not more than three times in ten minutes.
+create or replace function public.ring_me() returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'sign in first'; end if;
+  if (select count(*) from public.bells b where b.user_id = me and b.what = 'test' and b.at > now() - interval '10 minutes') >= 3 then return false; end if;
+  insert into public.bells (user_id, at, room, what) values (me, now(), 'living', 'test');
+  return true;
+end $$;
+
+-- For the function that rings (supabase/functions/bell). Every bell is handed out once, and a late one is not rung at all.
+create or replace function public.take_bells() returns table (id bigint, room text, what text, by_name text, phones jsonb)
+language sql volatile security definer set search_path = '' as $$
+  with due as (
+    update public.bells b set sent_at = now()
+    where b.id in (select x.id from public.bells x where x.sent_at is null and x.at <= now() order by x.at limit 100 for update skip locked)
+    returning b.id, b.user_id, b.room, b.what, b.by_name, b.at)
+  select d.id, d.room, d.what, d.by_name, (select jsonb_agg(jsonb_build_object('endpoint', p.endpoint, 'p256dh', p.p256dh, 'auth', p.auth)) from public.pushes p where p.user_id = d.user_id)
+  from due d where d.at > now() - interval '40 minutes';
+$$;
+create or replace function public.drop_phone(gone text) returns void
+language sql volatile security definer set search_path = '' as $$ delete from public.pushes where endpoint = gone; $$;
 
 -- ------------------------------------------------------------------ the game of the day
 
@@ -292,10 +316,11 @@ $$;
 create or replace function public.ping() returns int language sql stable set search_path = '' as $$ select 1; $$;
 
 revoke execute on function public.in_group(uuid), public.airings_today(), public.fresh_code(), public.make_group(text, text), public.new_code(uuid), public.code_of(uuid), public.join_group(text),
-  public.leave_group(uuid, uuid), public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.top_scores(date), public.delete_me(), public.ping() from public, anon, authenticated;
+  public.leave_group(uuid, uuid), public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.ring_me(), public.top_scores(date), public.delete_me(), public.ping(), public.take_bells(), public.drop_phone(text) from public, anon, authenticated;
 grant execute on function public.in_group(uuid), public.airings_today(), public.make_group(text, text), public.new_code(uuid), public.code_of(uuid), public.join_group(text), public.leave_group(uuid, uuid),
-  public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.delete_me() to authenticated;
+  public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.ring_me(), public.delete_me() to authenticated;
 grant execute on function public.top_scores(date), public.ping() to anon, authenticated;
+grant execute on function public.take_bells(), public.drop_phone(text) to service_role; -- never to a browser
 
 -- A family sees an airing, and somebody new at the door, the moment it happens.
 do $$ declare x text; begin

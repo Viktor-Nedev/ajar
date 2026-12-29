@@ -3,4 +3,6 @@
 // Leave them empty and Ajar works without a server: everything stays in the browser.
 export const BASE = import.meta.env?.VITE_BASE_URL ?? '';
 export const PUBLIC_KEY = import.meta.env?.VITE_BASE_KEY ?? '';
+/** The public half of the key that signs the bell. Without it the bell stays off. See docs/supabase.md. */
+export const PUSH_KEY = import.meta.env?.VITE_PUSH_KEY ?? '';
 export const connected = Boolean(BASE && PUBLIC_KEY);
