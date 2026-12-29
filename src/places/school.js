@@ -1,6 +1,10 @@
 // The school: a class that gets sleepy, a timetable for the windows, myths about air and four experiments.
 import { deg } from '../data/units.js';
 import '../styles/school.css';
+import { doneButton } from '../account/done.js';
+import { letterbox } from '../account/letterbox.js';
+import { log, onLog, schoolWeek } from '../account/log.js';
+import { today } from '../account/me.js';
 import { openPlace } from '../shell/place.js';
 import { state, subscribe } from '../store.js';
 import { CLASS_LINES, clockOf, makeClass, planSchool, PUPILS } from '../engine/school.js';
@@ -59,9 +63,34 @@ const TABLE = `<section class="floor rota" id="timetable">${slab('beams')}<div c
   <div class="rota__side"><article class="sheet5" aria-label="Preview of the poster"></article><button type="button" class="btn" data-poster>Print the poster</button></div>
 </div></section>`;
 
+/* ---------- The logbook ---------- */
+
+const LOGBOOK = `<section class="floor log9" id="logbook">${slab('stone')}<div class="wrap">
+  <div class="log9__grid"><div><header class="head9"><h2>The class logbook</h2><p>Read the meter, open the windows, press the button. No meter? The button is enough.</p></header>
+    <div class="log9__do"><div class="meter5 log9__meter">${pic('cl-meter')}<i></i><i></i><i></i><label><span class="sr">What does the meter say, in ppm?</span><input name="ppm9" type="text" inputmode="numeric" maxlength="5" placeholder="ppm" autocomplete="off" /></label></div><div class="log9__press"><p></p><div class="log9__done"></div></div></div></div>
+    <article class="book9"><h3>This week <small>CO₂ before</small></h3><ol></ol><p class="book9__sum"></p></article></div>
+  <div class="post9"></div>
+</div></section>`;
+let shared = null; // the airings of the whole class, once there is one
+function drawBook() {
+  const list = shared ?? log; const week = schoolWeek(list); const day = today(); const asked = view.result ? view.result.plan.blocks.filter((b) => b.kind !== 'lesson' && b.choice.id !== 'shut').length : 0; const last = schoolWeek(list, today(new Date(Date.now() - 7 * 864e5))).reduce((a, d) => a + d.count, 0);
+  $('.book9 ol').replaceChildren(...week.map((d) => {
+    const li = el('li', d.day === day ? 'is-today' : ''); const wins = el('span', 'book9__wins'); wins.setAttribute('role', 'img'); wins.setAttribute('aria-label', d.future ? 'still to come' : `aired ${d.count} times`);
+    for (let i = 0; i < Math.min(8, Math.max(d.count, asked)); i += 1) wins.append(el('i', i < d.count ? '' : 'is-empty'));
+    li.append(el('b', '', new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(new Date(`${d.day}T12:00`))), wins, el('small', '', d.co2 ? `${ppm(d.co2)} ppm` : '')); return li;
+  }));
+  const sum = week.reduce((a, d) => a + d.count, 0); $('.book9__sum').textContent = sum ? `${sum} ${sum === 1 ? 'airing' : 'airings'} this week${last ? `, ${last} the week before` : ''}. ${asked ? `The timetable asks for ${asked} a day, before the bell and in the breaks.` : ''}` : `Nothing noted yet this week. ${asked ? `The timetable asks for ${asked} airings a day.` : ''}`;
+}
+function startBook() {
+  const input = $('[name=ppm9]'); const meter = $('.log9__meter'); const said = () => { const n = Number(input.value.replace(/\D/g, '')); return n >= 300 && n <= 10000 ? n : null; };
+  const read = () => { const n = said(); meter.dataset.level = !n ? '' : n < 1000 ? 'good' : n < CLASS_LINES.bad ? 'so' : 'bad'; $('.log9__press p').textContent = !input.value ? 'Type in what the meter shows.' : !n ? 'A meter shows between 300 and 10,000.' : n < 1000 ? 'Fresh. You can wait a while.' : n < CLASS_LINES.bad ? 'Above 1,000: time for air.' : 'Above 2,000: open everything now.'; };
+  input.addEventListener('input', read); read(); doneButton($('.log9__done'), () => ({ room: 'class', co2: said() }));
+  letterbox($('.log9 .post9'), { kind: 'class', onNews: (list) => { shared = list; drawBook(); } }); onLog(drawBook); drawBook();
+}
+
 /* ---------- Myth or fact ---------- */
 
-const GAME = `<section class="floor myths" id="myths">${slab('stone')}<div class="wrap myths__grid">
+const GAME = `<section class="floor myths" id="myths">${slab('pipes')}<div class="wrap myths__grid">
   <header class="myths__head"><h2>Myth or fact?</h2><p>${MYTHS.length} things people say about air. Vote as a class, then stamp.</p><ol class="myths__score" aria-label="Your answers"></ol><button type="button" class="btn btn--line" data-quiz>Print it as a quiz</button></header>
   <div class="myths__play"><article class="rumour" aria-live="polite"><p class="rumour__n"></p><p class="rumour__say"></p><i class="rumour__stamp" aria-hidden="true"></i>${pic('cl-scroll', 'rumour__scroll')}<div class="rumour__why" hidden><p></p><a></a></div></article>
     <div class="stamps"><button type="button" class="stamper stamper--myth" data-vote="false"><i></i><b>Myth</b></button><button type="button" class="stamper stamper--fact" data-vote="true"><i></i><b>Fact</b></button><button type="button" class="btn" data-more hidden>Next one</button></div></div>
@@ -168,7 +197,7 @@ function work() {
   view.result = planSchool(series, view.days[view.day].midnight, group);
   if (!view.minute || view.minute < group.start - 15) { const first = view.result.plan.blocks.filter((b) => b.kind === 'lesson')[1] ?? view.result.plan.blocks[1]; view.minute = first.from + first.minutes - 5; }
   $('.rota__days').replaceChildren(...view.days.map((d, i) => { const b = el('button', 'chip', dateOf(series[d.midnight].t, { weekday: 'long', day: 'numeric' })); b.type = 'button'; b.setAttribute('aria-pressed', String(i === view.day)); b.addEventListener('click', () => { view.day = i; work(); $$('.rota__days button')[i].focus(); }); return b; }));
-  chart(); drawPupils(); drawMoment(); drawPoster(); drawLab(group);
+  chart(); drawPupils(); drawMoment(); drawPoster(); drawBook(); drawLab(group);
 }
 
 /* ---------- The laboratory ---------- */
@@ -232,8 +261,8 @@ function lessonSheet() {
 openPlace(() => {
   $('.scene').insertAdjacentHTML('beforeend', SCENE);
   $('.board5__title').append($('.scene h1'));
-  $('#main').insertAdjacentHTML('beforeend', TABLE + GAME + LAB);
-  drawPupils(); drawGame();
+  $('#main').insertAdjacentHTML('beforeend', TABLE + LOGBOOK + GAME + LAB);
+  drawPupils(); drawGame(); startBook();
 
   $('.scene').addEventListener('change', (e) => { if (e.target.name === 'mode') { view.mode = e.target.value; $('.scene').dataset.mode = view.mode; drawMoment(); } });
   $('.ring5').addEventListener('click', ({ currentTarget: b }) => {

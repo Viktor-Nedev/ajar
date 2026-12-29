@@ -53,6 +53,7 @@ create table if not exists public.airings (
   co2 int check (co2 between 300 and 10000),
   at timestamptz not null default now()
 );
+create unique index if not exists airings_once on public.airings (user_id, at, room); -- a second try after a lost answer changes nothing
 create index if not exists airings_user on public.airings (user_id, at desc);
 create index if not exists airings_group on public.airings (group_id, at desc);
 
@@ -159,7 +160,8 @@ create policy "one try a day" on public.scores for insert to authenticated
 revoke all on public.profiles, public.homes, public.groups, public.members, public.airings, public.pushes, public.bells, public.scores, public.tries from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.homes, public.pushes to authenticated;
-grant select on public.groups, public.members, public.bells to authenticated;
+grant select (id, kind, name, owner, created_at) on public.groups to authenticated; -- the code is only for the owner, see code_of
+grant select on public.members, public.bells to authenticated;
 grant select, insert, delete on public.airings to authenticated;
 grant select, insert on public.scores to authenticated;
 
@@ -193,6 +195,11 @@ begin
   if x.id is null then raise exception 'only the owner can do this'; end if;
   return x;
 end $$;
+
+create or replace function public.code_of(g uuid) returns table (code text, code_until timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select x.code, x.code_until from public.groups x where x.id = g and x.owner = (select auth.uid()) and x.code_until > now();
+$$;
 
 -- Returns nothing for a wrong or an old code. It must not fail loudly, or the count of tries would be rolled back.
 create or replace function public.join_group(code text) returns setof public.groups
@@ -284,17 +291,19 @@ $$;
 
 create or replace function public.ping() returns int language sql stable set search_path = '' as $$ select 1; $$;
 
-revoke execute on function public.in_group(uuid), public.airings_today(), public.fresh_code(), public.make_group(text, text), public.new_code(uuid), public.join_group(text),
+revoke execute on function public.in_group(uuid), public.airings_today(), public.fresh_code(), public.make_group(text, text), public.new_code(uuid), public.code_of(uuid), public.join_group(text),
   public.leave_group(uuid, uuid), public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.top_scores(date), public.delete_me(), public.ping() from public, anon, authenticated;
-grant execute on function public.in_group(uuid), public.airings_today(), public.make_group(text, text), public.new_code(uuid), public.join_group(text), public.leave_group(uuid, uuid),
+grant execute on function public.in_group(uuid), public.airings_today(), public.make_group(text, text), public.new_code(uuid), public.code_of(uuid), public.join_group(text), public.leave_group(uuid, uuid),
   public.people(uuid), public.set_bells(jsonb), public.ring(uuid, uuid), public.delete_me() to authenticated;
 grant execute on function public.top_scores(date), public.ping() to anon, authenticated;
 
--- A family sees an airing the moment it happens.
-do $$ begin
-  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'airings') then
-    alter publication supabase_realtime add table public.airings;
-  end if;
+-- A family sees an airing, and somebody new at the door, the moment it happens.
+do $$ declare x text; begin
+  foreach x in array array['airings', 'members'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = x) then
+      execute format('alter publication supabase_realtime add table public.%I', x);
+    end if;
+  end loop;
 end $$;
 
 select 'Ajar is ready' as status;

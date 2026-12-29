@@ -20,7 +20,9 @@ export function initMine() {
   document.querySelector('.lift').insertAdjacentHTML('beforeend', `<a class="lift__town lift__me" href="${DOOR}"${atDoor ? ' aria-current="page"' : ''}><i data-me></i><span>My door</span></a>`);
   const paint = () => document.querySelectorAll('[data-me]').forEach((x) => { x.innerHTML = LOOKS[x.dataset.me](); x.classList.toggle('has-face', Boolean(me.face)); });
   onMe(paint); paint(); addEventListener('ajar-me', paint); initPins();
-  if (connected && me.user) (window.requestIdleCallback ?? setTimeout)(() => import('./sync.js').then((m) => m.startSync()).catch(() => { /* next time */ }), { timeout: 4000 });
+  // The quiet work begins when somebody has moved in, today or on an earlier visit.
+  let busy = false; const work = () => { if (!connected || !me.user || busy) return; busy = true; import('./sync.js').then((m) => m.startSync()).then((on) => { busy = on; }, () => { busy = false; }); };
+  onMe(work); (window.requestIdleCallback ?? setTimeout)(work, { timeout: 4000 });
 }
 
 const recall = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };

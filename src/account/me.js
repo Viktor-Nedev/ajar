@@ -5,7 +5,7 @@ import { cleanNick, freshNick, nickName } from './nick.js';
 const KEY = 'ajar:me:v1';
 export const PINS = ['window', 'bell', 'cot', 'book', 'pigeon', 'cup', 'home', 'day'];
 /** Everything the site keeps in a browser. `CARRY` is what can move to another device, if somebody asks for it. */
-export const CARRY = ['ajar:v1', 'ajar:home:v1', 'ajar:nursery:v1', 'ajar:school:v1', 'ajar:pharmacy:v1', 'ajar:unit'];
+export const CARRY = ['ajar:v1', 'ajar:home:v1', 'ajar:nursery:v1', 'ajar:school:v1', 'ajar:pharmacy:v1', 'ajar:unit', 'ajar:log:v1'];
 
 const isDay = (x) => (typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) ? x : null);
 export const cleanName = (text) => String(text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim();

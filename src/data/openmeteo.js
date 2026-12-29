@@ -140,9 +140,13 @@ export async function searchPlaces(name, { signal, count = 6 } = {}) {
 
 /** What the people who live there call it: "Plovdiv" is "Пловдив" on a Bulgarian card. */
 export async function localName(place, language) {
-  const data = await getJson(query(PLACES, { name: place.name, count: 10, language, format: 'json' }));
-  const near = (data.results ?? []).find((r) => Math.abs(r.latitude - place.lat) < 0.15 && Math.abs(r.longitude - place.lon) < 0.15);
-  return near?.name ?? null;
+  const look = async (lang) => (await getJson(query(PLACES, { name: place.name, count: 10, language: lang, format: 'json' }))).results ?? [];
+  // The town itself, and not its old part or its airport.
+  const near = (list) => list.filter((r) => Math.abs(r.latitude - place.lat) < 0.15 && Math.abs(r.longitude - place.lon) < 0.15 && /^PPL(?!X)/.test(r.feature_code ?? 'PPL')).sort((a, b) => (b.population ?? 0) - (a.population ?? 0))[0];
+  const found = near(await look(language)); if (found) return found.name;
+  // In another alphabet the search does not know the English name, so the town is asked for by its number.
+  const { id } = near(await look('en')) ?? {}; if (!id) return null;
+  return (await getJson(query(PLACES.replace('search', 'get'), { id, language, format: 'json' }))).name ?? null;
 }
 
 /** Index of the hour we are in now. */

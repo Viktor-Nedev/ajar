@@ -16,7 +16,7 @@ export function doneButton(box, get) {
       b.className = 'done8__undo'; b.textContent = 'Take it back'; b.addEventListener('click', () => { takeBack(entry); box.querySelector('button')?.focus(); }); box.append(p, b);
     } else {
       b.className = `btn done8__do${on ? ' btn--lamp' : ''}`; b.textContent = on ? 'I did it' : `I aired ${THE[room]}`;
-      b.addEventListener('click', () => { const { what = 'burst', on: asked = false } = get(); addAiring({ room, what: what === 'closed' ? 'burst' : what, on: asked }); box.querySelector('button')?.focus(); }); box.append(b);
+      b.addEventListener('click', () => { const { what = 'burst', on: asked = false, co2 = null } = get(); addAiring({ room, what: what === 'closed' ? 'burst' : what, co2, on: asked }); box.querySelector('button')?.focus(); }); box.append(b);
     }
   };
   onLog(draw); draw(); setInterval(() => { if (!document.hidden && box.isConnected && !box.contains(document.activeElement)) draw(); }, 60000);

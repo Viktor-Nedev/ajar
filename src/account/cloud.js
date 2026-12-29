@@ -1,5 +1,7 @@
 // The way to the database. The library is only fetched by people who moved in, or who are about to.
+import { anybody } from '../avatar/face.js';
 import { BASE, connected, PUBLIC_KEY } from './config.js';
+import { log, setLog } from './log.js';
 import { allKept, CARRY, me, saveMe, today } from './me.js';
 
 export { connected };
@@ -30,9 +32,14 @@ export function inWords(error) {
 const row = () => ({ id: me.user, name: me.name, nick: me.nick, avatar: me.face ?? [], pins: me.pins });
 export async function sendProfile() { if (me.user) await ask((await base()).from('profiles').upsert(row())); }
 
+let asked = false;
 /** Who is signed in on this device. A door that was deleted elsewhere becomes a guest again, and keeps what is in the browser. */
 export async function session() {
-  const db = await base(); const { session: s } = await ask(db.auth.getSession());
+  const db = await base(); let { session: s } = await ask(db.auth.getSession());
+  if (s && !asked) { // the key in this browser may belong to a door that is gone
+    const { error } = await db.auth.getUser(); asked = true;
+    if (error && [401, 403].includes(error.status)) { await db.auth.signOut({ scope: 'local' }).catch(() => {}); s = null; }
+  }
   if (!s && me.user) saveMe({ user: null, email: '' });
   if (s && (s.user.id !== me.user || (s.user.email ?? '') !== me.email)) saveMe({ user: s.user.id, email: s.user.email ?? '' });
   return s;
@@ -42,7 +49,7 @@ export async function session() {
 export async function moveIn() {
   const db = await base();
   const s = (await session()) ?? (await ask(db.auth.signInAnonymously())).session;
-  saveMe({ user: s.user.id, email: s.user.email ?? '', since: me.since ?? today() });
+  saveMe({ user: s.user.id, email: s.user.email ?? '', since: me.since ?? today(), face: me.face ?? anybody() }); // nobody stands in a door without a face
   await sendProfile();
 }
 
@@ -60,14 +67,18 @@ export async function comeIn(email, password) {
   saveMe({ user: user.id, email: user.email ?? email, since: p?.created_at?.slice(0, 10) ?? today(), ...(p ? { name: p.name, nick: p.nick, face: p.avatar.length ? p.avatar : me.face, pins: [...me.pins, ...p.pins] } : {}) });
   if (!p) await sendProfile();
   const home = await ask(db.from('homes').select('data').maybeSingle());
-  if (home) { unpackHome(home.data); saveMe({ carry: true }); }
+  const here = [...log];
+  if (home) { unpackHome(home.data); saveMe({ carry: true }); setLog(joinLogs(home.data['ajar:log:v1'] ?? [], here)); }
+  await fetchLog();
   return Boolean(home);
 }
 
 /* ---------- The home that travels, only if somebody asks for it ---------- */
 
-export const packHome = (kept = allKept()) => Object.fromEntries(CARRY.filter((k) => k in kept).map((k) => [k, kept[k]]));
-export function unpackHome(data, store = localStorage) { for (const k of CARRY) if (data && k in data) store.setItem(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k])); }
+export const packHome = (kept = allKept()) => Object.fromEntries(CARRY.filter((k) => k in kept).map((k) => [k, k === 'ajar:log:v1' ? kept[k].slice(-250) : kept[k]]));
+export function unpackHome(data, store = localStorage) {
+  for (const k of CARRY) if (data && k in data) store.setItem(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]));
+}
 
 let sent = '';
 export async function sendHome() {
@@ -80,6 +91,16 @@ export async function setCarry(on) {
   await ask((await base()).from('homes').delete().eq('user_id', me.user)); saveMe({ carry: false });
 }
 
+/* ---------- The windows that were opened ---------- */
+
+export const joinLogs = (...lists) => [...new Map(lists.flat().filter((x) => x && x.at).map((x) => [`${x.at} ${x.room}`, x])).values()];
+/** What the database knows and this browser does not. */
+export async function fetchLog() {
+  const rows = await ask((await base()).from('airings').select('room, what, co2, at').eq('user_id', me.user).order('at', { ascending: false }).limit(400));
+  const known = rows.map((r) => ({ at: Date.parse(r.at), room: r.room, what: r.what, co2: r.co2, on: false, sent: true }));
+  if (known.some((x) => !log.some((y) => y.at === x.at && y.room === x.room))) setLog(joinLogs(known, log));
+}
+
 /* ---------- Leaving ---------- */
 
 /** Everything the database knows about this person, for the file they can take along. */
@@ -87,7 +108,7 @@ export async function allStored() {
   if (!connected || !me.user) return null;
   const db = await base(); const out = {};
   for (const [name, from] of [['profile', 'profiles'], ['home', 'homes'], ['groups', 'groups'], ['airings', 'airings'], ['bells', 'bells'], ['scores', 'scores']]) {
-    let query = db.from(from).select('*'); if (from === 'airings') query = query.eq('user_id', me.user); out[name] = await ask(query);
+    let query = db.from(from).select(from === 'groups' ? 'id, kind, name, owner, created_at' : '*'); if (from === 'airings') query = query.eq('user_id', me.user); out[name] = await ask(query);
   }
   return out;
 }

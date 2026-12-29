@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanPlayed, dayAfter, playedRow, squares, suggest, utcDay } from '../src/data/daily.js';
-import { byDay, calendar, cleanLog, justNow, longest, streak } from '../src/account/log.js';
+import { byDay, calendar, cleanLog, justNow, longest, schoolWeek, streak } from '../src/account/log.js';
+import { joinLogs, packHome } from '../src/account/cloud.js';
+import { cleanCode, sayCode } from '../src/account/family.js';
 import { ALL_PINS, earned } from '../src/account/pins.js';
 import { PINS, today } from '../src/account/me.js';
 
@@ -34,4 +36,13 @@ test('pins are earned and never guessed', () => {
   assert.deepEqual(ALL_PINS.map((p) => p.id).sort(), [...PINS].sort()); assert.deepEqual(earned({ list: [] }), []);
   const week = list(...Array.from({ length: 7 }, (_, i) => dayAfter('2026-12-20', i))); week[2].on = true;
   assert.deepEqual(earned({ list: week, daily: { x: { points: 104 } }, nursery: { fixed: Array(9).fill('a') }, myths: 14, seen: ['building', 'home', 'school', 'nursery', 'pharmacy', 'square', 'door'], family: true }).sort(), [...PINS].sort());
+});
+
+test('the logbook of the class counts Monday to Friday and only the classroom', () => {
+  const read = cleanLog([[at('2026-12-28', 9), 1400], [at('2026-12-28', 11), 1800], [at('2026-12-29', 9), null]].map(([t, co2]) => ({ at: t, room: 'class', co2 })).concat({ at: at('2026-12-28', 7), room: 'kitchen' }), NOW);
+  const week = schoolWeek(read, '2026-12-29'); assert.deepEqual(week.map((d) => [d.count, d.co2]), [[2, 1600], [1, null], [0, null], [0, null], [0, null]]); assert.equal(week[2].future, true);
+});
+test('a code survives being read aloud, two logs become one', () => {
+  assert.equal(cleanCode(' abcd-efgh '), 'ABCDEFGH'); assert.equal(sayCode('ABCDEFGH'), 'ABCD EFGH'); const [a, b] = [{ at: 1, room: 'kitchen' }, { at: 1, room: 'bedroom' }];
+  assert.equal(joinLogs([a, b], [a]).length, 2); assert.equal(packHome({ 'ajar:log:v1': Array(400).fill(a), 'ajar:me:v1': {} })['ajar:log:v1'].length, 250); assert.ok(!('ajar:me:v1' in packHome({ 'ajar:me:v1': {} })));
 });

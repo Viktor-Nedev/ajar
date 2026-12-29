@@ -184,14 +184,22 @@ async function makeSign() {
   if (bad || !best) facts.append(fact('shut', best ? hours(shut.from, shut.to) : '24 h'));
   const care = { smog: 'easy', heat: 'hot' }[kind];
   const foot = el('footer', 'sign5__foot'); const code = el('div', 'sign5__code'); code.innerHTML = qrSvg(linkFor(cleanSettings({ profile: 'anyone' })), { level: 'M' });
-  const say = el('div'); say.append(both('scan', 'sign5__scan'), both('ask', 'sign5__ask'), el('p', 'sign5__note', `${WORDS[a].note} viktor-nedev.github.io/ajar`)); foot.append(code, say);
+  const note = el('p', 'sign5__note', WORDS[a].note); note.append(' ', el('span', '', 'viktor-nedev.github.io/ajar'));
+  const say = el('div'); say.append(both('scan', 'sign5__scan'), both('ask', 'sign5__ask'), note); foot.append(code, say);
   sign.append(top, word, facts, strip(plan)); if (care) sign.append(both(care, 'sign5__care')); sign.append(foot);
   return sign;
 }
 let signed = 0;
+/** On a day with much to say the letters get smaller, so that the poster stays one sheet of paper. */
+function fitSign(sign) {
+  // Measured on a sheet of its own, because the preview on a phone has another shape than the paper.
+  const bench = el('div', 'bench5'); const sheet = el('article', 'sign5 sign5--print'); sheet.style.width = '560px'; const copy = sign.cloneNode(true); sheet.append(copy); bench.append(sheet); document.body.append(bench);
+  for (const fit of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]) { sign.style.setProperty('--fit', fit); copy.style.setProperty('--fit', fit); if (copy.offsetHeight <= (copy.offsetWidth * 268) / 190 + 2) break; }
+  bench.remove(); return sign;
+}
 async function drawDoor() {
   const ticket = ++signed; $('[name=door0]').value = mine.door[0]; $('[name=door1]').value = mine.door[1];
-  const sign = await makeSign(); if (ticket === signed) $('.sign5').replaceChildren(sign);
+  const sign = await makeSign(); if (ticket !== signed) return; $('.sign5').replaceChildren(sign); fitSign(sign);
 }
 
 /* ---------- Who to call today ---------- */
@@ -278,7 +286,7 @@ function wire() {
   $('#sheet').addEventListener('change', (event) => { if (event.target.name in { size: 1, paper: 1 }) { mine[event.target.name] = event.target.value; save(); drawSheet(); } });
   $('#shop').value = mine.shop;
   $('#door').addEventListener('input', (event) => { const { name, value } = event.target; if (name === 'shop') mine.shop = value.slice(0, 40); else mine.door[Number(name.at(-1))] = value; save(); drawDoor(); });
-  $('[data-door]').addEventListener('click', async () => { const sheet = el('article', 'sign5 sign5--print'); sheet.append(await makeSign()); printSheet(sheet); });
+  $('[data-door]').addEventListener('click', async () => { const sheet = el('article', 'sign5 sign5--print'); sheet.append(fitSign(await makeSign())); printSheet(sheet); });
   $('.calls__form').addEventListener('submit', (event) => {
     event.preventDefault(); const f = event.target.elements; const name = f.who.value.trim(); if (!name) return;
     mine.people.push({ name: name.slice(0, 40), phone: f.tel.value.trim().slice(0, 24), profile: f.case.value, top: f.roof.checked, called: '' }); save(); event.target.reset(); f.who.focus(); drawCalls();
