@@ -16,7 +16,9 @@ export const DO = { closed: 'Shut the window', ajar: 'Leave it ajar', open: 'Ope
 export const NOW = { closed: 'shut', ajar: 'ajar', open: 'wide open', burst: 'airing' };
 
 /** The painted sky behind a scene, with the town at the bottom. */
-export const SKY = `<div class="scene__sky" aria-hidden="true">${AIR}${pic('sun', 'scene__sun', { eager: true })}${pic('moon', 'scene__moon', { eager: true })}${['cloud-2', 'cloud-1', 'cloud-3'].map((n, i) => pic(n, `scene__cloud scene__cloud--${i}`, { eager: true })).join('')}${layer('city-far', { eager: true })}${layer('city-mid', { eager: true })}</div>`;
+const sky = (hills) => `<div class="scene__sky" aria-hidden="true">${AIR}${pic('sun', 'scene__sun', { eager: true })}${pic('moon', 'scene__moon', { eager: true })}${['cloud-2', 'cloud-1', 'cloud-3'].map((n, i) => pic(n, `scene__cloud scene__cloud--${i}`, { eager: true })).join('')}${hills}</div>`;
+export const SKY = sky(layer('city-far', { eager: true }) + layer('city-mid', { eager: true }));
+export const OPEN_SKY = sky(''); // where the houses of the place itself stand in front
 
 /** Colours a scene for one hour of weather. Everything inside may use --glass, the colour of the sky in a small window. */
 export function paintScene(root, w) {

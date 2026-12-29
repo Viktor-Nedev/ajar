@@ -16,7 +16,7 @@ import { art, pic } from '../ui/art.js';
 import { pad } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
 import { reduced } from '../ui/motion.js';
-import { $, $$, el, paintScene, seg, select, SKY, strip } from '../shell/tools.js';
+import { $, $$, el, paintScene, seg, select, OPEN_SKY, strip } from '../shell/tools.js';
 
 const KIND = { smog: 'Dirty air', heat: 'Hot day', pollen: 'Pollen', frost: 'Frost', fine: 'Fine day' };
 const EUROPE = new Set(CITIES.filter((c) => c.lon > -12 && c.lon < 36 && c.lat > 35).map((c) => c.id));
@@ -37,7 +37,7 @@ const kindNow = (c) => c.row.kind[dateNow(c)];
 
 const ROWS = 8; const SIZE = [13, 5, 5, 9]; const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWZ0123456789';
 const flaps = (n, name) => `<span class="flap5 flap5--${name}">${'<i></i>'.repeat(n)}</span>`;
-const SCENE = `${SKY}<img class="plaza__town" src="${art('bg-square')}" srcset="${art('bg-square-s')} 1000w, ${art('bg-square')} 2000w" sizes="(max-width: 860px) 1100px, 125vw" alt="" draggable="false" />
+const SCENE = `${OPEN_SKY}<img class="plaza__town" src="${art('bg-square')}" srcset="${art('bg-square-s')} 1000w, ${art('bg-square')} 2000w" sizes="(max-width: 860px) 1100px, 125vw" alt="" draggable="false" />
   <div class="plaza" aria-hidden="true"><span class="plaza__tree">${pic('sq-tree', 'is-green', { eager: true })}${pic('sq-bare', 'is-bare', { eager: true })}</span>${pic('sq-kiosk', 'plaza__kiosk', { eager: true })}${pic('tram', 'plaza__tram', { eager: true })}${pic('sq-bus', 'plaza__tram plaza__tram--bus', { eager: true })}${pic('sq-bench', 'plaza__bench', { eager: true })}${pic('sq-dog', 'plaza__dog', { eager: true })}${pic('sq-pigeons', 'plaza__birds', { eager: true })}${pic('sq-fountain', 'plaza__fountain', { eager: true })}</div>
   <div class="pillar">${pic('sq-column', '', { eager: true })}<p></p></div>
   <div class="station"><div class="station__clock" aria-hidden="true">${pic('sq-clock', '', { eager: true })}<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#f7f0dc"/>${Array.from({ length: 12 }, (_, i) => `<path d="M60 7v${i % 3 ? 7 : 13}" stroke="#16213a" stroke-width="${i % 3 ? 3 : 5}" transform="rotate(${i * 30} 60 60)"/>`).join('')}<g class="station__h"><path d="M60 64V32" stroke="#16213a" stroke-width="7" stroke-linecap="round"/></g><g class="station__m"><path d="M60 66V17" stroke="#16213a" stroke-width="4.500" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="#a8462c"/></svg></div>

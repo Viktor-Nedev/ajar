@@ -1,6 +1,5 @@
 /* ---------- The square ---------- */
 .place--square .scene { height: min(100svh, 1500px); min-height: 660px; }
-.place--square .scene__sky .layer { display: none; }
 .plaza__town { --s: max(118vw, 190svh); position: absolute; left: calc((100vw - var(--s)) * 0.5 - 28px); bottom: 0; width: var(--s); height: auto; max-width: none; } .plaza__town, .plaza img, .pillar img { filter: brightness(calc(1 - var(--dark, 0) * 0.42)) saturate(calc(1 - var(--dark, 0) * 0.2)); }
 .plaza img { position: absolute; height: auto; } .plaza__tree { position: absolute; left: -90px; bottom: 19svh; width: 24svw; min-width: 330px; } .plaza__tree img { width: 100%; bottom: 0; } .plaza__tree .is-bare, .plaza__tree.is-winter .is-green { opacity: 0; } .plaza__tree.is-winter .is-bare { opacity: 1; }
 .plaza__kiosk { right: 74px; bottom: 18.500svh; width: clamp(200px, 32svh, 380px); } .plaza .plaza__fountain { right: 84px; bottom: 1.500svh; width: clamp(200px, 30svh, 360px); }
