@@ -16,7 +16,7 @@ import { qrSvg } from '../ui/qr.js';
 import { art, pic } from '../ui/art.js';
 import { pad } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
-import { reduced } from '../ui/motion.js';
+import { onceVisible, reduced } from '../ui/motion.js';
 import { $, $$, el, keep, paintScene, printSheet, recall, select, seg, strip } from '../shell/tools.js';
 
 const SITE = 'https://viktor-nedev.github.io/ajar/';
@@ -259,7 +259,10 @@ const nearest = () => CITIES.map((c) => [c.id, Math.hypot(c.lat - state.place.la
 
 /* ---------- Everything together ---------- */
 
-function drawAll() { drawShop(); drawSheet(); drawDoor(); drawCalls(); drawLeaf(); }
+// The pages lie further down and take a moment to fit, so they wait until the door of the shop is open.
+let laid = false;
+function layPages() { if (laid) return; laid = true; drawSheet(); drawDoor(); }
+function drawAll() { drawShop(); if (laid) { drawSheet(); drawDoor(); } else { setTimeout(layPages, 2600); onceVisible($('#sheet'), layPages, '0px'); } drawCalls(); drawLeaf(); }
 
 function wire() {
   $('.scene').addEventListener('click', (event) => {

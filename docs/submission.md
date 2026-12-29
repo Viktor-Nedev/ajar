@@ -44,7 +44,7 @@ yours: shut, ajar, ten minutes wide open, or open.
 Around the building stands a small town:
 
 - **My home** plans every room for four days, and keeps a sleep and cough diary for the doctor.
-- **The nursery** checks a room for eight dangers and plans for pregnancy, a newborn and a child with asthma.
+- **The nursery** checks a room for nine dangers and plans for pregnancy, a newborn and a child with asthma.
 - **The school** gives every lesson its airing, and answers sixteen myths about air.
 - **The pharmacy** prints cards for a whole street and says who to call on a hot day.
 - **The square** shows the best hour in 66 cities, and lets the dust sensors on nearby balconies correct the forecast.
@@ -108,11 +108,11 @@ room-days what that changes and when it does not help.
 
 **Maternal, Child and Reproductive Health.** Studies link fine dust, ozone and heat in pregnancy with early birth and low
 birth weight, and a newborn is home all day and cannot say that it is too hot. The nursery plans the air for pregnancy, the first weeks and a
-child with asthma, checks the room for eight dangers with NHS and CPSC advice, finds the best hour for the pram and prints a card for the first week at home.
+child with asthma, checks the room for nine dangers with NHS and CPSC advice, finds the best hour for the pram and prints a card for the first week at home.
 The school does the same for a class. It shares official advice, always names the doctor or midwife, and promises no outcomes.
 
 **Health Education and Misinformation.** "House plants clean the air." "Cold air gives you a cold." "If it smells of nothing, it is clean."
-Ajar answers sixteen such claims with a source each, gives teachers a lesson of 45 minutes with three experiments, and lets anybody try a claim in a
+Ajar answers sixteen such claims with a source each, gives teachers a lesson of 45 minutes with four experiments, and lets anybody try a claim in a
 model instead of believing it. The answers leave the screen: a window card in twelve languages, a poster for the pharmacy door and a timetable for the
 classroom. We show our own failures in the same place as our successes.
 

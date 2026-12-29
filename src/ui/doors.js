@@ -11,7 +11,7 @@ export const NEIGHBOURS = [
   { id: 'elena', name: 'Grandma Elena, 81', short: 'Elena', says: 'I live right under the roof. You feel every degree up here.', about: 'Lives right under the roof and is home all day.', set: { profile: 'older', people: 1, level: 'top', away: false, bed: 22, wake: 6 } },
   { id: 'ada', name: 'Ada, 3 weeks', short: 'Ada', says: 'Quiet, please. She has just fallen asleep.', about: 'New to the building. Shares a room with her mother.', set: { profile: 'baby', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
   { id: 'petrov', name: 'Mr Petrov, 67', short: 'Mr Petrov', says: 'My doctor told me to mind the dust.', about: 'A weak heart, a ground-floor flat, windows on the street side.', set: { profile: 'heart', people: 1, level: 'ground', away: false, facing: 'west', bed: 23, wake: 7 } },
-  { id: 'iva', name: 'Iva, seven months pregnant', short: 'Iva', says: 'Two of us breathe through this one window.', about: 'Expecting in March. Works from the kitchen table, sleeps badly when it is warm.', set: { profile: 'pregnant', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
+  { id: 'iva', name: 'Iva, seven months pregnant', short: 'Iva', says: 'Two of us breathe through this one window.', about: 'Two months to go. Works from the kitchen table, sleeps badly when it is warm.', set: { profile: 'pregnant', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
   { id: 'niko', name: 'Niko, 21', short: 'Niko', says: 'It is not a cold, it is the birch outside.', about: 'A student with hay fever. Out from nine to five, up until midnight.', set: { profile: 'hayfever', people: 1, level: 'middle', away: true, awayFrom: 9, awayTo: 17, bed: 0, wake: 8 } },
 ];
 

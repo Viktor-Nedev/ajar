@@ -24,6 +24,7 @@ const all = [
   () => shot('calendar', '#day=sofia', wide, async (p) => { await to(p, '.alma', 60); await p.waitForTimeout(900); }),
   () => shot('cellar', '#day=sofia', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
   ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=sofia`, wide)),
+  () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(2600); }),
   () => shot('phone', '#day=sofia', [390, 844]),
 ];
 // Three at a time, so that the animations keep their pace.

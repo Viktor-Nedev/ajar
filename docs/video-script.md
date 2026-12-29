@@ -7,9 +7,9 @@ Shorter than three minutes. One idea, shown with a hand on the window. Speak cal
 | 0:00 | The house at night, the day runs through its 24 windows | "On 30 January, at two in the afternoon, the air over Sofia held ten micrograms of fine dust. At ten in the evening it held a hundred and seven. Same window. Ten times the dust." |
 | 0:15 | The title, the lit window with its hour | "This is Ajar. It works out the right hour to open a window." |
 | 0:22 | Floor 4: a hand pulls the window open in the evening, the room fills with dust. Then Ajar holds it | "Air apps describe the street. But we live in rooms. So we model the room. Leave the window open tonight, and the street comes in. Ajar airs before the smog arrives, then shuts the window." |
-| 0:42 | Floor 3: the doors open, two neighbours side by side | "One day is not one risk. A child with asthma and a grandmother under the roof get different plans, and Ajar says why." |
+| 0:42 | Floor 3: the doors open, two of the six neighbours side by side | "One day is not one risk. A child with asthma and a grandmother under the roof get different plans, and Ajar says why." |
 | 0:55 | Floor 2: "We fry dinner", the plan changes | "Tell it about your room. Then ask: what if we fry dinner? The whole day is planned again." |
-| 1:08 | The nursery: three dangers found and fixed | "The nursery plans for pregnancy, for a newborn and for a child with asthma. It checks the room, with official advice, and says when to call a doctor." |
+| 1:08 | The flight over the town to the nursery, then three dangers found and fixed | "The nursery plans for pregnancy, for a newborn and for a child with asthma. It checks the room, with official advice, and says when to call a doctor." |
 | 1:24 | The school: the line of stale air with windows shut and with the plan, then one myth | "In a shut classroom the air goes stale in one lesson. The school gets a timetable, a lesson with experiments, and sixteen myths with a source for each." |
 | 1:40 | The fridge: the card in English, Bulgarian, Greek. Then a sheet from the pharmacy | "The person who needs this most often has no app. So the plan prints as a card, in twelve languages. A pharmacy can print a whole street." |
 | 1:55 | The square: the board flips, the map changes with the hour | "It works live in any city. No account, nothing to buy." |

@@ -21,7 +21,7 @@ Three minutes, four clicks:
 
 1. **[Hold the window yourself](https://viktor-nedev.github.io/ajar/#window)** through one real evening of smog, and try to beat the plan.
 2. **[Ask what happens if you fry dinner](https://viktor-nedev.github.io/ajar/#flat)** in a room like yours.
-3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for eight things that are not right.
+3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for nine things that are not right.
 4. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
 
 Then the honest part: [does it work, and where does it fail](#does-it-work).
@@ -33,7 +33,7 @@ Every floor is one part of the answer.
 | | |
 |---|---|
 | ![The game with the window in the evening smog](docs/screens/window.jpg) | **4. Beat Ajar.** Five real days: smog in Sofia, smoke in Toronto, a heatwave in Athens, frost in Kraków, winter in Delhi. You move the window, the room fills with dust, and at the end you get points and one lesson. |
-| ![Four doors with four neighbours, one of them open](docs/screens/neighbours.jpg) | **3. The neighbours.** One day is not one risk. A child with asthma, a grandmother under the roof, a newborn and a man with a weak heart get four plans. Put any two side by side and read why they differ. |
+| ![Six doors with six neighbours, one of them open](docs/screens/neighbours.jpg) | **3. The neighbours.** One day is not one risk. A child with asthma, a grandmother under the roof, a newborn, a man with a weak heart, a pregnant woman and a student with hay fever get six plans. Put any two side by side and read why they differ. |
 | ![The room with its settings and the what-if buttons](docs/screens/room.jpg) | **2. Your room.** Floor, window, sun, sleeping hours. Then "what if": fry dinner, light candles, dry laundry, invite guests, buy an air cleaner. The whole day is planned again. |
 | ![A fridge with the window card and magnets for twelve languages](docs/screens/card.jpg) | **1. The fridge.** The plan as a card: twelve languages, three paper sizes, a code that opens the plan on a phone. Print it, save it as a picture or add it to a calendar. |
 | ![A calendar of replayed days](docs/screens/calendar.jpg) | **G. The proof.** Every replayed day is a square, coloured by how much the plan helped. The days on which a habit did better are there too. Click one and the building plays it again. |
@@ -43,11 +43,14 @@ The intercom at the street door answers twenty questions, with a search.
 
 ## The town
 
+Every place has its own page. The way there is a flight over the painted map of the town, and a door at the end of it.
+
 | | |
 |---|---|
+| ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The last button in the lift opens it on every page. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
 | ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
-| ![A nursery with eight numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with eight dangers. The best hour for the pram. A card for the first week at home. |
-| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with three experiments. |
+| ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A card for the first week at home. |
+| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. |
 | ![A pharmacy with a drawer for every language](docs/screens/pharmacy.jpg) | **[The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/).** Many cards on one sheet, a poster for the door, a list of who to call on a hot or smoggy day, a calendar that renews itself, and a small window for any website. |
 | ![A station board with cities and their best hour](docs/screens/square.jpg) | **[The square](https://viktor-nedev.github.io/ajar/square/).** A station board and a map of 66 cities with the best hour in each. Dust sensors on nearby balconies correct the forecast for your streets. |
 
@@ -116,7 +119,7 @@ src/data/     forecast, sensors, cities, myths and answers with sources, results
 src/i18n/     the card in twelve languages
 src/ui/       the building, floor by floor
 src/places/   home, nursery, school, pharmacy, square
-src/shell/    the lift, the map of the town, the city field
+src/shell/    the lift, the map of the town, the flights between the pages, the city field
 tools/        backtest, comparison with real homes, plans for 66 cities, screenshots
 tests/        node --test
 ```
