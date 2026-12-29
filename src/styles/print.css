@@ -1,7 +1,7 @@
 /* Only the card goes on paper, as large as the sheet allows. */
 @media print {
   @page { margin: 10mm; }
-  html, body { background: #fff; overflow: visible; }
+  html, body { background: #fff; overflow: visible; padding: 0 !important; margin: 0 !important; } /* paper is narrow like a phone, but has no buttons at the bottom */
   .preloader, .grain, .slab, .things, .skirt, .lift, .tabs5, .lift-menu, .skip, .hero, .night, .fridge__top, .fridge__toys, .fridge__pin, .fridge__handle, .fridge__feet, .post .head, main > section:not(#card) { display: none !important; }
   .floor--post { background: none; padding: 0; overflow: visible; } .floor--post::before { display: none; }
   .wrap { width: 100%; } .post, .fridge, .fridge__door { display: block; width: 100% !important; border: 0; background: none; box-shadow: none; filter: none; padding: 0; margin: 0; } .fridge__card { visibility: visible !important; opacity: 1 !important; transform: none !important; }

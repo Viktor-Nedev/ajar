@@ -36,6 +36,7 @@
 @media print {
   .place :is(.lift, .tabs5, .grain, .skip, .bar) { display: none !important; }
   html:has(body.is-printing), body.is-printing { background: #fff !important; }
+  html, body { padding: 0 !important; margin: 0 !important; }
   body.is-printing > :not(.printout) { display: none !important; }
   body.is-printing > .printout { display: block; color: #000; }
 }
