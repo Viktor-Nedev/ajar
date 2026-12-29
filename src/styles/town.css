@@ -1,22 +1,19 @@
-/* ---------- The town: map, street at the end of a page, the frame of every place ---------- */
-.town { --dark: 0; border: 0; padding: 0; margin: auto; width: min(1900px, 96vw); max-width: none; max-height: 94svh; border-radius: 16px; overflow: hidden auto; color: var(--ink); background: #bcd6e2; box-shadow: 0 0 0 4px var(--ink), 0 40px 90px rgb(6 10 30 / 0.6); }
-.town::backdrop { background: rgb(8 12 30 / 0.72); }
-.town[open] { animation: town 0.5s var(--out); } @keyframes town { from { opacity: 0; translate: 0 40px; } }
-.town__head { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: start; padding: 26px 32px 0; }
-.town__head h2 { font-size: clamp(2.6rem, 4.6vw, 4rem); } .town__head p { font-size: 1.15rem; max-width: 52ch; } .town__close { grid-column: 2; grid-row: 1 / span 2; }
-.town__sky { position: absolute; inset: 0; overflow: hidden; } .town__sky .layer { left: -4%; width: 108%; } .town__sky .layer--far { --sink: 19%; } .town__sky .layer--mid { --sink: 6%; }
-.town__defs { position: absolute; }
-.town__row { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 0.8vw, 14px); padding: clamp(18px, 3vw, 44px) 26px 0; }
-.town__stop { flex: var(--w) 1 0; min-width: 0; } .town__stop a { height: 100%; }
-.town__stop a { display: block; text-decoration: none; position: relative; border-radius: 8px; }
-.town__stop svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 5px rgb(22 33 58 / 0.35)); transform-origin: 50% 100%; transition: transform 0.45s var(--swing), filter 0.3s; }
-.town__stop a:is(:hover, :focus-visible) svg { transform: scale(1.045); filter: drop-shadow(0 0 16px rgb(255 214 130 / 0.95)); }
-.town__sign { position: relative; z-index: 2; display: grid; gap: 4px; justify-items: center; text-align: center; margin: 8px auto 0; padding: 9px 8px 9px; min-height: 84px; align-content: center; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 2.5px var(--ink); font: 650 1.02rem/1.2 var(--label); }
-.town__sign b { font: 900 1.6rem/1 var(--sign); } .town__stop a[aria-current] .town__sign { background: var(--lamp); }
-.town__road { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 128px; background: 0 0 / auto 100% repeat-x; }
-.town__row { padding-bottom: 26px; }
-.town__flag { transform-origin: 171px 0; animation: flag 2.6s ease-in-out infinite; } @keyframes flag { 50% { transform: skewY(5deg) scaleX(0.94); } }
-.town__cross { animation: cross 3s ease-in-out infinite; } @keyframes cross { 50% { filter: brightness(1.35) drop-shadow(0 0 5px #7dffc0); } }
+/* ---------- The painted map of the town: a dialog on every page, and the end of every place ---------- */
+.town { border: 0; padding: 0; margin: 0; width: 100vw; height: 100svh; max-width: none; max-height: none; overflow: hidden; color: var(--ink); background: #d9cfae; }
+.town__head { position: absolute; z-index: 4; left: 30px; top: 26px; max-width: 390px; padding: 18px 22px 20px; background: var(--paper); border-radius: 12px; box-shadow: 0 0 0 3px var(--ink), 0 14px 30px rgb(40 30 10 / 0.35); }
+.town__head h2 { font-size: clamp(2.6rem, 4vw, 3.6rem); } .town__head p { margin-top: 6px; font-size: 1.12rem; line-height: 1.35; }
+.town__close { position: absolute; z-index: 4; right: 30px; top: 26px; }
+.townmap { position: relative; outline: 0; } .townmap__sheet { position: relative; aspect-ratio: 2000 / 1125; overflow: hidden; } .townmap__map { display: block; width: 100%; height: 100%; }
+.town .townmap { position: absolute; inset: 0; overflow: hidden; } .town .townmap__sheet { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78svh); translate: -50% -50%; }
+.townmap__cloud { position: absolute; pointer-events: none; opacity: 0.82; height: auto; animation: over 80s linear infinite; } .townmap__cloud--1 { width: 17%; top: 1%; } .townmap__cloud--2 { width: 22%; top: 66%; animation-duration: 118s; animation-delay: -30s; }
+@keyframes over { from { left: -24%; } to { left: 102%; } }
+.stop5 { position: absolute; } .stop5 > a { position: absolute; inset: 0; color: var(--ink); text-decoration: none; border-radius: 16px; }
+.stop5 > a::before { content: ''; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 150 / 0.95), rgb(255 214 130 / 0)); mix-blend-mode: soft-light; opacity: 0; transition: opacity 0.3s; }
+.stop5 > a:is(:hover, :focus-visible)::before { opacity: 1; }
+.stop5__sign { position: absolute; translate: -50% 0; display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px 8px; width: max-content; padding: 8px 14px 9px; background: var(--paper); border-radius: 9px; box-shadow: 0 0 0 2.5px var(--ink), 0 7px 14px rgb(40 30 10 / 0.35); font: 650 1rem/1.2 var(--label); transition: transform 0.35s var(--swing), background 0.2s; }
+.stop5__sign b { font: 900 1.65rem/1 var(--sign); align-self: center; } .stop5__sign i { width: 25px; height: 25px; } .stop5__sign i svg { width: 100%; height: 100%; } .stop5__sign span { grid-column: 1 / -1; text-align: center; }
+.stop5 > a:is(:hover, :focus-visible) .stop5__sign { transform: scale(1.09); background: var(--lamp); } .stop5.is-here .stop5__sign { background: var(--lamp); }
+.stop5__cat { position: absolute; translate: -50% 0; height: auto; }
 
 /* The button for it in the lift */
 .lift__town { display: grid; place-items: center; width: 100%; margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 2px solid rgb(80 50 6 / 0.45); background: none; color: var(--ink); position: relative; }
@@ -25,14 +22,6 @@
 .lift__town:is(:hover, :focus-visible) span { opacity: 1; translate: 0 -50%; }
 .lift a b .glyph-place { width: 23px; height: 23px; }
 .lift-menu button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 58px; padding: 0; border: 0; background: none; text-align: left; font: 850 2rem/1 var(--sign); } .lift-menu button .glyph-place { width: 34px; height: 34px; margin: 0 7px; } .lift-menu a b .glyph-place { width: 26px; height: 26px; }
-
-/* Leaving one house for another is walking through a door */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { z-index: 2; transform-origin: 0 50%; animation: leave 0.75s cubic-bezier(0.5, 0, 0.3, 1) both; }
-::view-transition-new(root) { animation: arrive 0.75s var(--out) both; }
-@keyframes leave { to { transform: perspective(1800px) rotateY(-96deg); filter: brightness(0.4); } }
-@keyframes arrive { from { transform: scale(0.93); filter: brightness(0.35); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* ---------- The frame of a place ---------- */
 .place { background: var(--night); }
@@ -50,14 +39,14 @@
 .ending { position: relative; isolation: isolate; --dark: 0; --dusk: 0.9; background: #bcd6e2; color: var(--ink); overflow: hidden; }
 .ending .slab { margin-bottom: 0; }
 .ending__copy { position: relative; z-index: 2; text-align: center; padding: clamp(36px, 4.5vw, 70px) var(--gutter) clamp(20px, 4vw, 70px); } .ending__copy h2 { font-size: clamp(2.6rem, 5vw, 4.4rem); }
-.ending__street { position: relative; } .ending .town__row { width: min(1900px, 100% - 190px); margin: 0 auto; padding-bottom: 30px; }
+.ending { background: #efe6d0; } .ending__street { position: relative; padding-bottom: clamp(40px, 5vw, 84px); } .ending .townmap { width: min(100% - 230px, 1500px, 160svh); margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 9px #a86d33, 0 0 0 12px var(--ink), 0 24px 40px rgb(60 40 10 / 0.35); }
 .ending__small { position: relative; z-index: 3; background: var(--night); color: var(--paper); text-align: center; padding: 18px var(--gutter) 22px; font-size: 1.05rem; } .ending__small a { display: inline-block; padding: 6px 8px; } .ending__small p + p { margin-top: 4px; }
 
 @media (max-width: 860px) {
-  .town__row, .ending .town__row { width: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 22px 14px; padding: 22px 16px 26px; }
-  .town__stop a { display: grid; grid-template-rows: 1fr auto; align-items: end; } .town__stop svg { width: auto; max-width: 100%; height: 170px; margin: 0 auto; }
-  .town__head { padding: 20px 18px 0; } .town__head p { grid-column: 1 / -1; } .town__close { grid-row: 1; }
-  .town__sky .layer { width: 1000px; left: -120px; } .town__sign { width: 100%; } .town__road { display: none; }
+  .town { display: none; } .town[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; } .town__head { position: relative; left: auto; top: auto; max-width: none; border-radius: 0; box-shadow: 0 3px 0 var(--ink); padding: 14px 18px 14px; } .town__close { position: relative; right: auto; top: auto; margin: 12px 18px 18px; }
+  .town .townmap, .ending .townmap { position: relative; inset: auto; width: auto; margin: 0; border-radius: 0; box-shadow: none; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } .ending .townmap { box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink); }
+  .town .townmap__sheet { position: relative; left: 0; top: 0; translate: none; width: auto; height: 100%; } .ending .townmap__sheet { height: 460px; width: auto; }
+  .stop5__sign { padding: 6px 10px; } .stop5__sign b { font-size: 1.35rem; } .stop5__sign span { display: none; } .stop5.is-here .stop5__sign span { display: block; font-size: 0.95rem; }
   .ending__small { padding-bottom: 88px; }
   .bar { padding-top: 12px; }
 }

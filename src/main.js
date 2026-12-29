@@ -17,6 +17,7 @@ import { initProof } from './ui/proof.js';
 import { initIntercom } from './ui/intercom.js';
 import { initFinale } from './ui/finale.js';
 import { openTown } from './shell/town.js';
+import { arrive, arriving, initTrips } from './shell/trip.js';
 
 history.scrollRestoration = 'manual';
 initScroll();
@@ -32,11 +33,13 @@ initBoiler();
 initIntercom();
 initFinale();
 document.addEventListener('click', (event) => { if (event.target.closest('[data-town]')) openTown(); });
+initTrips();
 
 const firstPlan = new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); done(); } }); });
 const started = begin();
 
-openShutters(firstPlan).then(() => {
+const flown = arriving(); arrive();
+openShutters(firstPlan, flown).then(() => {
   holdScroll(false);
   unpack();
   initReveals();

@@ -14,8 +14,11 @@
   <meta property="og:title" content="Ajar: the square" />
   <meta property="og:description" content="The best hour to open a window in sixty cities today, on one map." />
   <meta property="og:image" content="https://viktor-nedev.github.io/ajar/og.jpg" />
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="expect" href="#main" blocking="render" />
 </head>
 <body class="place place--square">
+  <script>try{var t=JSON.parse(sessionStorage.getItem('ajar-trip'));sessionStorage.removeItem('ajar-trip');if(t&&t.to===(document.documentElement.dataset.here||'building')&&Date.now()-t.at<9000){document.documentElement.classList.add('is-arriving');addEventListener('pagereveal',function(e){window.ajarSeam=e.viewTransition});t.fonts.forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='font';l.crossOrigin='';l.href=f;document.head.append(l)});document.body.insertAdjacentHTML('afterbegin',t.html)}}catch(e){}</script>
   <a class="skip" href="#main">Skip to the page</a>
   <main id="main">
     <section class="scene"><h1>The square</h1></section>

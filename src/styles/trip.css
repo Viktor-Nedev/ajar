@@ -1,0 +1,60 @@
+/* ---------- From one place to another ---------- */
+/* The page shrinks into its own house */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+.is-shrinking::view-transition-old(root) { z-index: 2; animation: shrink 0.6s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.is-shrinking::view-transition-new(root) { animation: none; }
+@keyframes shrink { 0% { clip-path: inset(0 round 0); } 78% { opacity: 1; } 100% { transform: translate(var(--to-x), var(--to-y)) scale(0.035); clip-path: inset(4% 24% round 90px); opacity: 0; } }
+/* The back button: a door swings */
+:root:not(.is-shrinking, .is-arriving)::view-transition-old(root) { z-index: 2; transform-origin: 0 50%; animation: leave 0.6s cubic-bezier(0.5, 0, 0.3, 1) both; }
+:root:not(.is-shrinking, .is-arriving)::view-transition-new(root) { animation: come 0.6s var(--out) both; }
+/* After a flight both pages show the same door. The old picture stays on top until the new page has its own (see arrive). */
+.is-arriving::view-transition-old(root) { z-index: 2; animation: hold 2.5s both; } .is-arriving::view-transition-new(root) { animation: none; } @keyframes hold { from, to { opacity: 1; } }
+@keyframes leave { to { transform: perspective(1800px) rotateY(-96deg); filter: brightness(0.4); } }
+@keyframes come { from { transform: scale(0.93); filter: brightness(0.35); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+.trip { position: fixed; inset: 0; z-index: 190; overflow: hidden; background: #d9cfae; cursor: pointer; }
+.trip__map { position: absolute; left: 0; top: 0; width: calc(2000 * 1px); height: calc(1125 * 1px); transform-origin: 0 0; will-change: transform; } .trip__map > img, .trip__map > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.trip__map circle { fill: #fffaf0; stroke: #16213a; stroke-width: 1.500; } .trip__shade { fill: #16213a; opacity: 0.28; }
+.trip__bird { position: absolute; left: 0; top: 0; width: calc(76 * 1px); height: calc(76 * 1px); will-change: transform; } .trip__bird img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px #fffaf0); }
+.trip__cloud { position: absolute; width: 74vw; max-width: none; height: auto; opacity: 0.95; will-change: transform; } .trip__cloud--0 { left: 12vw; bottom: -14vh; } .trip__cloud--1 { left: 14vw; top: -20vh; } .trip__cloud--2 { left: 10vw; top: 34vh; width: 60vw; }
+
+/* What stands in front of a place. Sizes hang on --dh, the height of the door. */
+.cover { position: fixed; inset: 0; z-index: 195; overflow: hidden; --dh: min(62svh, 118vw); --foot: 15svh; will-change: transform, clip-path; }
+body > .cover { animation: cover-late 0.3s 7s forwards; } @keyframes cover-late { to { opacity: 0; visibility: hidden; } } /* if the page never opens it */
+.cover__front, .cover__wall, .cover__shutters { position: absolute; inset: 0; } .cover__front { will-change: transform; perspective: 1500px; }
+.cover__shutters { background: 50% 50% / cover; } .cover--building { display: grid; place-items: center; background: var(--night); }
+.cover--home .cover__wall { background-color: #b4583f; } .cover--pharmacy .cover__wall { background-color: #1f4c9c; }
+.cover__wall { --hw: calc(var(--dh) * 0.462); --hh: calc(var(--dh) * 0.95); background-size: 640px; background-position: 50% 0;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0) left 50% bottom var(--foot) / var(--hw) var(--hh) no-repeat; mask-composite: exclude; }
+.cover__road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); background: 0 0 / auto 100% repeat-x; box-shadow: 0 -3px 0 rgb(22 33 58 / 0.7); }
+.cover__door { position: absolute; left: 50%; bottom: var(--foot); height: var(--dh); width: calc(var(--dh) * 0.5465); translate: -50% 0; perspective: 1500px; }
+.cover__case { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover__leaf { position: absolute; left: 7.6%; top: 4.05%; width: 85.1%; height: 96%; transform-origin: 0 50%; will-change: transform; } .cover__leaf img { width: 100%; height: 100%; }
+.cover__sign { position: absolute; left: 50%; bottom: calc(var(--foot) + var(--dh) + 2.2svh); translate: -50% 0; padding: 0.24em 0.7em 0.3em; white-space: nowrap; border-radius: 0.24em; background: var(--enamel); color: #fff; font: 900 min(7.4svh, 11vw)/1 var(--sign); box-shadow: inset 0 0 0 0.05em var(--enamel), inset 0 0 0 0.1em #fff, 0 0 0 0.05em var(--ink), 0 0.1em 0.2em rgb(10 14 30 / 0.5); }
+.cover__win { position: absolute; bottom: calc(var(--foot) + 17svh); height: 40svh; aspect-ratio: 1 / 1.376; background: linear-gradient(#ffe2a0, #ffc45c) 50% 18% / 200%; } .cover__frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover__win--l { right: calc(50% + var(--dh) * 0.27 + 9svh); } .cover__win--r { left: calc(50% + var(--dh) * 0.27 + 9svh); } .cover__pot { position: absolute; left: 3%; width: 94%; bottom: -13%; height: auto; }
+.cover__cat { position: absolute; bottom: calc(var(--foot) - 1svh); left: calc(50% - var(--dh) * 0.27 - 7svh); height: 11svh; width: auto; }
+.cover__right { position: absolute; bottom: calc(var(--foot) * 0.42); left: calc(50% + var(--dh) * 0.27 + 3svh); height: 27svh; width: auto; } .cover--school .cover__right { height: 20svh; }
+.cover__arch { position: absolute; inset: 0 2% 0; border: calc(var(--dh) * 0.045) solid #f0e4c6; border-bottom: 0; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink); }
+.cover--nursery .cover__wall { background-color: #e9a3ad; background-blend-mode: luminosity; } .cover--school .cover__wall { background-color: #efe2bd; background-blend-mode: soft-light; }
+.cover--school { --dh: min(56svh, 88vw); } .cover--school .cover__wall { --hw: calc(var(--dh) * 0.92); } .cover--school .cover__door { width: calc(var(--dh) * 1.02); }
+.cover--school .cover__leaf { width: 45.5%; left: 4.5%; } .cover--school .cover__leaf--r { left: 50%; transform-origin: 100% 50%; } .cover--school .cover__leaf--r img { scale: -1 1; }
+.cover--school .cover__win--l { right: calc(50% + var(--dh) * 0.5 + 8svh); } .cover--school .cover__win--r { left: calc(50% + var(--dh) * 0.5 + 8svh); } .cover--school .cover__right { left: calc(50% + var(--dh) * 0.5 + 2svh); }
+.cover__bell { position: absolute; left: calc(50% + min(27svh, 40vw)); bottom: calc(var(--foot) + var(--dh) + 1svh); height: 15svh; width: auto; transform-origin: 50% 4%; }
+.cover--pharmacy .cover__leaf { left: 6%; width: 88%; } .cover--pharmacy .cover__win { aspect-ratio: 1.25; height: 38svh; background: 24% 16% / 330% auto; } .cover--pharmacy .cover__frame { object-fit: fill; } .cover--pharmacy .cover__wall { --hw: calc(var(--dh) * 0.478); background-size: 420px; }
+.cover__awning { position: absolute; left: 0; right: 0; bottom: calc(var(--foot) + var(--dh) * 1.005); height: 9svh; translate: 0 6svh; display: none; }
+.cover__cross { position: absolute; bottom: calc(var(--foot) + var(--dh) + 2svh); left: calc(50% + min(35svh, 40vw)); height: 12svh; width: 12svh; fill: #2f9e6b; stroke: #fbf7ec; stroke-width: 3; animation: cross 0.7s ease-in-out infinite; }
+.cover__mobile { position: absolute; top: -2svh; left: 7vw; height: 34svh; width: auto; transform-origin: 50% 0; animation: hang 2.4s ease-in-out infinite; } @keyframes hang { from, to { rotate: -4deg; } 50% { rotate: 4deg; } }
+
+/* The square opens like a card of the station board */
+.cover--square { perspective: 2000px; background: none; }
+.flap { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(#202a4a, #131b36); } .flap--top { top: 0; transform-origin: 50% 100%; will-change: transform; } .flap--low { bottom: 0; background: linear-gradient(#0f1730, #1b2546); clip-path: inset(0% 0% 0% 0%); }
+.flap__word { position: absolute; left: 0; right: 0; top: 0; height: 200%; display: flex; align-items: center; justify-content: center; gap: 0.7vw; } .flap--low .flap__word { top: -100%; }
+.flap__word b { display: grid; place-items: center; width: 8.6vw; height: 13vw; border-radius: 0.8vw; background: #2b365e; color: #ffd98a; font: 850 11vw/1 var(--sign); box-shadow: inset 0 0 0 2px #0b1228, 0 1vw 2vw rgb(0 0 0 / 0.4); }
+.flap__axle { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; background: #080d1f; }
+
+@media (max-width: 860px) {
+  .cover__win { display: none; } .cover__mobile { left: -6vw; height: 24svh; } .cover__right { left: auto; right: 2vw; height: 17svh; } .cover--school .cover__right { left: auto; right: 4vw; height: 14svh; } .cover__cat { left: 5vw; height: 9svh; } .cover__bell { left: auto; right: 5vw; bottom: calc(var(--foot) + var(--dh) + 15svh); } .cover__cross { left: auto; right: 6vw; bottom: calc(var(--foot) + var(--dh) + 16svh); }
+}
+@media print { .trip, .cover { display: none !important; } }

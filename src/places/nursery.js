@@ -8,7 +8,7 @@ import { nextMoves } from '../engine/week.js';
 import { makeSteps } from '../engine/explain.js';
 import { walkDay } from '../engine/walk.js';
 import { CHECKS } from '../data/roomcheck.js';
-import { pic, piece, tile } from '../ui/art.js';
+import { pic, piece } from '../ui/art.js';
 import { pad, STATE_NAMES } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
 import { reduced } from '../ui/motion.js';
@@ -21,36 +21,30 @@ const save = () => keep(KEY, mine);
 
 /* ---------- The room ---------- */
 
-const bars = Array.from({ length: 9 }, (_, i) => `<path d="M${22 + i * 27} 34v104" />`).join('');
 const ROOM = eager(`<svg class="kid" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice"><defs>
-  ${tile('n-wall', 'wall-child', 330)}${tile('n-oak', 't-oak', 520, 188)}${tile('n-brass', 't-brass', 200)}
-  <linearGradient id="n-shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b2208" stop-opacity=".3"/><stop offset=".14" stop-color="#3b2208" stop-opacity="0"/></linearGradient>
-  <radialGradient id="n-light"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
+    <radialGradient id="n-light"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
   <radialGradient id="n-fire"><stop offset="0" stop-color="#ffd37a"/><stop offset=".5" stop-color="#f08a2e"/><stop offset="1" stop-color="#8f3214"/></radialGradient>
   <clipPath id="n-hole"><rect x="752" y="150" width="172" height="248"/></clipPath></defs>
-  <rect width="1600" height="720" fill="url(#n-wall)"/><rect width="1600" height="720" fill="url(#n-shade)"/>
-  <rect y="672" width="1600" height="52" fill="#f3ead4"/><path d="M0 672h1600" stroke="#b69a65" stroke-width="5"/><path d="M0 690h1600" stroke="#d8c79e" stroke-width="3"/>
-  <rect y="724" width="1600" height="176" fill="url(#n-oak)"/><path d="M0 724h1600v16H0z" fill="#3b2208" opacity=".3"/>
+  ${piece('bg-nursery', 0, 0, 1600, 900, '', 'none')}
   <g clip-path="url(#n-hole)"><rect class="kid__sky" x="752" y="150" width="172" height="248"/>${piece('sun', 846, 178, 54, 54, 'kid__sun')}${piece('city-mid', 560, 300, 620, 116, 'kid__town', 'xMidYMax slice')}</g>
   <g class="kid__window">${piece('w-leaf', 752, 150, 86, 248, 'kid__leaf kid__leaf--l', 'none')}${piece('w-leaf', 838, 150, 86, 248, 'kid__leaf kid__leaf--r', 'none')}${piece('w-frame', 714, 98, 248, 342, '', 'none')}</g>
-  <g class="fix fix--window is-hidden"><rect x="826" y="286" width="24" height="42" rx="5" fill="url(#n-brass)" stroke="#5e4413" stroke-width="3"/><path d="M838 294v26" stroke="#5e4413" stroke-width="4"/></g>
+  <g class="fix fix--window is-hidden">${piece('nu-catch', 786, 262, 104, 84)}</g>
   <path d="M706 96h264v26H706z" fill="#f7f0dd" stroke="#8c7548" stroke-width="3"/><g fill="#e4b04a" stroke="#8c7548" stroke-width="2.500">${Array.from({ length: 6 }, (_, i) => `<path d="M${710 + i * 43} 122h41v${i % 2 ? 22 : 26}q-20 12-41 0z" ${i % 2 ? 'fill="#fbf7ec"' : ''}/>`).join('')}</g>
-  <g class="bad bad--cord"><path d="M958 118C966 260 940 380 962 520c8 44-30 44-22 0" fill="none" stroke="#f7f0dd" stroke-width="7"/><path d="M958 118C966 260 940 380 962 520c8 44-30 44-22 0" fill="none" stroke="#7c6a4a" stroke-width="2.500"/></g>
-  <g class="fix fix--cord is-hidden"><path d="M958 118c6 30 3 46 2 60" fill="none" stroke="#7c6a4a" stroke-width="6"/><path d="M948 178q12-16 24 0q-12 40-24 0z" fill="#f7f0dd" stroke="#7c6a4a" stroke-width="3"/><circle cx="960" cy="176" r="6" fill="#c9a24a" stroke="#5e4413" stroke-width="2"/></g>
+  <g class="bad bad--cord"><path d="M961 118V306" stroke="#8a7350" stroke-width="5"/><path d="M961 118V306" stroke="#efe3c6" stroke-width="2.500"/>${piece('nu-cord', 922, 300, 70, 224)}</g><g class="fix fix--cord is-hidden">${piece('nu-cord', 938, 112, 38, 121)}</g>
   ${piece('radiator', 700, 520, 270, 166, '', 'xMidYMax meet')}
-  ${piece('shelf', 1010, 170, 220, 118)}
-  <g class="mould bad bad--damp"><g fill="#2f3b2c">${[[1600, 0, 92], [1560, 30, 40], [1508, 14, 22], [1590, 118, 38], [1548, 98, 20], [1520, 62, 12], [1576, 176, 16], [1488, 44, 8], [1540, 140, 9]].map(([x, y, r], i) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.8}" opacity="${0.3 + (i % 3) * 0.12}"/>`).join('')}</g></g>
+  ${piece('shelf', 996, 262, 216, 116)}<g class="hang5">${piece('nu-mobile', 1012, 62, 150, 192)}</g>
+  <g class="rock5">${piece('nu-rocker', 566, 520, 208, 260)}</g>
+  <g class="bad bad--damp"><g transform="translate(1512 84) scale(1 -1)">${piece('nu-mould', -150, -190, 300, 304, 'mould5')}</g></g>
   <g class="stove"><path d="M1226 0h38v452h-38z" fill="#3a3f4c"/><path d="M1226 0h9v452h-9z" fill="#5a6070"/><path d="M1216 300h58v16h-58z" fill="#4a5060"/><rect x="1172" y="450" width="146" height="224" rx="12" fill="#2c313d" stroke="#171b26" stroke-width="5"/><rect x="1160" y="440" width="170" height="20" rx="6" fill="#444b5b" stroke="#171b26" stroke-width="4"/><rect x="1192" y="484" width="106" height="98" rx="10" fill="#120c0a" stroke="#5a6070" stroke-width="6"/><circle class="stove__fire" cx="1245" cy="552" r="46" fill="url(#n-fire)" opacity=".85" clip-path="url(#n-door)"/><path d="M1192 610h106" stroke="#5a6070" stroke-width="6"/><circle cx="1284" cy="536" r="6" fill="#c9a24a"/><path d="M1186 674v18M1304 674v18" stroke="#171b26" stroke-width="12"/></g><clipPath id="n-door"><rect x="1195" y="487" width="100" height="92" rx="8"/></clipPath>
-  <g class="fix fix--co is-hidden"><rect x="1290" y="330" width="86" height="62" rx="14" fill="#fbf7ec" stroke="#16213a" stroke-width="4"/><circle cx="1318" cy="361" r="13" fill="none" stroke="#9aa3b5" stroke-width="4"/><circle cx="1318" cy="361" r="5" fill="#9aa3b5"/><circle class="blink" cx="1354" cy="361" r="7" fill="#2f9e5b"/></g>
-  <g class="fix fix--warm is-hidden"><rect x="1110" y="318" width="60" height="112" rx="14" fill="#fbf7ec" stroke="#16213a" stroke-width="4"/><path d="M1140 334v62" stroke="#c9d2e6" stroke-width="10" stroke-linecap="round"/><path d="M1140 366v32" stroke="#a8321c" stroke-width="6" stroke-linecap="round"/><circle cx="1140" cy="406" r="11" fill="#a8321c"/><path d="M1152 350h9M1152 364h9M1152 378h9" stroke="#16213a" stroke-width="3"/></g>
-  <g class="chest"><path d="M1392 534h190v170h-190z" fill="url(#n-oak)" stroke="#5e3a17" stroke-width="5"/><path d="M1380 520h214v20h-214z" fill="#a86d33" stroke="#5e3a17" stroke-width="4"/><path d="M1400 594h174M1400 650h174" stroke="#5e3a17" stroke-width="4"/><g fill="#c9a24a" stroke="#5e4413" stroke-width="2">${[568, 622, 678].map((y) => `<circle cx="1450" cy="${y}" r="7"/><circle cx="1524" cy="${y}" r="7"/>`).join('')}</g><path d="M1404 704v16M1570 704v16" stroke="#5e3a17" stroke-width="12"/></g>
+  <g class="fix fix--co is-hidden">${piece('nu-alarm', 1290, 312, 112, 92)}<circle class="blink" cx="1346" cy="354" r="5" fill="#2f9e5b"/></g>
+  <g class="fix fix--warm is-hidden">${piece('nu-thermo', 1092, 424, 88, 88)}</g>
+  <g class="chest">${piece('nu-dresser', 1382, 494, 230, 228)}</g>
   <g class="bad bad--scent"><path d="M1420 486h20v34h-20z" fill="#f6ecd2" stroke="#b99f6a" stroke-width="2.500"/><path class="flame5" d="M1430 456c10 12 10 26 0 26s-10-14 0-26z" fill="#ffb53a" stroke="#b5611d" stroke-width="2"/><path d="M1462 484q0-16 14-16t14 16v36h-28z" fill="#b7d3c7" stroke="#3f6c5c" stroke-width="3"/><path d="M1470 468l-8-34M1476 468v-40M1482 468l9-33" stroke="#8a5a2c" stroke-width="3.500"/><ellipse cx="1540" cy="514" rx="34" ry="9" fill="#8f98a8" stroke="#4a5060" stroke-width="3"/><path d="M1540 508l30-13" stroke="#f7f0dd" stroke-width="8"/><path d="M1564 498l8-3.500" stroke="#c9713a" stroke-width="8"/><g class="wisps">${piece('smoke-2', 1540, 420, 70, 66, 'wisp')}${piece('smoke-1', 1452, 370, 60, 60, 'wisp wisp--2')}</g></g>
   <g class="fix fix--scent is-hidden">${piece('in-plant', 1410, 436, 62, 88)}${piece('in-tulips', 1500, 440, 62, 82)}</g>
-  <g transform="translate(800 548)"><g class="cot"><ellipse cx="130" cy="196" rx="142" ry="12" fill="#3b2208" opacity=".25"/><path d="M8 4h16v190H8zM236 4h16v190h-16z" fill="url(#n-oak)" stroke="#5e3a17" stroke-width="4"/><path d="M24 118h212v44H24z" fill="#fbf7ec" stroke="#b9ad90" stroke-width="3"/><path d="M96 104q70-20 140 4v28H96z" fill="#8fb7a5" stroke="#3f6c5c" stroke-width="3"/><ellipse cx="60" cy="106" rx="25" ry="18" fill="#c98f66" stroke="#7a4a2c" stroke-width="3"/><path d="M40 98q18-22 40-3q-20-6-40 3z" fill="#3a241a"/><path d="M52 108q4 3 8 0M66 108q4 3 8 0" stroke="#4a2a1a" stroke-width="2.500" fill="none"/><g stroke="#5e3a17" stroke-width="11">${bars}</g><g stroke="#c98f4e" stroke-width="6">${bars}</g><path d="M14 22h232v16H14zM14 138h232v26H14z" fill="url(#n-oak)" stroke="#5e3a17" stroke-width="4"/></g></g>
-  ${piece('rug', 900, 770, 470, 92, '', 'none')}
+  <g class="cot"><ellipse cx="946" cy="748" rx="178" ry="13" fill="#3b2208" opacity=".22"/><g class="fix fix--pillow is-hidden">${piece('nu-cot', 780, 504, 332, 248)}</g><g class="bad bad--pillow">${piece('nu-cot-baby', 780, 504, 332, 248)}</g></g>
   ${piece('ada', 1368, 600, 224, 312, 'kid__ada', 'xMidYMax meet')}
-  <g class="bad bad--paint"><path d="M640 838q90 26 200-2l-16 34q-100 18-196 0z" fill="#d9d2bd" stroke="#8c8468" stroke-width="3"/><path d="M664 768h82l-6 80q-35 10-70 0z" fill="#b9c4d6" stroke="#46516b" stroke-width="4"/><ellipse cx="705" cy="768" rx="41" ry="12" fill="#e6a8a0" stroke="#46516b" stroke-width="4"/><path d="M664 768q41 40 82 0q-1 24-12 28q-6 22-14 2q-14 10-22-2q-10 26-18-2q-14 0-16-26z" fill="#e6a8a0"/><path d="M760 838l66-30 6 12-64 30z" fill="#a86d33" stroke="#5e3a17" stroke-width="3"/><path d="M738 850l26-14 8 16-28 12z" fill="#e6a8a0" stroke="#8a5650" stroke-width="3"/><g class="wisps">${piece('smoke-2', 690, 690, 66, 62, 'wisp')}</g></g>
-  <g class="fix fix--paint is-hidden">${piece('box-1', 640, 770, 120, 92, '', 'xMidYMax meet')}${piece('cat-sit', 770, 764, 62, 96, '', 'xMidYMax meet')}</g>
+  <g class="bad bad--paint"><ellipse cx="1174" cy="872" rx="74" ry="9" fill="#3b2208" opacity=".22"/>${piece('nu-paint', 1096, 728, 144, 148)}<g class="wisps">${piece('smoke-2', 1122, 640, 66, 62, 'wisp')}</g></g>
+  <g class="fix fix--paint is-hidden">${piece('box-1', 1080, 776, 120, 92, '', 'xMidYMax meet')}${piece('cat-sit', 1206, 770, 62, 96, '', 'xMidYMax meet')}</g>
   <rect class="kid__dark" width="1600" height="900"/><circle class="kid__glow" cx="840" cy="430" r="520" fill="url(#n-light)"/>
   <g class="spots">${CHECKS.map((c, i) => `<g class="spot" role="button" tabindex="0" data-check="${c.id}" aria-label="Check ${i + 1}: ${c.name}" transform="translate(${c.x} ${c.y})"><circle class="spot__ring" r="34"/><circle class="spot__dot" r="25"/><text class="spot__n" y="9" font-size="28" text-anchor="middle">${i + 1}</text><path class="spot__ok" d="M-10 1l7 8l14-17"/></g>`).join('')}</g></svg>`);
 
@@ -60,7 +54,7 @@ const SCENE = `<div class="kid__box" tabindex="-1">${ROOM}</div>
 /* ---------- Three people, three plans ---------- */
 
 const WHO = [
-  { id: 'pregnant', name: 'Expecting', pic: 'bed-awake', room: { profile: 'pregnant', people: 2, bed: 22, wake: 7, away: true, awayFrom: 8, awayTo: 17 },
+  { id: 'pregnant', name: 'Expecting', pic: 'iva', room: { profile: 'pregnant', people: 2, bed: 22, wake: 7, away: true, awayFrom: 8, awayTo: 17 },
     why: 'Heat and fine dust matter twice now. The plan is stricter on ozone, on dust and on hot nights.',
     facts: [['19 of 24', 'American studies found more early births where there was more fine dust or ozone, 25 of 29 found lower birth weight.', 'Bekkar and others, JAMA Network Open 2020', 'https://doi.org/10.1001/jamanetworkopen.2020.8243'], ['Hot days', 'Pregnant women are on the official list of people at higher risk in the heat.', 'UK government, keep cool at home', 'https://www.gov.uk/government/publications/beat-the-heat-resources-for-hot-weather/beat-the-heat-keep-cool-at-home-checklist']],
     ask: 'Ask your midwife or doctor what is right for you, above all if you have asthma, high blood pressure or feel unwell in the heat.' },
@@ -83,19 +77,17 @@ const PLANS = `<section class="floor trio" id="plans">${slab('beams')}<div class
 
 /* ---------- The pram ---------- */
 
-const wheel = (x) => `<g class="pram__wheel" style="transform-origin:${x}px 150px"><circle cx="${x}" cy="150" r="27" fill="none" stroke="#24304c" stroke-width="9"/><g stroke="#c9a24a" stroke-width="3.500">${[0, 60, 120].map((a) => `<path d="M${x - 23} 150h46" transform="rotate(${a} ${x} 150)"/>`).join('')}</g><circle cx="${x}" cy="150" r="6" fill="#c9a24a" stroke="#5e4413" stroke-width="2"/></g>`;
-const PRAM = `<svg class="pram" viewBox="0 0 230 184" aria-hidden="true"><path d="M186 86L222 30" stroke="#24304c" stroke-width="8" stroke-linecap="round"/><path d="M212 26q12 0 14 12" stroke="#8a5a2c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58 128L170 150M170 126L58 150" stroke="#24304c" stroke-width="7"/><path d="M16 74h172q-6 60-62 60H74q-54 0-58-60z" fill="#1e4fa3" stroke="#122f66" stroke-width="5"/><path d="M16 74q2-62 74-66v66z" fill="#2f66c4" stroke="#122f66" stroke-width="5"/><path d="M90 8L52 74M90 8L26 44" stroke="#122f66" stroke-width="3.500" fill="none"/><path d="M12 70h180v12H12z" fill="#fbf7ec" stroke="#122f66" stroke-width="4"/><ellipse cx="112" cy="64" rx="17" ry="15" fill="#c98f66" stroke="#7a4a2c" stroke-width="3"/><path d="M98 58q14-20 29 0z" fill="#c9713a" stroke="#7a4a2c" stroke-width="3"/><path d="M106 66q3 3 6 0M118 66q3 3 6 0" stroke="#4a2a1a" stroke-width="2.500" fill="none"/>${wheel(58)}${wheel(170)}</svg>`;
 const WALK = `<section class="floor walk" id="walk">${slab('stone')}
   <div class="walk__stage"><div class="walk__sky">${SKY}</div>
     <div class="wrap walk__copy"><article class="walk__board"><h2>The best hour for the pram</h2><p class="walk__best"></p><p class="walk__why"></p><div class="walk__days" role="group" aria-label="Which day"></div></article></div>
     <div class="walk__trees" aria-hidden="true">${pic('tree')}${pic('lamp')}${pic('tree')}${pic('lamp')}</div>
-    <div class="walk__path"><div class="walk__in"><div class="walk__pram">${PRAM}</div><div class="walk__stones" role="radiogroup" aria-label="Hour of the walk"></div></div></div>
+    <div class="walk__path"><div class="walk__in"><div class="walk__pram">${pic('nu-pram')}</div><div class="walk__stones" role="radiogroup" aria-label="Hour of the walk"></div></div></div>
   </div>
   <div class="wrap walk__tips"><p><b>Take the back street.</b> On 89 school runs in one English town, babies in prams could breathe 44% more harmful pollutants than their parents. <a href="https://doi.org/10.1016/j.envint.2020.105671">Sharma and Kumar 2020</a></p><p><b>Never a blanket over the pram.</b> It can overheat the baby. Clip on a parasol instead. <a href="https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/safety-in-the-sun/">NHS</a></p><p><b>Under six months, no direct sun.</b> Go before 11:00 or after 15:00 in summer. <a href="https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/safety-in-the-sun/">NHS</a></p></div></section>`;
 
 const WEEK = `<section class="floor week5" id="week">${slab('beams')}<div class="wrap week5__grid">
   <header class="head5"><h2>The first week at home</h2><p>One page for the door of the baby’s room. The hours come from the newborn’s plan, the list from the check at the top.</p>
-    <label class="field week5__name"><span>Name on the card, if you like</span><input maxlength="24" autocomplete="off" placeholder="Our baby" /></label><button type="button" class="btn" data-week>Print the page</button><p class="week5__local">The name stays in this browser.</p></header>
+    <label class="field week5__name"><span>Name on the card, if you like</span><input maxlength="24" autocomplete="off" placeholder="Our baby" /></label><button type="button" class="btn" data-week>Print the page</button><p class="week5__local">The name stays in this browser.</p></header><div class="week5__iva" aria-hidden="true">${pic('iva-2')}</div>
   <article class="weekcard" aria-label="Preview of the page"></article>
 </div></section>`;
 

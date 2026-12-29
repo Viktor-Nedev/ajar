@@ -1,0 +1,31 @@
+// The painted map of the town. Every spot is measured in the picture, which is 2000 by 1125.
+import { art, pic } from '../ui/art.js';
+import { here, linkTo, PLACES } from './places.js';
+
+export const MAP = { w: 2000, h: 1125 };
+/** `house` is what can be clicked: x, y, width, height. `door` is where the camera goes in, `sign` where the name hangs, `cat` where a cat can sit. */
+export const SPOTS = {
+  building: { house: [470, 90, 372, 482], door: [727, 468], sign: [656, 560], cat: [585, 164] },
+  school: { house: [1150, 120, 440, 470], door: [1303, 385], sign: [1372, 556], cat: [1372, 205] },
+  square: { house: [840, 530, 324, 236], door: [1000, 640], sign: [1002, 752], cat: [1062, 628] },
+  nursery: { house: [1612, 415, 256, 330], door: [1688, 664], sign: [1738, 738], cat: [1650, 436] },
+  home: { house: [430, 615, 322, 390], door: [482, 918], sign: [594, 985], cat: [505, 660] },
+  pharmacy: { house: [1230, 645, 442, 376], door: [1407, 945], sign: [1408, 1012], cat: [1262, 664] },
+};
+const share = (n, of) => `${((100 * n) / of).toFixed(2)}%`;
+
+/** The map as a list of links. A cat sits on the house of the visitor. */
+export function townMap(current = here) {
+  const stops = PLACES.map((p) => {
+    const { house: [x, y, w, h], sign, cat } = SPOTS[p.id]; const is = p.id === current;
+    return `<li class="stop5${is ? ' is-here' : ''}" style="left:${share(x, MAP.w)};top:${share(y, MAP.h)};width:${share(w, MAP.w)};height:${share(h, MAP.h)}"><a href="${linkTo(p.id)}"${is ? ' aria-current="page"' : ''}>${is ? pic('cat-sit', 'stop5__cat', { style: `left:${share(cat[0] - x, w)};bottom:${share(y + h - cat[1], h)};width:${share(34, w)}` }) : ''}<span class="stop5__sign" style="left:${share(sign[0] - x, w)};top:${share(sign[1] - y, h)}"><i>${p.icon}</i><b>${p.name}</b><span>${is ? 'You are here' : p.what}</span></span></a></li>`;
+  }).join('');
+  return `<div class="townmap" tabindex="-1"><div class="townmap__sheet"><img class="townmap__map" src="${art('bg-town-map')}" srcset="${art('bg-town-map-s')} 1000w, ${art('bg-town-map')} 2000w" sizes="(max-width: 860px) 900px, 100vw" width="2000" height="1125" alt="" loading="lazy" decoding="async" draggable="false" />
+    ${pic('cloud-2', 'townmap__cloud townmap__cloud--1')}${pic('cloud-1', 'townmap__cloud townmap__cloud--2')}<ul class="townmap__spots">${stops}</ul></div></div>`;
+}
+
+/** On a phone the sheet is wider than the screen: start with the house of the visitor in the middle. */
+export function centreMap(box, id = here) {
+  const pane = box.querySelector('.townmap'); const { house: [x, , w] } = SPOTS[id];
+  pane.scrollLeft = ((x + w / 2) / MAP.w) * pane.scrollWidth - pane.clientWidth / 2;
+}

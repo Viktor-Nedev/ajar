@@ -55,7 +55,7 @@ function film(canvas, sheet) {
 }
 
 /** Shutters stay closed until the fonts, the pictures and the first plan are there, but never longer than 3 seconds. */
-export async function openShutters(ready) {
+export async function openShutters(ready, flown = false) { // after a flight they have been looked at long enough
   const box = document.querySelector('.preloader');
   const plate = box.querySelector('[data-count]');
   const limit = new Promise((done) => { setTimeout(done, 3000); });
@@ -66,7 +66,7 @@ export async function openShutters(ready) {
   let moving = false;
   const loaded = sheet.decode().then(() => { moving = true; }, () => {});
   const clock = { h: 0 };
-  const count = gsap.to(clock, { h: 24, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { plate.textContent = String(Math.round(clock.h) % 24).padStart(2, '0'); } });
+  const count = gsap.to(clock, { h: 24, duration: flown ? 0.35 : 1.1, ease: 'power2.inOut', onUpdate: () => { plate.textContent = String(Math.round(clock.h) % 24).padStart(2, '0'); } });
   await Promise.all([waiting, count, Promise.race([loaded, limit])]);
   document.documentElement.classList.add('is-ready');
   const timeline = gsap.timeline({ onComplete: () => box.remove() })

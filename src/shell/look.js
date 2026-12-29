@@ -9,5 +9,6 @@ import '../styles/scene.css';
 import '../styles/sections.css';
 import '../styles/lower.css';
 import '../styles/town.css';
+import '../styles/trip.css';
 import '../styles/print.css';
 import './offline.js';

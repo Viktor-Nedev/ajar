@@ -1,4 +1,4 @@
-// The school: a class that gets sleepy, a timetable for the windows, myths about air and three experiments.
+// The school: a class that gets sleepy, a timetable for the windows, myths about air and four experiments.
 import '../styles/school.css';
 import { openPlace } from '../shell/place.js';
 import { state, subscribe } from '../store.js';
@@ -24,27 +24,15 @@ const view = { days: [], day: 0, result: null, minute: 0, mode: 'plan' };
 
 /* ---------- The classroom ---------- */
 
-const HAIR = ['#2b1d18', '#5b3520', '#8a4f28', '#c98a3c', '#1d1a22', '#7a2f1f', '#d9b26a']; const SKIN = ['#8a5636', '#c98f66', '#e6b591', '#6b4128', '#d9a27c']; const WEAR = ['#c65f2e', '#2f6b57', '#d9a83c', '#24406f', '#7a3650', '#a8462c', '#5f8a6f', '#e6dcc0'];
-/** One pupil from behind. Nothing here is a real child: hair, skin and jumper go round in circles of different length. */
-function pupil(x, y, s, i) {
-  const h = HAIR[(i * 5) % 7]; const k = SKIN[(i * 3) % 5]; const c = WEAR[(i * 5 + 2) % 8]; const line = 'stroke="#2a1a14" stroke-width="3.5"';
-  const head = `<ellipse cx="-39" cy="4" rx="7" ry="11" fill="${k}" ${line}/><ellipse cx="39" cy="4" rx="7" ry="11" fill="${k}" ${line}/><path d="M-14 28h28v26h-28z" fill="${k}"/>`;
-  const hair = [
-    `<path d="M-38 10q-4-54 38-54t38 54q-2 26-14 27q-24 8-48 0q-12-2-14-27z" fill="${h}" ${line}/>`,
-    `<path d="M-42 34q-10-80 42-80t42 80q-6 12-14 10q-28 8-56 0q-8 2-14-10z" fill="${h}" ${line}/>`,
-    `<path d="M-38 12q-4-56 38-56t38 56q-4 22-16 23h-44q-12-1-16-23z" fill="${h}" ${line}/><path d="M-11-6q11-10 22 0q12 30 4 74q-15 12-30 0q-8-44 4-74z" fill="${h}" ${line}/><path d="M-12-4h24v9h-24z" fill="${c}" ${line}/>`,
-    `<g fill="${h}" ${line}>${[[-30, -8], [-26, -30], [0, -42], [26, -30], [30, -8], [-28, 16], [28, 16]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="17"/>`).join('')}</g><ellipse cx="0" cy="-4" rx="36" ry="36" fill="${h}"/>`,
-    `<path d="M-38 10q-4-54 38-54t38 54q-3 24-15 25h-46q-12-1-15-25z" fill="${h}" ${line}/><circle cx="-34" cy="-40" r="16" fill="${h}" ${line}/><circle cx="34" cy="-40" r="16" fill="${h}" ${line}/><path d="M0-43v76" stroke="${k}" stroke-width="3" opacity=".7"/>`,
-    `<path d="M-44 46q-8-94 44-94t44 94q-44 24-88 0z" fill="${WEAR[(i * 3 + 1) % 8]}" ${line}/><path d="M-20-34q20 16 40 0" fill="none" stroke="#2a1a14" stroke-width="2" opacity=".4"/>`,
-    `<path d="M-40 60q-12-106 40-106t40 106q-40 16-80 0z" fill="${h}" ${line}/>`,
-  ][(i * 4 + 1) % 7];
-  const hand = i % 4 === 1 ? `<g class="hand"><path d="M58 70q22-60 12-112l20-4q14 60-6 122z" fill="${c}" ${line}/><path d="M69-44q-6-24 2-32q12-4 18 8q4 12 0 22z" fill="${k}" ${line}/></g>` : '';
-  return `<g transform="translate(${x} ${y}) scale(${s})">${hand}<path d="M-66 150q-6-88 34-96q32 14 64 0q40 8 34 96z" fill="${c}" ${line}/><g class="nod" style="animation-delay:-${(i * 0.37) % 3}s">${head}${hair}</g><path d="M-72 104h144v46h-144z" fill="#a86d33" stroke="#5e3a17" stroke-width="4"/><path d="M-72 112h144" stroke="#d9a468" stroke-width="4"/>${i % 3 === 0 ? `<g class="zed" style="animation-delay:-${(i * 0.7) % 4}s"><path d="M30-62h20l-20 24h20" fill="none" stroke="#16213a" stroke-width="6"/></g>` : ''}</g>`;
-}
+/** Desks for two, three pairs of children and each of them also mirrored. More pupils than places in a row sit further back. */
 function drawPupils() {
-  const back = Math.ceil(mine.pupils / 2); const front = mine.pupils - back;
-  const row = (n, y, s, from, shift) => Array.from({ length: n }, (_, i) => pupil(800 + (i - (n - 1) / 2) * Math.min(1720 / n, 178 * s + 20) + shift, y, s * Math.min(1, 15 / n), from + i)).join('');
-  $('.class__pupils').innerHTML = `<rect class="class__shade" y="150" width="1600" height="210" fill="#3b2208" opacity=".16"/>${row(back, 118, 0.86, 0, 0)}${row(front, 232, 1.06, back, 8)}`;
+  const desks = Math.ceil(mine.pupils / 2); const rows = Math.min(3, Math.ceil(desks / 5)); const front = Math.floor(desks / rows);
+  const sizes = Array.from({ length: rows }, (_, r) => front + (r < desks % rows ? 1 : 0)); // the back row is the longest
+  let n = 0;
+  $('.class__desks').innerHTML = sizes.map((count, r) => `<div class="desks" style="--back:${rows - 1 - r}">${Array.from({ length: count }, (_, i) => {
+    const pair = 'abc'[(i + r * 2) % 3]; const [w, h] = { a: [66.8, 72.7], b: [69.3, 73], c: [60.3, 74.2] }[pair]; const at = (n++ * 7) % desks;
+    return `<span class="desk${(i + r) % 2 ? ' desk--turned' : ''}" data-tired-from="${Math.round(1500 + (900 * at) / desks)}">${pic(`cl-${pair}`, 'desk__up', { eager: true, style: `aspect-ratio:100/${h}` })}${pic(`cl-${pair}-tired`, 'desk__down', { eager: true, style: `aspect-ratio:100/${w}` })}</span>`;
+  }).join('')}</div>`).join('');
 }
 
 const opening = (x, i) => `<g class="hw" data-pane="${i}"><rect class="hw__sky" x="${x + 24}" y="34" width="112" height="162"/><g clip-path="url(#s-hole${i})">${piece('city-mid', x - 160, 124, 480, 88, 'class__town', 'xMidYMax slice')}</g>${piece('w-leaf', x + 24, 34, 56, 162, 'hw__leaf hw__leaf--l', 'none')}${piece('w-leaf', x + 80, 34, 56, 162, 'hw__leaf hw__leaf--r', 'none')}${piece('w-frame', x, 0, 160, 220, '', 'none')}<clipPath id="s-hole${i}"><rect x="${x + 24}" y="34" width="112" height="162"/></clipPath></g>`;
@@ -52,12 +40,13 @@ const SCENE = eager(`<div class="class__wall" aria-hidden="true"></div>
   <div class="wrap class">
     <div class="board5"><div class="board5__top"><div class="board5__title"></div><p class="board5__now"></p></div>
       <div class="board5__chart" tabindex="-1"></div>
-      <div class="board5__ledge">${seg('mode', 'Show the class', [['plan', 'With the plan'], ['shut', 'Windows shut']], 'plan')}<label class="board5__time"><span class="sr">Time of the school day</span><input type="range" id="bell" min="0" max="100" value="0" /></label></div></div>
+      <div class="board5__ledge">${seg('mode', 'Show the class', [['plan', 'With the plan'], ['shut', 'Windows shut']], 'plan')}<label class="board5__time"><span class="sr">Time of the school day</span><input type="range" id="bell" min="0" max="100" value="0" /></label><button type="button" class="ring5" aria-label="Ring the bell: on to the next part of the day">${pic('cl-bell', '', { eager: true })}</button></div></div>
     <div class="class__right"><div class="class__clock">${pic('clock', '', { eager: true })}<i class="class__h"></i><i class="class__m"></i></div>
+      <div class="meter5" aria-hidden="true">${pic('cl-meter', '', { eager: true })}<b></b><i></i><i></i><i></i></div>
       <svg class="class__windows" viewBox="0 0 520 300" aria-hidden="true">${[0, 180, 360].map(opening).join('')}${piece('w-sill', -10, 212, 540, 40, '', 'none')}${piece('in-plant', 6, 146, 46, 70)}${piece('in-books', 440, 160, 74, 54)}</svg>
-      <p class="class__state" role="status"></p></div>
+      <div class="class__teacher"><p class="class__state" role="status"></p>${pic('boyan', 'is-calm', { eager: true })}${pic('boyan-2', 'is-busy', { eager: true })}</div></div>
   </div>
-  <i class="class__haze" aria-hidden="true"></i><svg class="class__pupils" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>`);
+  <i class="class__haze" aria-hidden="true"></i><div class="class__desks" aria-hidden="true"></div>`);
 
 /* ---------- Timetable ---------- */
 
@@ -73,22 +62,25 @@ const TABLE = `<section class="floor rota" id="timetable">${slab('beams')}<div c
 
 const GAME = `<section class="floor myths" id="myths">${slab('stone')}<div class="wrap myths__grid">
   <header class="myths__head"><h2>Myth or fact?</h2><p>${MYTHS.length} things people say about air. Vote as a class, then stamp.</p><ol class="myths__score" aria-label="Your answers"></ol><button type="button" class="btn btn--line" data-quiz>Print it as a quiz</button></header>
-  <div class="myths__play"><article class="rumour" aria-live="polite"><p class="rumour__n"></p><p class="rumour__say"></p><i class="rumour__stamp" aria-hidden="true"></i><div class="rumour__why" hidden><p></p><a></a></div></article>
+  <div class="myths__play"><article class="rumour" aria-live="polite"><p class="rumour__n"></p><p class="rumour__say"></p><i class="rumour__stamp" aria-hidden="true"></i>${pic('cl-scroll', 'rumour__scroll')}<div class="rumour__why" hidden><p></p><a></a></div></article>
     <div class="stamps"><button type="button" class="stamper stamper--myth" data-vote="false"><i></i><b>Myth</b></button><button type="button" class="stamper stamper--fact" data-vote="true"><i></i><b>Fact</b></button><button type="button" class="btn" data-more hidden>Next one</button></div></div>
+  <div class="myths__teacher" aria-hidden="true">${pic('boyan-2')}${pic('cl-chalk')}</div>
 </div></section>`;
 
-/* ---------- Three experiments ---------- */
+/* ---------- Four experiments ---------- */
 
 const LAB = `<section class="floor lab" id="lab">${slab('beams')}<div class="wrap">
-  <header class="head5"><h2>A lesson of 45 minutes</h2><p>Three experiments with things from the kitchen drawer. For pupils from about 8 years, with one grown-up at the window.</p></header>
-  <ol class="lab__time">${[['5', 'Myth or fact'], ['10', 'The paper flag'], ['20', 'The climb'], ['5', 'The cold glass'], ['5', 'Hang the poster']].map(([m, t]) => `<li style="--m:${m}"><b>${m} min</b><span>${t}</span></li>`).join('')}</ol>
+  <header class="head5"><h2>A lesson of 45 minutes</h2><p>Four experiments with things from the kitchen drawer. For pupils from about 8 years, with one grown-up at the window and at the candle.</p></header>
+  <ol class="lab__time">${[['5', 'Myth or fact'], ['8', 'The paper flag'], ['20', 'The climb. The candle while you wait'], ['7', 'The cold bottle'], ['5', 'Hang the poster']].map(([m, t]) => `<li style="--m:${m}"><b>${m} min</b><span>${t}</span></li>`).join('')}</ol>
   <div class="lab__grid">
     <article class="exp"><svg viewBox="0 0 320 170" aria-hidden="true"><path d="M20 12h84v140H20z" fill="#a9cfe4" stroke="#8a7a5a" stroke-width="8"/><path d="M104 12l34 16v140l-34-16z" fill="#fbf7ec" stroke="#8a7a5a" stroke-width="6"/><path d="M196 28v124" stroke="#a86d33" stroke-width="8" stroke-linecap="round"/><path class="flag5" d="M200 34q34 12 58 2t56 10q-30 14-56 10t-58 6z" fill="#e46f3c" stroke="#8f3214" stroke-width="3"/><g stroke="#5f8fb0" stroke-width="4" fill="none" stroke-linecap="round"><path d="M112 60q30-10 56 0M112 96q34 10 62 0M112 128q26-8 48 0"/></g></svg>
       <h3>1. The paper flag</h3><p><b>You need</b> a pencil, tape and a strip of tissue paper as long as your hand.</p><p><b>Do this.</b> Hold the flag in the window: tilted, wide open, and wide open with the door open too. How high does it fly?</p><p class="exp__say" data-say="flag"></p></article>
     <article class="exp"><div class="climb" aria-live="polite"></div>
       <h3>2. The climb</h3><p><b>You need</b> a CO₂ meter and 20 minutes with the windows shut. Then open them all.</p><form class="climb__form"><div>${[0, 5, 10, 15, 20].map((m) => `<label class="field"><span>${m} min</span><input type="number" name="m${m}" min="400" max="9999" inputmode="numeric" placeholder="${[620, 910, 1190, 1450, 1700][m / 5]}" /></label>`).join('')}</div></form><p class="exp__say" data-say="climb">Type in at least two readings and your class is drawn next to the model.</p></article>
-    <article class="exp"><svg viewBox="0 0 320 170" aria-hidden="true"><path d="M70 20h92l-10 136H80z" fill="#cfe6ef" stroke="#5f8fb0" stroke-width="6"/><path d="M75 74h82l-6 78H81z" fill="#8fc0d8"/><g fill="#fff" stroke="#5f8fb0" stroke-width="2.500">${[[84, 50], [100, 92], [122, 60], [140, 104], [112, 128], [148, 44], [92, 120], [132, 84]].map(([x, y]) => `<path d="M${x} ${y}q8 10 0 15q-8-5 0-15z"/>`).join('')}</g><path d="M206 30h20v82h-20z" fill="#fbf7ec" stroke="#16213a" stroke-width="4"/><circle cx="216" cy="126" r="19" fill="#a8321c" stroke="#16213a" stroke-width="4"/><path d="M216 120V66" stroke="#a8321c" stroke-width="8"/><path d="M234 46h14M234 64h14M234 82h14" stroke="#16213a" stroke-width="4"/><rect x="186" y="150" width="118" height="8" fill="#a86d33"/></svg>
-      <h3>3. The cold glass</h3><p><b>You need</b> a glass of water from the fridge and a thermometer.</p><p><b>Do this.</b> Put the glass on a desk and wait for drops. They come from the air. A cold corner behind a cupboard does the same, and that is where mould begins.</p><p class="exp__say" data-say="glass"></p></article>
+    <article class="exp">${pic('cl-candle', 'exp__pic')}
+      <h3>3. The candle</h3><p><b>You need</b> a tea light, a small and a large glass, and a grown-up who lights it.</p><p><b>Do this.</b> Put each glass over the flame and count aloud. The flame in the large glass lives longer: more air for one candle.</p><p class="exp__say" data-say="candle"></p></article>
+    <article class="exp">${pic('cl-bottle', 'exp__pic')}
+      <h3>4. The cold bottle</h3><p><b>You need</b> a bottle of water from the fridge and a thermometer.</p><p><b>Do this.</b> Put the bottle on a desk and wait for drops. They come from the air. A cold corner behind a cupboard does the same, and that is where mould begins.</p><p class="exp__say" data-say="glass"></p></article>
   </div><button type="button" class="btn" data-lesson>Print the worksheet</button>
 </div></section>`;
 
@@ -101,14 +93,14 @@ const point = () => { const list = trace(); return list.reduce((a, x) => (x.minu
 const dateOf = (t, options) => new Intl.DateTimeFormat('en-GB', { timeZone: state.zone, ...options }).format(t * 1000);
 
 function chart() {
-  const { plan, shut } = view.result; const small = $('.board5__chart').clientWidth < 520; const [W, H, L, R, T, B] = small ? [520, 330, 62, 14, 16, 40] : [900, 330, 62, 128, 16, 40];
+  const { plan, shut } = view.result; const small = $('.board5__chart').clientWidth < 520; const [W, H, L, R, T, B] = small ? [520, 330, 62, 14, 16, 40] : [900, 410, 62, 128, 16, 40];
   const [from, to] = [plan.trace[0].minute, plan.trace.at(-1).minute + 5]; const top = Math.max(2600, Math.ceil(Math.max(...shut.trace.map((x) => x.co2)) / 1000) * 1000);
   const x = (m) => L + ((m - from) / (to - from)) * (W - L - R); const y = (v) => H - B - (v / top) * (H - T - B);
   const path = (list) => list.map((p, i) => `${i ? 'L' : 'M'}${x(p.minute + 2.5).toFixed(1)} ${y(p.co2).toFixed(1)}`).join('');
   const lessons = plan.blocks.filter((b) => b.kind === 'lesson').map((b) => `<rect x="${x(b.from).toFixed(1)}" y="${T}" width="${(x(b.from + b.minutes) - x(b.from)).toFixed(1)}" height="${H - T - B}" fill="#fff" opacity=".07"/><text x="${x(b.from + b.minutes / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="19">${b.n}</text>`).join('');
   const lines = Array.from({ length: Math.floor(top / 1000) }, (_, i) => (i + 1) * 1000).map((v) => `<path d="M${L} ${y(v).toFixed(1)}H${W - R}" stroke="#fff" stroke-width="${v === CLASS_LINES.bad ? 2.5 : 1.2}" ${v === CLASS_LINES.bad ? 'stroke-dasharray="8 7" opacity=".85"' : 'opacity=".25"'}/><text x="${L - 9}" y="${(y(v) + 6).toFixed(1)}" text-anchor="end" font-size="18">${number.format(v)}</text>`).join('');
   const open = plan.trace.filter((p) => p.position !== 'closed').map((p) => `<rect x="${x(p.minute).toFixed(1)}" y="${H - B - 13}" width="${Math.max(3, x(p.minute + 5) - x(p.minute) - 1.5).toFixed(1)}" height="13" rx="2" fill="#5f9fe0"/>`).join('');
-  const ends = [[plan, 'with the plan', '#5f9fe0'], [shut, 'windows shut', '#d5803a']].map(([r, name, c]) => { const e = r.trace.at(-1); return `<circle cx="${x(e.minute + 2.5)}" cy="${y(e.co2)}" r="6" fill="${c}" stroke="#1f4437" stroke-width="2"/><text x="${small ? W - R - 6 : W - R + 14}" y="${(y(e.co2) + (small ? -18 : 6)).toFixed(1)}" ${small ? 'text-anchor="end" ' : ''}font-size="19" font-weight="750" ${small && r === shut ? 'dy="52"' : ''}>${name}</text>`; }).join('');
+  const ends = [[plan, 'with the plan', '#5f9fe0'], [shut, 'windows shut', '#d5803a']].map(([r, name, c]) => { const e = r.trace.at(-1); return `<circle cx="${x(e.minute + 2.5)}" cy="${y(e.co2)}" r="6" fill="${c}" stroke="#1f4437" stroke-width="2"/><text x="${small ? W - R - 6 : W - R + 14}" y="${(y(e.co2) + (small ? -18 : 6)).toFixed(1)}" ${small ? 'text-anchor="end" ' : ''}font-size="19" font-weight="750" ${small && r === shut ? 'dy="74"' : ''}>${name}</text>`; }).join('');
   const bottom = `<text x="${L - 9}" y="${H - 14}" text-anchor="end" font-size="16">lesson</text>`;
   const box = $('.board5__chart');
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carbon dioxide during the school day. With the windows shut it reaches ${ppm(shut.summary.peak)} ppm, with the plan ${ppm(plan.summary.peak)}. The table of the day is below.">${lessons}${lines}<text x="${L + 8}" y="${(y(CLASS_LINES.bad) - 8).toFixed(1)}" font-size="17">too stale above this line</text>${open}<path d="${path(shut.trace)}" fill="none" stroke="#d5803a" stroke-width="4" stroke-linejoin="round"/><path d="${path(plan.trace)}" fill="none" stroke="#5f9fe0" stroke-width="4" stroke-linejoin="round"/>${ends}${bottom}<g class="cursor5"><path d="M0 ${T}V${H - B}" stroke="#ffc45c" stroke-width="3"/><circle r="8" fill="#ffc45c" stroke="#1f4437" stroke-width="2.500"/></g></svg>`;
@@ -124,7 +116,10 @@ function drawMoment() {
   const mood = p.co2 > CLASS_LINES.bad ? 'stale' : p.co2 > 1400 ? 'dull' : 'fresh';
   root.dataset.mood = p.lesson ? mood : 'break'; root.style.setProperty('--stale', Math.min(1, Math.max(0, (p.co2 - 900) / 3200)).toFixed(3));
   $$('[data-pane]').forEach((g, i) => { g.dataset.state = i < mine.windows ? p.position : 'closed'; });
-  $('.class__state').textContent = p.position === 'closed' ? 'Windows shut' : p.position === 'ajar' ? 'Windows ajar' : 'All windows wide open';
+  $('.class__state').textContent = p.position === 'ajar' ? 'Leave them ajar.' : p.position !== 'closed' ? 'All windows wide open!' : p.co2 > CLASS_LINES.bad ? 'Shut. Nobody can think.' : 'Windows shut.';
+  $('.class__teacher').classList.toggle('is-busy', p.position !== 'closed');
+  $$('.desk').forEach((d) => d.classList.toggle('is-tired', p.lesson && p.co2 > Number(d.dataset.tiredFrom)));
+  $('.meter5').dataset.level = p.co2 > CLASS_LINES.bad ? 'bad' : p.co2 > 1000 ? 'so' : 'good'; $('.meter5 b').textContent = ppm(p.co2);
   $('.board5__now').innerHTML = `<b>${clockOf(p.minute)}</b><span>${where}<br />${ppm(p.co2)} ppm CO₂, ${Math.round(p.temp)}°</span>`;
   $('.class__h').style.rotate = `${(p.minute / 720) * 360}deg`; $('.class__m').style.rotate = `${((p.minute % 60) / 60) * 360}deg`;
   const cursor = $('.cursor5'); if (cursor) { cursor.setAttribute('transform', `translate(${chart.x(p.minute + 2.5).toFixed(1)} 0)`); $('circle', cursor).setAttribute('cy', chart.y(p.co2).toFixed(1)); }
@@ -182,6 +177,7 @@ function drawLab(group) {
   const one = { ...group.room, windows: 1 }; const flow = (p) => airChanges(p, one, w.wind, inside5, w.temp).opening * one.volume;
   $('[data-say="flag"]').textContent = `Ajar expects that a wide window moves about ${Math.round(flow('open') / flow('ajar'))} times as much air as a tilted one at 10:00 on this day.`;
   const drops = dew(inside5, 45); $('[data-say="glass"]').textContent = `In a classroom at 20° with 45% humidity, drops appear on everything colder than about ${Math.round(drops)}°.`;
+  $('[data-say="candle"]').textContent = `Your classroom is the glass. Each of ${mine.pupils} pupils has about ${Math.round(group.room.volume / (mine.pupils + 1))} m³ of it. Nobody runs out of oxygen, but the air goes stale faster when the share is small.`;
   drawClimb(group, w);
 }
 /** Temperature at which air of `t` degrees and this humidity lets its water go (Magnus formula, WMO). */
@@ -203,7 +199,7 @@ function drawClimb(group, w) {
 const game = { order: MYTHS.map((_, i) => i), at: 0, votes: [] };
 function drawGame() {
   const over = game.at >= MYTHS.length; const m = MYTHS[game.order[game.at]]; const vote = game.votes[game.at]; const done = vote !== undefined;
-  const card = $('.rumour'); card.classList.toggle('is-done', done || over); card.dataset.stamp = over ? '' : done ? (m.true ? 'fact' : 'myth') : '';
+  const card = $('.rumour'); card.classList.toggle('is-done', done || over); card.classList.toggle('is-over', over); card.dataset.stamp = over ? '' : done ? (m.true ? 'fact' : 'myth') : '';
   $('.myths__score').replaceChildren(...game.order.map((id, i) => { const v = game.votes[i]; const li = el('li', v === undefined ? (i === game.at ? 'is-now' : '') : v === MYTHS[id].true ? 'is-right' : 'is-wrong'); li.append(el('span', 'sr', `${i + 1}: ${v === undefined ? 'not answered' : v === MYTHS[id].true ? 'right' : 'wrong'}`)); return li; }));
   const right = game.votes.filter((v, i) => v === MYTHS[game.order[i]].true).length;
   $$('[data-vote]').forEach((b) => { b.hidden = done || over; }); const more = $('[data-more]'); more.hidden = !(done || over); more.textContent = over ? 'Play again' : game.at === MYTHS.length - 1 ? 'See the result' : 'Next one';
@@ -223,7 +219,7 @@ function quizSheet() {
 }
 function lessonSheet() {
   const page = el('article', 'paper5'); page.append(el('h1', '', 'The air in our classroom'), el('p', '', 'Name: ______________________________    Date: ______________'));
-  for (const [title, ask, lines] of [['1. The paper flag', 'Draw how high the flag flies: window tilted, window wide open, window and door wide open.', 0], ['2. The climb', 'Read the CO₂ meter every five minutes with the windows shut. Then open them all and read it once more after five minutes.', 1], ['3. The cold glass', 'After how many minutes do you see drops? Where could the same thing happen at home?', 2]]) {
+  for (const [title, ask, lines] of [['1. The paper flag', 'Draw how high the flag flies: window tilted, window wide open, window and door wide open.', 0], ['2. The climb', 'Read the CO₂ meter every five minutes with the windows shut. Then open them all and read it once more after five minutes.', 1], ['3. The candle', 'Count the seconds until the flame goes out. Small glass: ____________   Large glass: ____________', 3], ['4. The cold bottle', 'After how many minutes do you see drops? Where could the same thing happen at home?', 2]]) {
     page.append(el('h2', '', title), el('p', '', ask));
     if (lines === 0) { const row = el('div', 'paper5__boxes'); row.append(...['Tilted', 'Wide open', 'With the door'].map((t) => el('i', '', t))); page.append(row); }
     if (lines === 1) { const table = el('table'); const [a, b] = [el('tr'), el('tr')]; a.append(...['Minutes', '0', '5', '10', '15', '20', 'aired'].map((t) => el('th', '', t))); b.append(...['ppm', '', '', '', '', '', ''].map((t) => el('td', '', t))); table.append(a, b); page.append(table, el('p', '', 'How many ppm does the class add in one minute? ______________')); }
@@ -239,6 +235,10 @@ openPlace(() => {
   drawPupils(); drawGame();
 
   $('.scene').addEventListener('change', (e) => { if (e.target.name === 'mode') { view.mode = e.target.value; $('.scene').dataset.mode = view.mode; drawMoment(); } });
+  $('.ring5').addEventListener('click', ({ currentTarget: b }) => {
+    if (!view.result) return; const parts = view.result.plan.blocks; view.minute = (parts.find((x) => x.from > view.minute) ?? parts[0]).from; drawMoment();
+    b.classList.remove('is-ringing'); void b.offsetWidth; b.classList.add('is-ringing');
+  });
   $('#bell').addEventListener('input', (e) => { view.minute = Number(e.target.value); drawMoment(); });
   const box = $('.board5__chart'); const move = (e) => { const svg = $('svg', box); if (!svg || !view.result) return; const r = svg.getBoundingClientRect(); const [W, L, R] = chart.box; const share = ((e.clientX - r.left) / r.width * W - L) / (W - L - R); view.minute = Math.round((chart.from + Math.min(1, Math.max(0, share)) * (chart.to - 5 - chart.from)) / 5) * 5; drawMoment(); };
   box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e); }); box.addEventListener('pointerdown', move);
