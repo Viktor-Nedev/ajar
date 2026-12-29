@@ -24,10 +24,11 @@ const all = [
   () => shot('calendar', '#day=toronto', wide, async (p) => { await to(p, '.alma', 60); await p.waitForTimeout(900); }),
   () => shot('cellar', '#day=toronto', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
   ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=toronto`, wide)),
+  () => shot('door', 'door/#day=toronto', wide, async (p) => { await p.evaluate(() => { localStorage.setItem('ajar:me:v1', JSON.stringify({ name: 'Maya', nick: [0, 0, 42], face: [2, 4, 5, 0, 1, 3, 0, 0, 0, 2, 0, 5], since: '2026-12-20' })); }); await p.reload(); await p.waitForTimeout(3600); }),
   () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(2600); }),
   () => shot('phone', '#day=toronto', [390, 844]),
 ];
-// Three at a time, so that the animations keep their pace.
+// Two at a time, so that the animations keep their pace.
 const next = async () => { for (let job = all.shift(); job; job = all.shift()) await job(); };
-await Promise.all([next(), next(), next()]);
+await Promise.all([next(), next()]);
 await browser.close();

@@ -1,4 +1,4 @@
-// Weather and air quality from Open-Meteo (CC BY 4.0). No key, no account, no server of ours.
+// Weather and air quality from Open-Meteo (CC BY 4.0). No key, no account, asked straight from the browser.
 import { sunPosition } from '../engine/solar.js';
 import { POLLEN_HIGH } from '../engine/constants.js';
 

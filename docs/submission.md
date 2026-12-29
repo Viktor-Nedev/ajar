@@ -9,25 +9,25 @@ The right hour to open a window. Ajar models the air inside your room for the ne
 
 **Links:** https://viktor-nedev.github.io/ajar/ and https://github.com/Viktor-Nedev/ajar
 
-**Pictures for the gallery:** `docs/screens/`, in this order: `night`, `window`, `room`, `nursery`, `school`, `card`, `calendar`, `square`.
+**Pictures for the gallery:** `docs/screens/`, in this order: `night`, `window`, `room`, `door`, `nursery`, `school`, `card`, `calendar`, `square`, `town`.
 
 **Video:** see [video-script.md](video-script.md).
 
-**Built with:** javascript, vite, gsap, lenis, svg, canvas, webp, open-meteo, copernicus-cams, sensor.community, node.js, playwright, github-actions
+**Built with:** javascript, vite, gsap, lenis, svg, canvas, webp, open-meteo, copernicus-cams, sensor.community, node.js, playwright, github-actions, supabase, web-push
 
 ---
 
 ## Inspiration
 
-On 30 January 2026 the air over Sofia held 10 µg/m³ of fine dust at two in the afternoon and 107 at ten in the evening.
-Whoever opened the bedroom window before going to sleep let in ten times more dust than whoever did it after lunch.
+On 18 July 2026 smoke from forest fires lay over Toronto. At eight in the morning the air held 101 µg/m³ of fine dust, at four in the
+afternoon 9. Whoever aired the bedroom after breakfast let in ten times more dust than whoever waited until after school.
 
 A window is the most common piece of health equipment there is. It costs nothing, everybody has one, and nobody tells
 you when to use it. Air quality apps show a number for the street. But Americans spend about 90% of their time indoors, and what
 counts there is what came in, what stayed, how hot it got and how stale the air became.
 
-The European Environment Agency puts 222,000 early deaths in the EU in 2024 down to fine dust above the WHO guideline.
-In the summer of 2024 heat killed about 62,775 people in Europe, and Bulgaria had the second-highest rate.
+WHO puts 4.5 million early deaths in 2023 down to outdoor air pollution, and 99% of people live where its guidelines are not met.
+In one summer, 2024, heat killed about 62,775 people in Europe alone.
 
 ## What it does
 
@@ -48,8 +48,15 @@ Around the building stands a small town:
 - **The school** gives every lesson its airing, and answers sixteen myths about air.
 - **The pharmacy** prints cards for a whole street and says who to call on a hot day.
 - **The square** shows the best hour in 66 cities, and lets the dust sensors on nearby balconies correct the forecast.
+- **My door** remembers. Press "I did it" after airing and a small window opens in your calendar. Make a face from the wardrobe, and
+  play the same real day as everybody else, a new one every midnight.
 
-It works for any city in the world, without an account and without buying anything.
+<!-- Only when the database is connected: -->
+Families share a door with a code: everybody sees who has aired which room, and can ring the bell at grandmother's. A class keeps one logbook.
+The phone rings at the right hour, even with Ajar closed. And the people who are out in the town stand on the map with their own faces.
+<!-- until here -->
+
+It works for any city in the world. An account is never needed, and there is nothing to buy.
 
 ## How we built it
 
@@ -60,7 +67,11 @@ people need: nobody gets up at night, no open window on an empty ground floor, a
 
 The forecast comes from Open-Meteo and the Copernicus air model. The building is put together
 from painted pieces, and code opens its windows, moves the sky and fills the air with dust. Everything runs in the browser. Four times a day a
-scheduled job works out the plans for 66 cities and publishes them as calendars. The hosting is free.
+scheduled job works out the plans for 66 cities and publishes them as calendars, and picks the real day for the game. The hosting is free.
+
+The part with other people runs on Supabase. Every table has access rules, codes for a family are guarded against guessing, strangers only see
+nicknames made of ready words, and health answers stay in the browser. The notifications are encrypted by our own small implementation of the
+web push standard, checked against the worked example in RFC 8291.
 
 ## Challenges
 
@@ -101,7 +112,7 @@ for a season, with a native speaker for every language.
 
 Use the first one. The other two are for the case that the organisers confirm in writing that a project may enter more than one track.
 
-**Environmental Development.** Fine dust and heat cost hundreds of thousands of lives in Europe in 2024, and most people
+**Environmental Development.** Outdoor air pollution costs 4.5 million lives a year and heat waves tens of thousands more, and most people
 meet both indoors. Ajar turns public forecasts into the one decision everybody can make at home for free: when to open the
 window. It models dust, NO₂, ozone, pollen, heat, cold, damp and stale air in a room, plans the day, and shows on 1,488 replayed
 room-days what that changes and when it does not help.
@@ -124,6 +135,6 @@ classroom. We show our own failures in the same place as our successes.
 |---|---|
 | Health impact | Named people at risk, alerts for heat, smog and carbon monoxide, [the nursery](https://viktor-nedev.github.io/ajar/nursery/), cards for those without a phone |
 | Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md). Free to run, works today in any city |
-| Originality | The room instead of the street, a full-day plan instead of a yes or no, a game and a fridge instead of a dashboard |
-| Execution | Live site with six places, 96 tests, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
+| Originality | The room instead of the street, a full-day plan instead of a yes or no, a game, a fridge and a calendar of open windows instead of a dashboard |
+| Execution | Live site with seven pages, 122 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
 | Communication | One picture: 24 windows are 24 hours |

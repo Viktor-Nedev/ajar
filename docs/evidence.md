@@ -7,6 +7,7 @@ Read in December 2026.
 
 | Claim | Source | Notes |
 |---|---|---|
+| 4.5 million premature deaths worldwide in 2023 are attributable to outdoor air pollution. 99% of people live where the WHO guideline levels are not met | [WHO fact sheet, 23 December 2026](https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health) | All outdoor pollution, not only fine dust, and not only what a window could change. |
 | 222,000 premature deaths in the EU in 2024 are attributable to PM2.5 above the WHO guideline | [European Environment Agency, November 2026](https://www.eea.europa.eu/en/newsroom/news/updated-data-shows-over-220-000-premature-deaths-attributable-to-fine-particle-air-pollution) | The EEA changed its method in 2026, so this is not comparable with earlier reports, which gave just over 180,000 for 2023. |
 | 62,775 heat-related deaths in Europe in the summer of 2024 (95% CI 36,765 to 84,379) | [Janoš et al., Nature Medicine 2025](https://doi.org/10.1038/s41591-025-03954-7) | Per million people, Greece had the highest rate (574) and Bulgaria the second (530). |
 | On average 0.62 ± 0.21 of outdoor PM2.5 is found indoors | [MESA Air, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3385439/) | A large sample of US homes. Older European flats may differ. |

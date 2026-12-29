@@ -4,6 +4,8 @@ import '../styles/last.css';
 import { isFahrenheit, setFahrenheit } from '../data/units.js';
 import { nextOpening } from '../engine/best.js';
 import { state, subscribe } from '../store.js';
+import { connected } from '../account/config.js';
+import { DOOR } from '../account/mine.js';
 import { doneButton } from '../account/done.js';
 import { pic } from '../ui/art.js';
 import { buildStars, layer } from '../ui/city.js';
@@ -14,7 +16,7 @@ const out = (href, text) => `<li><a href="${href}">${text}</a></li>`;
 const PLATES = [
   ['Where the air comes from', `<ul>${out('https://open-meteo.com/', 'Weather data by Open-Meteo.com')}${out('https://atmosphere.copernicus.eu/', 'Air: CAMS ENSEMBLE, Copernicus')}${out('https://sensor.community/', 'Streets: Sensor.Community')}</ul>`],
   ['Look inside', `<ul>${out(linkTo('building', '#boiler'), 'How the building works')}${out(linkTo('building', '#proof'), 'Would it have helped?')}${out('https://github.com/Viktor-Nedev/ajar', 'Code on GitHub')}</ul>`],
-  ['What it knows about you', '<p data-privacy>Your answers stay in this browser. Only the name and the position of your city leave it, to fetch the forecast.</p>'],
+  ['What it knows about you', `<p data-privacy>Your answers stay in this browser. Only the name and the position of your city leave it, to fetch the forecast.${connected ? ` Who moves in also keeps a name, a face and the airings with us, <a href="${DOOR}">and can delete them</a>.` : ''}</p>`],
   ['Not a doctor', '<p>An estimate from a model. Not a medical device and not medical advice. In an emergency call 911, 112 or your local number.</p>'],
 ];
 

@@ -13,16 +13,17 @@ Ajar works out what happens **inside one room** over the next 24 hours: dust, tr
 damp and stale air. Then it says when to open the window, when to leave it ajar, when to air for ten minutes and when to
 shut it. The plan fits on a card for the fridge, in twelve languages, for people who do not use apps.
 
-No account, nothing to buy, any city.
+No account needed, nothing to buy, any city.
 
 ## Start here
 
-Three minutes, four clicks:
+Three minutes, five clicks:
 
 1. **[Hold the window yourself](https://viktor-nedev.github.io/ajar/#window)** through one real evening of smog, and try to beat the plan.
 2. **[Ask what happens if you fry dinner](https://viktor-nedev.github.io/ajar/#flat)** in a room like yours.
 3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for nine things that are not right.
 4. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
+5. **[Move in](https://viktor-nedev.github.io/ajar/door/)**, make a face, and press "I did it" after the next airing.
 
 Then the honest part: [does it work, and where does it fail](#does-it-work).
 
@@ -32,7 +33,7 @@ Every floor is one part of the answer.
 
 | | |
 |---|---|
-| ![The game with the window in the evening smog](docs/screens/window.jpg) | **4. Beat Ajar.** Five real days: smog in Sofia, smoke in Toronto, a heatwave in Athens, frost in Kraków, winter in Delhi. You move the window, the room fills with dust, and at the end you get points and one lesson. |
+| ![The game with the window in the evening smog](docs/screens/window.jpg) | **4. Beat Ajar.** Every day one real city and one real day from the archive, the same for everybody, and one try. Next to it five days to practise: smoke in Toronto, a heatwave in Athens, frost in Kraków, smog in Delhi and Sofia. You move the window, the room fills with dust, and at the end you get points and one lesson. |
 | ![Six doors with six neighbours, one of them open](docs/screens/neighbours.jpg) | **3. The neighbours.** One day is not one risk. A child with asthma, a grandmother under the roof, a newborn, a man with a weak heart, a pregnant woman and a student with hay fever get six plans. Put any two side by side and read why they differ. |
 | ![The room with its settings and the what-if buttons](docs/screens/room.jpg) | **2. Your room.** Floor, window, sun, sleeping hours. Then "what if": fry dinner, light candles, dry laundry, invite guests, buy an air cleaner. The whole day is planned again. |
 | ![A fridge with the window card and magnets for twelve languages](docs/screens/card.jpg) | **1. The fridge.** The plan as a card: twelve languages, three paper sizes, a code that opens the plan on a phone. Print it, save it as a picture or add it to a calendar. |
@@ -50,9 +51,27 @@ Every place has its own page. The way there is a flight over the painted map of 
 | ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The last button in the lift opens it on every page. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
 | ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
 | ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A card for the first week at home. |
-| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. |
+| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. A logbook in which the class notes every airing and the reading of its CO₂ meter. |
 | ![A pharmacy with a drawer for every language](docs/screens/pharmacy.jpg) | **[The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/).** Many cards on one sheet, a poster for the door, a list of who to call on a hot or smoggy day, a calendar that renews itself, and a small window for any website. |
 | ![A station board with cities and their best hour](docs/screens/square.jpg) | **[The square](https://viktor-nedev.github.io/ajar/square/).** A station board and a map of 66 cities with the best hour in each. Dust sensors on nearby balconies correct the forecast for your streets. |
+
+## My door
+
+![A hall with a mirror, a key board and a doormat, and a person with curly hair in the mirror](docs/screens/door.jpg)
+
+A plan is only worth something when somebody opens the window. So Ajar remembers, and gives a reason to come back.
+
+- **I did it.** A button at the end of every page. Each airing opens a small window in the calendar on the wall.
+- **A face of your own.** A wardrobe with people of every age, hair, headscarves, hearing aids and glasses, drawn by code. It stands on the map, flies with the pigeon and waits at the tram stop.
+- **Pins** for the first airing, a week in a row, a safe nursery and more.
+- **One real day a day.** The game has a new city every midnight UTC, and a result to share without spoiling it.
+
+All of this lives in the browser and needs no server.
+
+**With a database behind it** the same door opens from every device, and people can do it together: a family sees who has aired which room and
+can ring the bell at grandmother's, a class shares its logbook, a phone rings at the right hour even with Ajar closed, the game has a list of
+the day, and the faces of visitors stand in front of the houses. The code, the rules of the database and a stand-in to try it all are here:
+[docs/supabase.md](docs/supabase.md). As long as no project is connected, these parts stay hidden and nothing else is missing.
 
 It all works on a phone, with a keyboard and with a screen reader. It can be added to the home screen, and without a connection it
 opens the places you have seen with the last forecast, and says how old that is.
@@ -108,7 +127,8 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 96 tests: physics, planner, data, languages, page, offline
+npm test          # 122 tests: physics, planner, data, languages, page, offline, diary, bell
+npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
 npm run backtest  # repeat the study (downloads past weather once)
 ```
@@ -118,21 +138,33 @@ src/engine/   physics, planner, damp, classroom, game. No dependencies, no page
 src/data/     forecast, sensors, cities, myths and answers with sources, results of the backtest
 src/i18n/     the card in twelve languages
 src/ui/       the building, floor by floor
-src/places/   home, nursery, school, pharmacy, square
+src/places/   home, nursery, school, pharmacy, square, door
+src/account/  diary of airings, pins, families and classes, the bell, the live town
+src/avatar/   the wardrobe and the drawn faces
+supabase/     tables, access rules, and the function that rings the bell
 src/shell/    the lift, the map of the town, the flights between the pages, the city field
-tools/        backtest, comparison with real homes, plans for 66 cities, screenshots
+tools/        backtest, comparison with real homes, plans for 66 cities, the day of the game, screenshots,
+              a search for layout faults on every page and screen size
 tests/        node --test
 ```
 
 The site is plain JavaScript with Vite, GSAP and Lenis. The painted parts are in `src/art/`; the windows, the sky, the smog and
 the charts are moved by code. Four times a day a GitHub Action works out the plans for 66 cities and publishes them as
-calendars. That is all the infrastructure there is, and it costs nothing to run.
+calendars, together with the day of the game. The database is optional and fits into a free plan. It costs nothing to run.
 
 ## Privacy
 
-There is no server of ours and no tracking. The browser asks Open-Meteo for the weather at the chosen city, and
-Sensor.Community for nearby sensors only when somebody presses the button. Rooms, the diary and the call list stay in the
+No tracking, no advertising, no cookies. The browser asks Open-Meteo for the weather at the chosen city, and
+Sensor.Community for nearby sensors only when somebody presses the button. Rooms, health answers, the diary and the call list stay in the
 browser. In a shared link the answers travel after the `#`, which browsers do not send to servers.
+
+With a connected database, and only for people who move in:
+
+- **It stores** a first name, a drawn face, the airings and the points of the day. An email only if somebody wants to open the door from another device.
+- **Health answers never leave the browser** unless somebody presses "Carry my home to my other devices".
+- **Strangers** see a face and a nickname made of two ready words and a number. There is no free text between strangers, only six ready greetings.
+- **The bell** sends the hour and the room to the database, never the reason, and the message is encrypted for that one device.
+- **"Delete everything"** on the doormat removes all of it at once. Every row is protected by [rules in the database](supabase/schema.sql).
 
 ## Safety
 
