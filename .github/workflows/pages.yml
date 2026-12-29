@@ -28,6 +28,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node tools/feeds.mjs dist/feeds
+      - name: Visit every page once before it goes out
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node tools/smoke.mjs || node tools/smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
