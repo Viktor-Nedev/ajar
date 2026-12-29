@@ -27,7 +27,7 @@ export const lastStop = ({ joined = false } = {}) => `<div class="last${joined ?
       <div class="shelter6">
         <div class="shelter6__roof" aria-hidden="true"></div>
         <div class="led6"><p class="led6__top"></p><p class="led6__big"></p><p class="led6__say"></p></div>
-        <div class="shelter6__glass" aria-hidden="true"></div>${pic('sq-bench', 'shelter6__bench')}<div class="shelter6__seat">${pic('cat-sit', 'shelter6__cat')}</div>
+        <div class="shelter6__glass" aria-hidden="true"></div>${pic('sq-bench', 'shelter6__bench')}<div class="shelter6__seat" data-me="seat"></div>
       </div>
       <div class="last__wind">${pic('sq-mast')}<p></p></div>${pic('lamp', 'last__lamp')}${pic('sq-dog', 'last__dog')}
     </div>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-root="../" data-here="door">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My door | Ajar</title>
+  <meta name="description" content="Your own door in the town: a face to look around with, a calendar of every window you opened, and a bell for the right hour." />
+  <meta name="theme-color" content="#16213a" />
+  <link rel="canonical" href="https://viktor-nedev.github.io/ajar/door/" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="../icon-full.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ajar: my door" />
+  <meta property="og:description" content="Your own door in the town: a face to look around with, a calendar of every window you opened, and a bell for the right hour." />
+  <meta property="og:image" content="https://viktor-nedev.github.io/ajar/og.jpg" />
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="expect" href="#main" blocking="render" />
+</head>
+<body class="place place--door">
+  <script>try{var t=JSON.parse(sessionStorage.getItem('ajar-trip'));sessionStorage.removeItem('ajar-trip');if(t&&t.to===(document.documentElement.dataset.here||'building')&&Date.now()-t.at<9000){document.documentElement.classList.add('is-arriving');addEventListener('pagereveal',function(e){window.ajarSeam=e.viewTransition});t.fonts.forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='font';l.crossOrigin='';l.href=f;document.head.append(l)});document.body.insertAdjacentHTML('afterbegin',t.html)}}catch(e){}</script>
+  <a class="skip" href="#main">Skip to the page</a>
+  <main id="main">
+    <section class="scene"><h1>My door</h1></section>
+  </main>
+  <footer class="ending"></footer>
+  <noscript><p class="noscript">Ajar works out your plan in the browser, so it needs JavaScript.</p></noscript>
+  <script type="module" src="/src/places/door.js"></script>
+</body>
+</html>

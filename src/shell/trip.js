@@ -2,9 +2,11 @@
 // and the camera stops at the next door. The next page opens it. One click or key skips the flight.
 import { gsap } from 'gsap';
 import { art } from '../ui/art.js';
+import { drawFace } from '../avatar/face.js';
+import { me } from '../account/me.js';
 import { holdScroll, reduced } from '../ui/motion.js';
 import { cover, openCover, rattle } from './covers.js';
-import { MAP, SPOTS } from './map.js';
+import { MAP, SPOTS, START } from './map.js';
 import { here, linkTo, PLACES } from './places.js';
 
 const NOTE = 'ajar-trip';
@@ -42,14 +44,14 @@ function pack(to, href) {
 let flying = false;
 async function fly(to, href, fromMap) {
   flying = true; holdScroll(true); pack(to, href);
-  const [ax, ay] = SPOTS[here].door; const [bx, by] = SPOTS[to].door; const far = Math.hypot(bx - ax, by - ay);
+  const [ax, ay] = SPOTS[START].door; const [bx, by] = SPOTS[to].door; const far = Math.hypot(bx - ax, by - ay);
   const box = Object.assign(document.createElement('div'), { className: 'trip' }); box.setAttribute('aria-hidden', 'true');
   const [cx, cy] = [(ax + bx) / 2, Math.min(ay, by) - 90 - far * 0.16]; // the pigeon flies in a bow
   const on = (t) => [(1 - t) ** 2 * ax + 2 * t * (1 - t) * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by];
   const steps = Math.round(far / 34); const dots = Array.from({ length: steps }, (_, i) => (i + 1) / (steps + 1));
   box.innerHTML = `<div class="trip__map"><img src="${art('bg-town-map')}" alt="" decoding="sync" />
       <svg viewBox="0 0 ${MAP.w} ${MAP.h}">${dots.map((t) => { const [x, y] = on(t); return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.500" opacity="0"/>`; }).join('')}<ellipse class="trip__shade" rx="15" ry="6"/></svg>
-      <div class="trip__bird"><img src="${art('fly-up')}" alt="" /><img src="${art('fly-down')}" alt="" /></div></div>
+      <div class="trip__bird"><img src="${art('fly-up')}" alt="" /><img src="${art('fly-down')}" alt="" />${me.face ? `<i class="mini">${drawFace(me.face)}</i>` : ''}</div></div>
     ${['cloud-3', 'cloud-2', 'cloud-1'].map((n, i) => `<img class="trip__cloud trip__cloud--${i}" src="${art(n)}" alt="" />`).join('')}${cover(to)}`;
   const map = box.querySelector('.trip__map'); const bird = box.querySelector('.trip__bird'); const shade = box.querySelector('.trip__shade');
   const circles = [...box.querySelectorAll('circle')]; const [up, down] = bird.children; const front = box.querySelector('.cover');

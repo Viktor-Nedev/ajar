@@ -20,7 +20,7 @@ const scale = {
 };
 
 // The building is one page, and every place in the town is another.
-const pages = Object.fromEntries(['index', 'home', 'nursery', 'school', 'pharmacy', 'square', 'widget'].map((name) => [name, new URL(name === 'index' ? './index.html' : `./${name}/index.html`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')]));
+const pages = Object.fromEntries(['index', 'home', 'nursery', 'school', 'pharmacy', 'square', 'door', 'widget'].map((name) => [name, new URL(name === 'index' ? './index.html' : `./${name}/index.html`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')]));
 
 // Relative base, so the build runs from any folder or static host.
 export default defineConfig({ base: './', css: { postcss: { plugins: [scale] } }, build: { target: 'es2022', assetsInlineLimit: 2048, rollupOptions: { input: pages } } });

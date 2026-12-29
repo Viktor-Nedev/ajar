@@ -296,7 +296,7 @@ openPlace(() => {
   $('.my__left').prepend($('.scene h1'));
   showRoad();
   $('#main').insertAdjacentHTML('beforeend', PAGE);
-  $('.house5__tags').innerHTML = ROOMS.map((r) => `<button type="button" class="tag5" data-tag="${r.id}" style="${SPOT[r.id].map((v, i) => `--${'xyuv'[i]}:${v}%`).join(';')}" aria-pressed="false"><b>${r.name}</b><small>…</small></button>`).join('');
+  $('.house5__tags').innerHTML = ROOMS.map((r) => `<button type="button" class="tag5" data-tag="${r.id}" style="${SPOT[r.id].map((v, i) => `--${'xyuv'[i]}:${v}%`).join(';')}" aria-pressed="false">${r.id === 'bedroom' ? '<i class="tag5__me" data-me="face"></i>' : ''}<b>${r.name}</b><small>…</small></button>`).join('');
   $('.house5__tags').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; view.room = b.dataset.tag; drawRows(); drawHouse(); drawWhy(); });
   $('.rows5').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; view.room = b.dataset.room; drawRows(); drawHouse(); drawWhy(); $(`.row5[data-room="${view.room}"]`).focus(); });
   $('.pads').addEventListener('keydown', (e) => { const to = view.day + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? NaN); if (!(to >= 0 && to < count())) return; e.preventDefault(); view.day = to; drawAll(); $$('.pad')[to].focus(); });

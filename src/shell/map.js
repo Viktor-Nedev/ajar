@@ -14,18 +14,22 @@ export const SPOTS = {
 };
 const share = (n, of) => `${((100 * n) / of).toFixed(2)}%`;
 
-/** The map as a list of links. A cat sits on the house of the visitor. */
+/** The house the visitor starts from. Their own door is in the same house as their home. */
+export const START = here in SPOTS ? here : 'home';
+
+/** The map as a list of links. The visitor sits on the house they are in, or a cat until they have a face. */
 export function townMap(current = here) {
+  const seat = current in SPOTS ? current : START;
   const stops = PLACES.map((p) => {
     const { house: [x, y, w, h], sign, cat } = SPOTS[p.id]; const is = p.id === current;
-    return `<li class="stop5${is ? ' is-here' : ''}" style="left:${share(x, MAP.w)};top:${share(y, MAP.h)};width:${share(w, MAP.w)};height:${share(h, MAP.h)}"><a href="${linkTo(p.id)}"${is ? ' aria-current="page"' : ''}>${is ? pic('cat-sit', 'stop5__cat', { style: `left:${share(cat[0] - x, w)};bottom:${share(y + h - cat[1], h)};width:${share(34, w)}` }) : ''}<span class="stop5__sign" style="left:${share(sign[0] - x, w)};top:${share(sign[1] - y, h)}"><i>${p.icon}</i><b>${p.name}</b><span>${is ? 'You are here' : p.what}</span></span></a></li>`;
+    return `<li class="stop5${is ? ' is-here' : ''}" style="left:${share(x, MAP.w)};top:${share(y, MAP.h)};width:${share(w, MAP.w)};height:${share(h, MAP.h)}"><a href="${linkTo(p.id)}"${is ? ' aria-current="page"' : ''}>${p.id === seat ? `<i class="stop5__cat" data-me="cat" style="left:${share(cat[0] - x, w)};bottom:${share(y + h - cat[1], h)};width:${share(34, w)}"></i>` : ''}<span class="stop5__sign" style="left:${share(sign[0] - x, w)};top:${share(sign[1] - y, h)}"><i>${p.icon}</i><b>${p.name}</b><span>${is ? 'You are here' : p.what}</span></span></a></li>`;
   }).join('');
   return `<div class="townmap" tabindex="-1"><div class="townmap__sheet"><img class="townmap__map" src="${art('bg-town-map')}" srcset="${art('bg-town-map-s')} 1000w, ${art('bg-town-map')} 2000w" sizes="(max-width: 860px) 900px, 100vw" width="2000" height="1125" alt="" loading="lazy" decoding="async" draggable="false" />
     <div class="townmap__sky" aria-hidden="true">${pic('cloud-2', 'townmap__cloud townmap__cloud--1')}${pic('cloud-1', 'townmap__cloud townmap__cloud--2')}</div><ul class="townmap__spots">${stops}</ul></div></div>`;
 }
 
 /** On a phone the sheet is wider than the screen: start with the house of the visitor in the middle. */
-export function centreMap(box, id = here) {
+export function centreMap(box, id = START) {
   const pane = box.querySelector('.townmap'); const { house: [x, , w] } = SPOTS[id];
   pane.scrollLeft = ((x + w / 2) / MAP.w) * pane.scrollWidth - pane.clientWidth / 2;
 }

@@ -13,13 +13,15 @@
 .stop5__sign { position: absolute; translate: -50% 0; display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px 8px; width: max-content; padding: 8px 14px 9px; background: var(--paper); border-radius: 9px; box-shadow: 0 0 0 2.5px var(--ink), 0 7px 14px rgb(40 30 10 / 0.35); font: 650 1rem/1.2 var(--label); transition: transform 0.35s var(--swing), background 0.2s; }
 .stop5__sign b { font: 900 1.65rem/1 var(--sign); align-self: center; } .stop5__sign i { width: 25px; height: 25px; } .stop5__sign i svg { width: 100%; height: 100%; } .stop5__sign span { grid-column: 1 / -1; text-align: center; }
 .stop5 > a:is(:hover, :focus-visible) .stop5__sign { transform: scale(1.09); background: var(--lamp); } .stop5.is-here { z-index: 2; } .stop5.is-here .stop5__sign { background: var(--lamp); } .ending .stop5:not(.is-here) .stop5__sign { grid-template-columns: auto auto; padding: 6px 11px; } .ending .stop5:not(.is-here) .stop5__sign span { display: none; } .ending .stop5__sign b { font-size: 1.42rem; }
-.stop5__cat { position: absolute; translate: -50% 0; height: auto; }
+.stop5__cat { position: absolute; translate: -50% 0; } .stop5__cat > img { display: block; width: 100%; height: auto; } .stop5__cat.has-face { min-width: 54px; } .stop5__cat .mini { width: 54px; height: 54px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink), 0 8px 10px rgb(40 30 10 / 0.5); }
 
 /* The button for it in the lift */
 .lift__town { display: grid; place-items: center; width: 100%; margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 2px solid rgb(80 50 6 / 0.45); background: none; color: var(--ink); position: relative; }
 .lift__town .glyph-place { width: 30px; height: 30px; }
 .lift__town span { position: absolute; right: calc(100% + 14px); top: 50%; translate: 6px -50%; white-space: nowrap; background: var(--ink); color: var(--paper); font: 700 1rem/1 var(--label); padding: 8px 11px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.3s var(--out); }
 .lift__town:is(:hover, :focus-visible) span { opacity: 1; translate: 0 -50%; }
+.lift__me { text-decoration: none; margin-top: 6px; border: 0; } .mini { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2.5px var(--ink); } .mini svg { display: block; width: 100%; height: 100%; } .lift__me i { display: grid; place-items: center; } .lift__me[aria-current] .mini { box-shadow: 0 0 0 4px var(--lamp), 0 0 0 6px var(--ink); }
+.tabs5 i { display: grid; place-items: center; height: 25px; } .tabs5 .mini { width: 31px; height: 31px; margin: -2px; } .tabs5 .mini svg { width: 100%; height: 100%; }
 .lift a b .glyph-place { width: 23px; height: 23px; }
 .lift-menu a b .glyph-place { width: 26px; height: 26px; }
 

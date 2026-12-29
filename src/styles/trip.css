@@ -16,6 +16,7 @@
 .trip { position: fixed; inset: 0; z-index: 190; overflow: hidden; background: #d9cfae; cursor: pointer; }
 .trip__map { position: absolute; left: 0; top: 0; width: calc(2000 * 1px); height: calc(1125 * 1px); transform-origin: 0 0; will-change: transform; } .trip__map > img, .trip__map > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .trip__map circle { fill: #fffaf0; stroke: #16213a; stroke-width: 1.500; } .trip__shade { fill: #16213a; opacity: 0.28; }
+.trip__bird .mini { position: absolute; left: 21px; top: 60px; width: 38px; height: 38px; box-shadow: 0 0 0 2.5px #fffaf0, 0 0 0 4.5px var(--ink); }
 .trip__bird { position: absolute; left: 0; top: 0; width: calc(76 * 1px); height: calc(76 * 1px); will-change: transform; } .trip__bird img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px #fffaf0); }
 .trip__cloud { position: absolute; width: 74vw; max-width: none; height: auto; opacity: 0.95; will-change: transform; } .trip__cloud--0 { left: 12vw; bottom: -14vh; } .trip__cloud--1 { left: 14vw; top: -20vh; } .trip__cloud--2 { left: 10vw; top: 34vh; width: 60vw; }
 

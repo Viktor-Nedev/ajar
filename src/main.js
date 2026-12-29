@@ -18,6 +18,7 @@ import { initProof } from './ui/proof.js';
 import { initIntercom } from './ui/intercom.js';
 import { initFinale } from './ui/finale.js';
 import { openTown } from './shell/town.js';
+import { initMine } from './account/mine.js';
 import { arrive, arriving, initTrips } from './shell/trip.js';
 
 history.scrollRestoration = 'manual';
@@ -33,6 +34,7 @@ initProof();
 initBoiler();
 initIntercom();
 initFinale();
+initMine();
 document.addEventListener('click', (event) => { if (event.target.closest('[data-town]')) openTown(); });
 initTrips();
 

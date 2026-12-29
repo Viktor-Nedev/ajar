@@ -1,0 +1,22 @@
+// The way to your own door on every page: your face in the lift and at the bottom of a phone, and the quiet work behind it.
+import { drawFace, drawSitting } from '../avatar/face.js';
+import { pic } from '../ui/art.js';
+import { connected } from './config.js';
+import { me, onMe } from './me.js';
+
+const root = document.documentElement.dataset.root ?? './';
+export const DOOR = `${root}door/`;
+export const atDoor = document.documentElement.dataset.here === 'door';
+const ICON = '<svg class="glyph-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.500h12V21M3.500 21h17M14.500 12.500v.1M9 7h6v2.500H9z" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const mini = () => (me.face ? `<i class="mini">${drawFace(me.face)}</i>` : '');
+/** What stands in a [data-me] of the page. Without a face of your own the cat of the town takes the place. */
+const LOOKS = { '': () => mini() || ICON, face: mini, cat: () => mini() || pic('cat-sit', '', { eager: true }), seat: () => (me.face ? drawSitting(me.face) : pic('cat-sit', 'shelter6__cat')) };
+export const myFace = () => LOOKS.cat();
+
+/** Fills every [data-me] of the page, now and whenever something changes. */
+export function initMine() {
+  document.querySelector('.lift').insertAdjacentHTML('beforeend', `<a class="lift__town lift__me" href="${DOOR}"${atDoor ? ' aria-current="page"' : ''}><i data-me></i><span>My door</span></a>`);
+  const paint = () => document.querySelectorAll('[data-me]').forEach((x) => { x.innerHTML = LOOKS[x.dataset.me](); x.classList.toggle('has-face', Boolean(me.face)); });
+  onMe(paint); paint(); addEventListener('ajar-me', paint);
+  if (connected && me.user) (window.requestIdleCallback ?? setTimeout)(() => import('./sync.js').then((m) => m.startSync()).catch(() => { /* next time */ }), { timeout: 4000 });
+}

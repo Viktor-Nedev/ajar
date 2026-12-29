@@ -91,3 +91,6 @@
   .second .head5, .yours article { padding: 20px 16px; } .phone5__who img { height: 190px; margin-left: 4px; } .phone5__paper { padding: 20px 18px; } .phone5 { grid-template-columns: 1fr; } .phone5__who { justify-self: end; margin-top: -70px; } .phone5__paper::after { display: none; }
   .meter__box, .diary__today { grid-template-columns: 1fr; } .meter__screen { max-width: 210px; }
 }
+
+/* The visitor's own face on the sign of their room */
+.tag5 { overflow: visible; } .tag5__me.has-face { position: absolute; right: -32px; top: -26px; } .tag5__me .mini { width: 42px; height: 42px; }
