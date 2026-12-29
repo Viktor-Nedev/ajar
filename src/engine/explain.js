@@ -1,3 +1,4 @@
+import { deg } from '../data/units.js';
 import { play } from './planner.js';
 import { LIMITS } from './constants.js';
 
@@ -80,12 +81,12 @@ function sentence(stretch, f) {
       return `${it} outside ${climbs} to ${f.outside} µg/m³ around ${f.outsideAt}. With the window ajar the room would reach ${f.altValue}. Shut, it stays near ${f.value}.`;
     }
     case 'heat':
-      if (f.value === f.altValue) return shut ? `Up to ${f.outside}° outside, so opening would not cool the room.` : `About ${f.outside}° outside, a little relief for the room.`;
-      if (shut) return `It gets up to ${f.outside}° outside. With the window ajar the room would be at ${f.altValue}° instead of ${f.value}°.`;
-      return `Lets the heat out while it is about ${f.outside}° outside. Shut, the room would be at ${f.altValue}° instead of ${f.value}°.`;
+      if (f.value === f.altValue) return shut ? `Up to ${deg(f.outside)} outside, so opening would not cool the room.` : `About ${deg(f.outside)} outside, a little relief for the room.`;
+      if (shut) return `It gets up to ${deg(f.outside)} outside. With the window ajar the room would be at ${deg(f.altValue)} instead of ${deg(f.value)}.`;
+      return `Lets the heat out while it is about ${deg(f.outside)} outside. Shut, the room would be at ${deg(f.altValue)} instead of ${deg(f.value)}.`;
     case 'cold':
-      if (!shut) return `It is milder outside, about ${f.outside}°. Shut, the room would be at ${f.altValue}° instead of ${f.value}°.`;
-      return `It is about ${f.outside}° outside. With the window ajar the room would drop to ${f.altValue}°. WHO asks for at least ${LIMITS.cold}°.`;
+      if (!shut) return `It is milder outside, about ${deg(f.outside)}. Shut, the room would be at ${deg(f.altValue)} instead of ${deg(f.value)}.`;
+      return `It is about ${deg(f.outside)} outside. With the window ajar the room would drop to ${deg(f.altValue)}. WHO asks for at least ${deg(LIMITS.cold)}.`;
     case 'damp':
       if (shut) return `The air outside is wet. With the window ajar the cold corner of the wall would be at ${f.altValue}% humidity instead of ${f.value}%.`;
       return `Dries the room. Without it the cold corner of the wall would be at ${f.altValue}% humidity instead of ${f.value}%. Above 80% mould can grow.`;

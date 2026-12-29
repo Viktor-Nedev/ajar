@@ -1,3 +1,4 @@
+import { deg } from '../data/units.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { forgetLink, keptAt, pastDate, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
@@ -63,7 +64,7 @@ function showHour(instant) {
   Object.assign($('.now__win').dataset, { state: plan.positions[hour], light: lightAt(hour) });
   $('[data-now="out"]').innerHTML = `${Math.round(w.pm25)} <small>µg/m³</small>`;
   $('[data-now="in"]').innerHTML = `${Math.round(plan.run.hours[hour].pm25)} <small>µg/m³</small>`;
-  $('[data-now="temp"]').textContent = `${Math.round(w.temp)}°`;
+  $('[data-now="temp"]').textContent = deg(w.temp);
 }
 
 const status = (text) => { $('.hero__status').textContent = text; };

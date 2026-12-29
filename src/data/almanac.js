@@ -1,4 +1,5 @@
 // The replayed days behind the calendar in the hall, and what can honestly be said about each.
+import { deg } from '../data/units.js';
 import { CITIES } from './cities.js';
 
 /** Pernik was replayed, but it is not on the station board. */
@@ -19,7 +20,7 @@ export const isoDay = (t) => new Date(t * 1000).toISOString().slice(0, 10);
 export function because(day, habit) {
   const [p, h] = [day.plan, day[habit]]; const facts = [];
   if (h.dust - p.dust >= 2) facts.push(`fine dust stayed at ${p.dust} instead of ${h.dust} µg/m³`);
-  if (h.night > 24 && h.night - p.night >= 0.5) facts.push(`the hottest hour of the night was ${p.night.toFixed(1)}° instead of ${h.night.toFixed(1)}°`);
+  if (h.night > 24 && h.night - p.night >= 0.5) facts.push(`the hottest hour of the night was ${deg(p.night, 1)} instead of ${deg(h.night, 1)}`);
   if (facts.length) return `${facts.join(', and ')}.`.replace(/^./, (c) => c.toUpperCase());
   return p.dust - h.dust >= 2 ? `The plan let in a little more dust, ${p.dust} against ${h.dust} µg/m³, so that nobody sleeps in stale air.` : 'Dust and warmth were almost the same. The rest is fresher air at night.';
 }

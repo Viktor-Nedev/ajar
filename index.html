@@ -83,7 +83,7 @@
           <form class="bell" id="bell" role="search" autocomplete="off">
             <label class="sr" for="place">Your city</label>
             <div class="bell__row">
-              <input id="place" name="place" type="text" placeholder="Your city, like Sofia" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" enterkeyhint="search" />
+              <input id="place" name="place" type="text" placeholder="A city, like Toronto" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list" enterkeyhint="search" />
               <button class="bell__button" type="submit"><span>Show my day</span></button>
             </div>
             <ul class="bell__list" id="places" role="listbox" aria-label="Places" hidden></ul>
@@ -112,7 +112,7 @@
         <header class="head">
           <span class="plate plate--floor" aria-hidden="true">4</span>
           <h2 id="window-h" data-lines>Same window.<br /><span data-fact="times">Ten</span> times the dust.</h2>
-          <p class="lede">On 30 January 2026 the air over Sofia held <b data-fact="low">10</b> µg/m³ of fine dust in the afternoon and <b data-fact="high">107</b> in the evening. Can you hold the window better than Ajar? Five real days, half a minute each.</p>
+          <p class="lede">On 18 July 2026 smoke from forest fires lay over Toronto. The air held <b data-fact="high">101</b> µg/m³ of fine dust at eight in the morning and <b data-fact="low">9</b> at four in the afternoon. Can you hold the window better than Ajar? Five real days, half a minute each.</p>
         </header>
 
         <div class="toy" data-toy>
@@ -120,8 +120,8 @@
           <div class="toy__stage">
             <div class="toy__scene" aria-hidden="true"></div>
             <canvas class="toy__dust" aria-hidden="true"></canvas>
-            <div class="toy__gauge toy__gauge--out"><span>Outside</span><b data-toy="out">0</b><small>µg/m³</small><p><span data-toy="warm-out">0</span>°</p></div>
-            <div class="toy__gauge toy__gauge--in"><span>In the room</span><b data-toy="in">0</b><small>µg/m³</small><p class="is-air">CO₂ <span data-toy="air">700</span> ppm</p><p class="is-warm"><span data-toy="warm-in">20</span>°</p></div>
+            <div class="toy__gauge toy__gauge--out"><span>Outside</span><b data-toy="out">0</b><small>µg/m³</small><p><span data-toy="warm-out">0°</span></p></div>
+            <div class="toy__gauge toy__gauge--in"><span>In the room</span><b data-toy="in">0</b><small>µg/m³</small><p class="is-air">CO₂ <span data-toy="air">700</span> ppm</p><p class="is-warm"><span data-toy="warm-in">20°</span></p></div>
             <div class="toy__clock plate"><b data-toy="clock">07:00</b></div>
             <div class="toy__grab" aria-hidden="true"><i></i></div>
             <div class="toy__end" hidden></div>
@@ -142,7 +142,7 @@
 
         <ul class="facts" aria-label="Why it matters">
           <li class="fact"><b data-count-to="222000">222,000</b><p>early deaths in the EU in 2024 are put down to fine dust above the WHO guideline.</p><cite><a href="https://www.eea.europa.eu/en/newsroom/news/updated-data-shows-over-220-000-premature-deaths-attributable-to-fine-particle-air-pollution">European Environment Agency</a></cite></li>
-          <li class="fact"><b data-count-to="62775">62,775</b><p>people died from heat in Europe in one summer, 2024. Bulgaria had the second-highest rate.</p><cite><a href="https://doi.org/10.1038/s41591-025-03954-7">Nature Medicine, 2025</a></cite></li>
+          <li class="fact"><b data-count-to="62775">62,775</b><p>people died from heat in Europe in one summer, 2024.</p><cite><a href="https://doi.org/10.1038/s41591-025-03954-7">Nature Medicine, 2025</a></cite></li>
           <li class="fact"><b data-count-to="62" data-suffix="%">62%</b><p>of the fine dust outside was found inside, on average, in a large study of US homes.</p><cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3385439/">MESA Air study, 2012</a></cite></li>
           <li class="fact"><b data-count-to="90" data-suffix="%">90%</b><p>of their time is what Americans spend indoors. Air apps describe the other 10.</p><cite><a href="https://www.epa.gov/report-environment/indoor-air-quality">US EPA</a></cite></li>
         </ul>
@@ -240,7 +240,7 @@
               <h3>When it does not help</h3>
               <ul>
                 <li>On clean, mild days there is little to gain. Open the window and enjoy it.</li>
-                <li>In a heatwave no window is enough. On <b data-bt="stillHot"></b> of hot days the room stayed above the 24° that WHO advises for the night.</li>
+                <li>In a heatwave no window is enough. On <b data-bt="stillHot"></b> of hot days the room stayed above the <span data-deg="24">24°</span> that WHO advises for the night.</li>
                 <li>With a badly wrong forecast, one of the three habits did better on <b data-bt="spoiled"></b> of days.</li>
               </ul>
             </article>
@@ -322,11 +322,6 @@
       <a class="btn btn--lamp" href="#roof">Back up to the roof</a>
     </div>
     <div class="night__block" aria-hidden="true"></div>
-    <div class="night__street">
-      <p>Ajar was made for HackTheCure 2026, Environmental Development.</p>
-      <p><a href="https://github.com/Viktor-Nedev/ajar">Code on GitHub</a> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> <a href="https://atmosphere.copernicus.eu/">Air data: CAMS ENSEMBLE, Copernicus</a></p>
-      <p>An estimate from a model. Not a medical device and not medical advice.</p>
-    </div>
   </footer>
 
   <noscript><p class="noscript">Ajar works out your plan in the browser, so it needs JavaScript.</p></noscript>

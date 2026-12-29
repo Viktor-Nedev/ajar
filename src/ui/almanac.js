@@ -1,4 +1,5 @@
 // The calendar in the hall: every replayed day is a square, and every square can be played again in the building.
+import { deg } from '../data/units.js';
 import { because, CLASSES, classOf, isoDay, placeOf, readDay, savedBy, WAYS } from '../data/almanac.js';
 import { forgetLink, showPast } from '../store.js';
 import { goTo, reduced } from './motion.js';
@@ -35,7 +36,7 @@ export async function initAlmanac() {
     card.querySelector('.alma__big').innerHTML = Math.abs(saved) < 5 ? `<b>Even</b> with ${AGAINST[pick.habit]}` : `<b>${Math.abs(saved)}% ${saved > 0 ? 'less' : 'more'}</b> load than ${AGAINST[pick.habit]}`;
     card.querySelector('.alma__why').textContent = because(day, pick.habit);
     const most = Math.max(...WAYS.map(([id]) => day[id].load), 1);
-    card.querySelector('tbody').innerHTML = WAYS.map(([id, name]) => `<tr class="${id === 'plan' ? 'is-main' : ''}${id === pick.habit ? ' is-other' : ''}"><th scope="row">${name}</th><td><i style="--w:${(day[id].load / most) * 100}%"></i>${day[id].load}</td><td>${day[id].dust}</td><td>${day[id].night.toFixed(1)}°</td></tr>`).join('');
+    card.querySelector('tbody').innerHTML = WAYS.map(([id, name]) => `<tr class="${id === 'plan' ? 'is-main' : ''}${id === pick.habit ? ' is-other' : ''}"><th scope="row">${name}</th><td><i style="--w:${(day[id].load / most) * 100}%"></i>${day[id].load}</td><td>${day[id].dust}</td><td>${deg(day[id].night, 1)}</td></tr>`).join('');
     note.textContent = '';
   };
   const draw = () => {

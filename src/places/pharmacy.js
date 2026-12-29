@@ -1,5 +1,6 @@
 // The pharmacy: a cabinet with a language in every drawer, cards by the sheet, a poster for the door,
 // a list of people to call, and a calendar that renews itself.
+import { deg } from '../data/units.js';
 import '../styles/pharmacy.css';
 import { openPlace } from '../shell/place.js';
 import { planFor, SAVED_DAYS, state, subscribe } from '../store.js';
@@ -27,9 +28,9 @@ const oneOf = (x, all, other) => (all.includes(x) ? x : other);
 const letter = /-(US|CA)$/i.test(navigator.language ?? '');
 const mine = {
   lang: oneOf(kept.lang, LANGUAGES, 'en'), profile: oneOf(kept.profile, Object.keys(PROFILES), 'older'), level: oneOf(kept.level, ['ground', 'middle', 'top'], 'top'),
-  copies: Object.fromEntries(LANGUAGES.map((l) => [l, Math.min(40, Math.max(0, Math.round(Number(kept.copies?.[l] ?? { en: 2, bg: 2 }[l] ?? 0)) || 0))])),
+  copies: Object.fromEntries(LANGUAGES.map((l) => [l, Math.min(40, Math.max(0, Math.round(Number(kept.copies?.[l] ?? { en: 2, es: 2 }[l] ?? 0)) || 0))])),
   size: oneOf(String(kept.size), ['4', '2', '1'], '4'), paper: oneOf(kept.paper, ['a4', 'letter'], letter ? 'letter' : 'a4'),
-  door: [oneOf(kept.door?.[0], LANGUAGES, 'en'), oneOf(kept.door?.[1], LANGUAGES, 'bg')], shop: String(kept.shop ?? '').slice(0, 40),
+  door: [oneOf(kept.door?.[0], LANGUAGES, 'en'), oneOf(kept.door?.[1], LANGUAGES, 'es')], shop: String(kept.shop ?? '').slice(0, 40),
   people: list(kept.people).slice(0, 60).map((p) => ({ name: String(p?.name ?? '').slice(0, 40), phone: String(p?.phone ?? '').slice(0, 24), profile: oneOf(p?.profile, Object.keys(PROFILES), 'older'), top: Boolean(p?.top), called: String(p?.called ?? '') })).filter((p) => p.name),
 };
 const save = () => keep(KEY, mine);
@@ -196,7 +197,7 @@ async function drawDoor() {
 /* ---------- Who to call today ---------- */
 
 const CALLS = `<div class="wrap calls"><div class="calls__book"><header class="head5"><h2 id="calls-h">Who to call today</h2><p>On a hot or smoky day a short call helps more than any poster. Write down the people you worry about, and the weather puts them in order.</p></header>
-    <form class="calls__form"><div class="field"><label for="who">First name</label><input id="who" name="who" maxlength="40" required autocomplete="off" placeholder="Elena" /></div><div class="field"><label for="tel">Phone</label><input id="tel" name="tel" type="tel" maxlength="24" autocomplete="off" placeholder="02 555 0142" /></div>${select('case', 'Watch out for', Object.entries(PROFILES).filter(([id]) => id !== 'anyone').map(([id, p]) => [id, p.label]))}<label class="calls__top"><input type="checkbox" name="roof" /> <span>Lives under the roof</span></label><button type="submit" class="btn">Add</button></form>
+    <form class="calls__form"><div class="field"><label for="who">First name</label><input id="who" name="who" maxlength="40" required autocomplete="off" placeholder="Elena" /></div><div class="field"><label for="tel">Phone</label><input id="tel" name="tel" type="tel" maxlength="24" autocomplete="off" placeholder="555 0142" /></div>${select('case', 'Watch out for', Object.entries(PROFILES).filter(([id]) => id !== 'anyone').map(([id, p]) => [id, p.label]))}<label class="calls__top"><input type="checkbox" name="roof" /> <span>Lives under the roof</span></label><button type="submit" class="btn">Add</button></form>
     <p class="calls__safe">The list stays in this browser. Nothing is sent anywhere, so nobody else can see it, and nobody can bring it back if you erase it. <button type="button" class="calls__wipe" data-wipe>Erase the list</button></p></div>
   <div class="calls__list"><p class="calls__day"></p><ol></ol></div></div>`;
 
@@ -208,10 +209,10 @@ function urgency(person) {
   const { plan, steps } = planOf(person.profile, person.top ? 'top' : 'middle'); const day = plan.day.hours.slice(0, 24);
   const max = (key) => Math.max(...day.map((h) => h[key] ?? 0)); const why = []; const say = []; let score = 0;
   const room = Math.round(plan.summary.tempMax); const cold = Math.min(...day.map((h) => h.temp)); const first = steps.find((s) => s.position === 'closed' && s.hours > 1); const best = bestAiring(plan);
-  if (WEAK.heat.includes(person.profile) && (max('temp') > 30 || room > 28)) { score += (room - 26) * 2 + (person.top ? 2 : 0); why.push(`the room can reach ${room}°`); say.push('Is there a cooler place for the hot hours? Water within reach?'); }
+  if (WEAK.heat.includes(person.profile) && (max('temp') > 30 || room > 28)) { score += (room - 26) * 2 + (person.top ? 2 : 0); why.push(`the room can reach ${deg(room)}`); say.push('Is there a cooler place for the hot hours? Water within reach?'); }
   if (WEAK.smog.includes(person.profile) && max('pm25') > 35) { score += max('pm25') / 12; why.push(`dust outside up to ${Math.round(max('pm25'))} µg/m³`); say.push(person.profile === 'asthma' || person.profile === 'heart' ? 'Are the medicines at home, and is there enough?' : 'No need to go out today?'); }
   if (WEAK.pollen.includes(person.profile) && max('pollen') > 1) { score += 3; why.push('a lot of pollen'); say.push('Laundry indoors, a shower after coming home.'); }
-  if (WEAK.frost.includes(person.profile) && cold < 0) { score += 2 - cold / 4; why.push(`down to −${Math.abs(Math.round(cold))}°`); say.push('Does the heating work? Vents open, alarm for carbon monoxide?'); }
+  if (WEAK.frost.includes(person.profile) && cold < 0) { score += 2 - cold / 4; why.push(`down to ${deg(cold)}`); say.push('Does the heating work? Vents open, alarm for carbon monoxide?'); }
   if (first && score) say.push(`Window shut from ${first.start} to ${first.end}.`);
   if (best && score) say.push(`Best hour to air: ${pad(best.clock)}:00.`);
   return { score, why, say };

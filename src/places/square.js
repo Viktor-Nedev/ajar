@@ -1,5 +1,6 @@
 // The square: a station board with 66 cities, a map with an hour that can be moved, the sensors of the neighbours,
 // and three days of all the cities at once.
+import { deg } from '../data/units.js';
 import '../styles/square.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { openPlace } from '../shell/place.js';
@@ -22,11 +23,11 @@ const KIND = { smog: 'Dirty air', heat: 'Hot day', pollen: 'Pollen', frost: 'Fro
 const EUROPE = new Set(CITIES.filter((c) => c.lon > -12 && c.lon < 36 && c.lat > 35).map((c) => c.id));
 const REGIONS = { all: () => true, europe: (c) => EUROPE.has(c.id), america: (c) => c.lon < -30, rest: (c) => !EUROPE.has(c.id) && c.lon > -30 };
 const DUST = [[5, '#e2bd90', 'up to 5'], [15, '#cc955c', '5 to 15'], [35, '#a96a33', '15 to 35'], [75, '#77411c', '35 to 75'], [Infinity, '#3f1c0c', 'more than 75']];
-const WARM = [[0, '#1e4fa3', 'below 0°'], [10, '#7fa8d8', '0 to 10°'], [18, '#c3d3e0', '10 to 18°'], [26, '#ece4cf', '18 to 26°'], [32, '#e08d57', '26 to 32°'], [Infinity, '#a8321c', 'above 32°']];
+const WARM = [[0, '#1e4fa3', `below ${deg(0)}`], [10, '#7fa8d8', `${deg(0)} to ${deg(10)}`], [18, '#c3d3e0', `${deg(10)} to ${deg(18)}`], [26, '#ece4cf', `${deg(18)} to ${deg(26)}`], [32, '#e08d57', `${deg(26)} to ${deg(32)}`], [Infinity, '#a8321c', `above ${deg(32)}`]];
 const levelOf = (x, scale) => scale.findIndex(([limit]) => x <= limit);
 
 let cities = []; // { ...city, row, skip }: skip is how many hours of the row have already passed
-let hoursAhead = 48; let ahead = 0; let chosen = 'sofia'; let view = 'europe'; let layer = 'dust'; let region = 'all';
+let hoursAhead = 48; let ahead = 0; let chosen = 'toronto'; let view = 'world'; let layer = 'dust'; let region = 'all';
 const cityOf = (id) => cities.find((c) => c.id === id) ?? cities[0];
 const at = (c, h = ahead) => { const i = Math.min(c.skip + h, c.row.plan.length - 1); return { i, dust: c.row.dust[i], temp: c.row.temp[i], position: POSITION[c.row.plan[i]], clock: (c.row.clock + i) % 24 }; };
 const nextBest = (c) => { const i = c.row.best.find((b) => b !== null && b >= c.skip); return i === undefined ? null : (c.row.clock + i) % 24; };
@@ -82,7 +83,7 @@ function turnBoard() { clearInterval(timer); if (!held) timer = setInterval(() =
 /* ---------- The map ---------- */
 
 const MAP = `<div class="wrap atlas"><div class="atlas__side"><header class="head5"><h2 id="map-h">Move the hour</h2><p>Two days ahead, for every city on the board. The dark side of the map is where it is night.</p></header>
-  <div class="atlas__tools">${seg('view', 'Map', [['europe', 'Europe'], ['world', 'The world']], 'europe')}${seg('layer', 'Show', [['dust', 'Fine dust'], ['temp', 'Warmth'], ['plan', 'Windows']], 'dust')}${select('town', 'City', CITIES.map((c) => [c.id, c.name]).sort((a, b) => a[1].localeCompare(b[1])))}</div>
+  <div class="atlas__tools">${seg('view', 'Map', [['world', 'The world'], ['europe', 'Europe']], 'world')}${seg('layer', 'Show', [['dust', 'Fine dust'], ['temp', 'Warmth'], ['plan', 'Windows']], 'dust')}${select('town', 'City', CITIES.map((c) => [c.id, c.name]).sort((a, b) => a[1].localeCompare(b[1])))}</div>
   <article class="atlas__card" aria-live="polite"></article></div>
   <div class="atlas__main"><div class="atlas__frame"><svg class="atlas__map" role="img" aria-label="Map of the cities. The table with the same numbers is further down."></svg><div class="atlas__tip" hidden></div><ul class="atlas__key"></ul></div>
   <div class="atlas__time"><button type="button" class="btn btn--lamp" data-play aria-pressed="false">Play</button><label><span class="sr">Hours from now</span><input type="range" id="ahead" min="0" max="48" step="1" value="0" /></label><output class="atlas__when"></output></div></div></div>`;
@@ -115,7 +116,7 @@ function drawHour() {
 }
 function drawCity() {
   const c = cityOf(chosen); const p = at(c); const card = $('.atlas__card'); $('[name=town]').value = c.id;
-  const head = el('div', 'atlas__city'); head.append(el('h3', '', c.name), el('p', '', `${p.dust} µg/m³ of fine dust, ${p.temp}°. The window: ${{ closed: 'shut', ajar: 'ajar', open: 'wide open', burst: 'open for 10 minutes' }[p.position]}.`));
+  const head = el('div', 'atlas__city'); head.append(el('h3', '', c.name), el('p', '', `${p.dust} µg/m³ of fine dust, ${deg(p.temp)}. The window: ${{ closed: 'shut', ajar: 'ajar', open: 'wide open', burst: 'open for 10 minutes' }[p.position]}.`));
   const days = el('ol', 'atlas__days');
   c.row.best.forEach((b, d) => { const i = b ?? dateStart(c.row.clock, d); if (d < dateNow(c) || (d === dateNow(c) && (b ?? 0) < c.skip) || days.children.length === 3) return; const li = el('li'); li.append(el('span', '', new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: c.row.zone }).format((c.row.t + i * 3600) * 1000)), el('b', '', b === null ? 'Shut' : `${pad((c.row.clock + i) % 24)}:00`), el('small', '', KIND[c.row.kind[d]])); days.append(li); });
   const go = el('a', 'btn', 'Open the building there'); go.href = linkTo('building', `#at=${c.lat},${c.lon}&name=${encodeURIComponent(c.name)}`);
@@ -191,7 +192,7 @@ function wire() {
   map.addEventListener('pointermove', (event) => {
     const dot = event.target.closest('[data-dot]'); tip.hidden = !dot; if (!dot) return;
     const c = cityOf(dot.dataset.dot); const p = at(c); const box = $('.atlas__frame').getBoundingClientRect(); const d = dot.getBoundingClientRect();
-    tip.textContent = `${c.name}, ${pad(p.clock)}:00: ${p.dust} µg/m³, ${p.temp}°`; tip.style.left = `${Math.min(box.width - 130, Math.max(130, d.left + d.width / 2 - box.left))}px`; tip.style.top = `${d.top - box.top}px`;
+    tip.textContent = `${c.name}, ${pad(p.clock)}:00: ${p.dust} µg/m³, ${deg(p.temp)}`; tip.style.left = `${Math.min(box.width - 130, Math.max(130, d.left + d.width / 2 - box.left))}px`; tip.style.top = `${d.top - box.top}px`;
   });
   map.addEventListener('pointerleave', () => { tip.hidden = true; });
   $('[data-ask]').addEventListener('click', askSensors);
@@ -229,6 +230,6 @@ openPlace(() => {
   subscribe((_, change) => {
     if (change !== 'day') return;
     paintScene($('.scene'), state.series[state.start]); tick(); dressSquare(); $('[data-ask]').textContent = `Ask the sensors near ${state.place.name}`; $('.radar__dots').replaceChildren(); $('.near__say').replaceChildren(el('p', 'near__idle', 'Press the button and the sensors appear on the map.'));
-    const near = CITIES.map((c) => [c.id, Math.hypot(c.lat - state.place.lat, c.lon - state.place.lon)]).reduce((a, b) => (b[1] < a[1] ? b : a)); if (near[1] < 3 && (first || near[0] !== chosen)) { chosen = near[0]; first = false; if (cities.length) choose(chosen); }
+    const near = CITIES.map((c) => [c.id, Math.hypot(c.lat - state.place.lat, c.lon - state.place.lon)]).reduce((a, b) => (b[1] < a[1] ? b : a)); if (near[1] < 3 && (first || near[0] !== chosen)) { chosen = near[0]; if (first && EUROPE.has(chosen)) { view = 'europe'; $('[name=view][value=europe]').checked = true; if (cities.length) drawMap(); } first = false; if (cities.length) choose(chosen); }
   });
 });

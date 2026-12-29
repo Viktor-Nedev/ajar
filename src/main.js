@@ -1,7 +1,8 @@
 import './shell/look.js';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { begin, freshen, state, subscribe } from './store.js';
+import { deg } from './data/units.js';
+import { begin, freshen, pastDate, state, subscribe } from './store.js';
 import { holdScroll, initReveals, initScroll, initStillness, openShutters, reduced } from './ui/motion.js';
 import { unpack } from './ui/art.js';
 import { initHero, setGuessed } from './ui/hero.js';
@@ -50,9 +51,10 @@ openShutters(firstPlan, flown).then(() => {
 
 started.then(({ guessed, offline }) => {
   setGuessed(Boolean(guessed));
-  if (offline) document.querySelector('.hero__status').textContent = `No connection to the weather service, so here is a real day from the archive: ${state.place.name}, 30 January 2026.`;
+  if (offline) document.querySelector('.hero__status').textContent = `No connection to the weather service, so here is a real day from the archive: ${state.place.name}, ${pastDate()}.`;
 }).catch(() => { document.querySelector('.hero__status').textContent = 'The page did not load completely. Please check the connection and reload.'; });
 
+document.querySelectorAll('[data-deg]').forEach((el) => { el.textContent = deg(Number(el.dataset.deg)); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 addEventListener('online', freshen);
 // A shared link pasted into an open page changes only the part after the #.

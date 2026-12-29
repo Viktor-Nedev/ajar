@@ -1,4 +1,5 @@
 // Small things that every place needs.
+import { deg } from '../data/units.js';
 import { AIR, art, pic } from '../ui/art.js';
 import { layer } from '../ui/city.js';
 import { clamp, css, hex, mix } from '../ui/color.js';
@@ -40,11 +41,11 @@ export function headline(list) {
   const dust = top('pm25'); const hot = top('temp'); const low = Math.min(...list.map((h) => h.temp)); const pollen = top('pollen');
   const rain = list.reduce((a, h) => a + h.rain, 0);
   if (dust.pm25 > 35) return { icon: 'smoke-1', text: `Smog, worst at ${pad(dust.clock)}:00` };
-  if (hot.temp > 30) return { icon: 'sun', text: `Hot, ${Math.round(hot.temp)}° at ${pad(hot.clock)}:00` };
+  if (hot.temp > 30) return { icon: 'sun', text: `Hot, ${deg(hot.temp)} at ${pad(hot.clock)}:00` };
   if (pollen.pollen > 1) return { icon: 'flowers', text: `Pollen, most at ${pad(pollen.clock)}:00` };
   if (dust.pm25 > 15) return { icon: 'smoke-2', text: `Some dust at ${pad(dust.clock)}:00` };
   if (rain > 6) return { icon: 'cloud-rain', text: 'A rainy day' };
-  if (low < 0) return { icon: 'moon', text: `Frost, down to ${Math.round(low)}°` };
+  if (low < 0) return { icon: 'moon', text: `Frost, down to ${deg(low)}` };
   return { icon: 'cloud-3', text: 'A quiet day for air' };
 }
 

@@ -1,4 +1,5 @@
 // My home: a house cut open, five rooms with a plan each, four days ahead.
+import { deg } from '../data/units.js';
 import '../styles/home.css';
 import { openPlace } from '../shell/place.js';
 import { searchPlaces, specOf, state, subscribe } from '../store.js';
@@ -158,7 +159,7 @@ function drawPads() {
     $('.pad__date', b).textContent = dateOf(hours24[0].t, { day: 'numeric' });
     $('.pad__say', b).textContent = h.text;
     const temps = hours24.map((x) => x.temp);
-    $('.pad__small', b).textContent = `${Math.round(Math.min(...temps))}° to ${Math.round(Math.max(...temps))}°, dust up to ${Math.round(Math.max(...hours24.map((x) => x.pm25)))}`;
+    $('.pad__small', b).textContent = `${deg(Math.min(...temps))} to ${deg(Math.max(...temps))}, dust up to ${Math.round(Math.max(...hours24.map((x) => x.pm25)))}`;
     b.addEventListener('click', () => { view.day = i; drawAll(); $$('.pad')[i].focus(); });
     return b;
   }));

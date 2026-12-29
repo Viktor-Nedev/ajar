@@ -17,15 +17,15 @@ async function shot(name, path, [width, height], act) {
 const wide = [1440, 860];
 const all = [
   () => shot('night', '#day=athens', [1440, 810], (p) => p.evaluate(() => document.querySelectorAll('.house .win')[15].click())),
-  () => shot('window', '#day=sofia', wide, async (p) => { await to(p, '.toy__stage', 150); await p.waitForTimeout(500); await p.click('[data-hold="you"]'); await p.locator('.toy input[type="range"]').first().evaluate((el) => { el.value = String(Number(el.max || 100) * 0.7); el.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(6200); }),
+  () => shot('window', '#day=toronto', wide, async (p) => { await to(p, '.toy__stage', 150); await p.waitForTimeout(500); await p.click('[data-hold="you"]'); await p.locator('.toy input[type="range"]').first().evaluate((el) => { el.value = String(Number(el.max || 100) * 0.7); el.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(6200); }),
   () => shot('neighbours', '#day=athens', wide, async (p) => { await to(p, '.saying', 40); await p.waitForTimeout(700); await p.locator('.door').nth(1).click({ position: { x: 90, y: 90 } }); await p.waitForTimeout(1200); await to(p, '.saying', 40); }),
-  () => shot('room', '#day=sofia', wide, async (p) => { await to(p, '.flat', 24); await p.waitForTimeout(500); await p.click('[data-try=laundry]'); }),
+  () => shot('room', '#day=toronto', wide, async (p) => { await to(p, '.flat', 24); await p.waitForTimeout(500); await p.click('[data-try=laundry]'); }),
   () => shot('card', '#day=athens&profile=older&level=top&away=0', wide, async (p) => { await to(p, '.fridge', 34); await p.waitForTimeout(1900); await p.click('.magnet[data-lang=pl]'); }),
-  () => shot('calendar', '#day=sofia', wide, async (p) => { await to(p, '.alma', 60); await p.waitForTimeout(900); }),
-  () => shot('cellar', '#day=sofia', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
-  ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=sofia`, wide)),
+  () => shot('calendar', '#day=toronto', wide, async (p) => { await to(p, '.alma', 60); await p.waitForTimeout(900); }),
+  () => shot('cellar', '#day=toronto', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
+  ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=toronto`, wide)),
   () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(2600); }),
-  () => shot('phone', '#day=sofia', [390, 844]),
+  () => shot('phone', '#day=toronto', [390, 844]),
 ];
 // Three at a time, so that the animations keep their pace.
 const next = async () => { for (let job = all.shift(); job; job = all.shift()) await job(); };

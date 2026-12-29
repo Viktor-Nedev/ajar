@@ -7,6 +7,7 @@ import { cleanSettings, decodeLink, DEFAULTS, encodeLink, WINDOWS } from './sett
 import { hourIndex, loadForecast, loadPast, searchPlaces, toSeries } from './data/openmeteo.js';
 
 const KEY = 'ajar:v1';
+const FIRST = 'toronto'; // what everybody sees before the network answers
 const saved = {
   toronto: () => import('./data/replay/toronto.json'), sofia: () => import('./data/replay/sofia.json'), athens: () => import('./data/replay/athens.json'),
   krakow: () => import('./data/replay/krakow.json'), delhi: () => import('./data/replay/delhi.json'),
@@ -14,10 +15,10 @@ const saved = {
 
 export const SAVED_DAYS = [
   { id: 'toronto', name: 'Toronto', bg: 'Торонто', title: 'Smoky July day', date: '18 July 2026' },
-  { id: 'sofia', name: 'Sofia', bg: 'София', title: 'Winter evening smog', date: '30 January 2026' },
   { id: 'athens', name: 'Athens', bg: 'Атина', title: 'August heatwave', date: '23 August 2026' },
   { id: 'krakow', name: 'Kraków', bg: 'Краков', title: 'Frost and coal smoke', date: '19 January 2026' },
   { id: 'delhi', name: 'Delhi', bg: 'Делхи', title: 'Heavy winter smog', date: '17 January 2026' },
+  { id: 'sofia', name: 'Sofia', bg: 'София', title: 'Winter evening smog', date: '30 January 2026' },
 ];
 
 export const state = {
@@ -188,9 +189,9 @@ export async function begin() {
   try { memory = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* nothing remembered */ }
   state.settings = cleanSettings(link ? link.settings : memory.settings);
   borrowed = Boolean(link);
-  await showSaved(link?.day ?? 'sofia'); // something real on the walls before the network answers
+  await showSaved(link?.day ?? FIRST); // something real on the walls before the network answers
   if (link?.day) return { guessed: false };
-  if (link?.past) { try { await showPast(link.place, link.past); return { guessed: false }; } catch { return { offline: !state.live && state.savedId === 'sofia' }; } }
+  if (link?.past) { try { await showPast(link.place, link.past); return { guessed: false }; } catch { return { offline: !state.live && state.savedId === FIRST }; } }
   const mine = request;
   try {
     home = memory.place && Number.isFinite(memory.place.lat) && Number.isFinite(memory.place.lon) ? memory.place : null;
@@ -199,7 +200,7 @@ export async function begin() {
     if (!place || mine !== request) return { guessed: false }; // the visitor was faster than our guess
     const shown = await showPlace(place);
     return { guessed: shown && !known };
-  } catch { return { offline: request - mine < 2 && !state.live && state.savedId === 'sofia' }; }
+  } catch { return { offline: request - mine < 2 && !state.live && state.savedId === FIRST }; }
 }
 
 export { DEFAULTS, searchPlaces };

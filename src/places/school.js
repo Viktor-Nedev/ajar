@@ -1,4 +1,5 @@
 // The school: a class that gets sleepy, a timetable for the windows, myths about air and four experiments.
+import { deg } from '../data/units.js';
 import '../styles/school.css';
 import { openPlace } from '../shell/place.js';
 import { state, subscribe } from '../store.js';
@@ -120,7 +121,7 @@ function drawMoment() {
   $('.class__teacher').classList.toggle('is-busy', p.position !== 'closed');
   $$('.desk').forEach((d) => d.classList.toggle('is-tired', p.lesson && p.co2 > Number(d.dataset.tiredFrom)));
   $('.meter5').dataset.level = p.co2 > CLASS_LINES.bad ? 'bad' : p.co2 > 1000 ? 'so' : 'good'; $('.meter5 b').textContent = ppm(p.co2);
-  $('.board5__now').innerHTML = `<b>${clockOf(p.minute)}</b><span>${where}<br />${ppm(p.co2)} ppm CO₂, ${Math.round(p.temp)}°</span>`;
+  $('.board5__now').innerHTML = `<b>${clockOf(p.minute)}</b><span>${where}<br />${ppm(p.co2)} ppm CO₂, ${deg(p.temp)}</span>`;
   $('.class__h').style.rotate = `${(p.minute / 720) * 360}deg`; $('.class__m').style.rotate = `${((p.minute % 60) / 60) * 360}deg`;
   const cursor = $('.cursor5'); if (cursor) { cursor.setAttribute('transform', `translate(${chart.x(p.minute + 2.5).toFixed(1)} 0)`); $('circle', cursor).setAttribute('cy', chart.y(p.co2).toFixed(1)); }
   const input = $('#bell'); input.min = chart.from; input.max = chart.to - 5; input.step = 5; input.value = p.minute; input.style.setProperty('--fill', `${(100 * (p.minute - chart.from)) / (chart.to - 5 - chart.from)}%`); input.setAttribute('aria-valuetext', `${clockOf(p.minute)}, ${where}, ${ppm(p.co2)} ppm`);
@@ -176,7 +177,7 @@ function drawLab(group) {
   const { series } = state; const at = view.days[view.day].midnight + 10; const w = series[at]; const inside5 = 20;
   const one = { ...group.room, windows: 1 }; const flow = (p) => airChanges(p, one, w.wind, inside5, w.temp).opening * one.volume;
   $('[data-say="flag"]').textContent = `Ajar expects that a wide window moves about ${Math.round(flow('open') / flow('ajar'))} times as much air as a tilted one at 10:00 on this day.`;
-  const drops = dew(inside5, 45); $('[data-say="glass"]').textContent = `In a classroom at 20° with 45% humidity, drops appear on everything colder than about ${Math.round(drops)}°.`;
+  const drops = dew(inside5, 45); $('[data-say="glass"]').textContent = `In a classroom at ${deg(20)} with 45% humidity, drops appear on everything colder than about ${deg(drops)}.`;
   $('[data-say="candle"]').textContent = `Your classroom is the glass. Each of ${mine.pupils} pupils has about ${Math.round(group.room.volume / (mine.pupils + 1))} m³ of it. Nobody runs out of oxygen, but the air goes stale faster when the share is small.`;
   drawClimb(group, w);
 }

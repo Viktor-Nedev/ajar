@@ -1,4 +1,5 @@
 // The nursery: a room to check, three plans, the best hour for the pram and a card for the first week.
+import { deg } from '../data/units.js';
 import '../styles/nursery.css';
 import { openPlace } from '../shell/place.js';
 import { specOf, state, subscribe } from '../store.js';
@@ -60,8 +61,8 @@ const WHO = [
     ask: 'Ask your midwife or doctor what is right for you, above all if you have asthma, high blood pressure or feel unwell in the heat.' },
   { id: 'baby', name: 'A newborn', pic: 'ada-2', room: { profile: 'baby', people: 3, bed: 21, wake: 6, away: false },
     why: 'A newborn is home all day and cannot say that it is too warm or too cold. The plan watches both more closely, and the dust as well.',
-    facts: [['16 to 20°', 'is where a baby sleeps best. Overheating raises the risk of sudden infant death.', 'NHS, safer sleep', 'https://www.nhs.uk/conditions/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/'], ['309,000', 'children under five died in one year from smoke of open fires and simple stoves at home.', 'WHO, household air pollution', 'https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health']],
-    ask: 'Blue lips, pauses in breathing or a baby that cannot be woken are an emergency. Call 112 or your local number.' },
+    facts: [[`${deg(16)} to ${deg(20)}`, 'is where a baby sleeps best. Overheating raises the risk of sudden infant death.', 'NHS, safer sleep', 'https://www.nhs.uk/conditions/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/'], ['309,000', 'children under five died in one year from smoke of open fires and simple stoves at home.', 'WHO, household air pollution', 'https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health']],
+    ask: 'Blue lips, pauses in breathing or a baby that cannot be woken are an emergency. Call 911, 112 or your local number.' },
   { id: 'asthma', name: 'A child with asthma', pic: 'mila', room: { profile: 'asthma', people: 1, bed: 21, wake: 7, away: true, awayFrom: 8, awayTo: 14 },
     why: 'Dust, nitrogen dioxide and damp count more than usual here, and cold air should come in short bursts.',
     facts: [['Triggers', 'include polluted air, cold air, pollen, dust, mould and animals. They differ from child to child.', 'NHS, asthma', 'https://www.nhs.uk/conditions/asthma/'], ['Damp', 'rooms go with more breathing trouble, allergies and asthma.', 'WHO, dampness and mould', 'https://www.who.int/publications/i/item/9789289041683']],
@@ -166,7 +167,7 @@ function drawWalk() {
   const box = $('.walk__path'); if (box.scrollWidth > box.clientWidth + 4) box.scrollTo({ left: (box.scrollWidth * (n + 0.5)) / day.list.length - box.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
   paintScene($('.walk__stage'), x.h);
   $('.walk__best').textContent = `${pad(x.h.clock)}:00`;
-  const facts = `${Math.round(x.h.temp)}°, fine dust ${Math.round(x.h.pm25)}`;
+  const facts = `${deg(x.h.temp)}, fine dust ${Math.round(x.h.pm25)}`;
   $('.walk__why').textContent = `${x === day.best && x.verdict !== 'stay' ? 'The best hour of the day' : SAY[x.verdict]}. ${facts}${x.reasons.length ? `. Against it: ${x.reasons.join(', ')}` : ', dry and calm'}.${x === day.best && x.verdict === 'stay' ? ' No hour is good today.' : ''}`;
   $('.walk__days').replaceChildren(...view.walkDays.map((d, i) => { const b = el('button', 'chip', i === 0 ? (state.live ? 'Today' : 'This day') : new Intl.DateTimeFormat('en-GB', { timeZone: state.zone, weekday: 'long' }).format(d.list[0].h.t * 1000)); b.type = 'button'; b.setAttribute('aria-pressed', String(i === view.day)); b.addEventListener('click', () => { view.day = i; view.walk = null; drawWalk(); $$('.walk__days button')[i].focus(); }); return b; }));
 }

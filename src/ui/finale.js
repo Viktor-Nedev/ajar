@@ -1,4 +1,5 @@
 // The street at night: a block of flats whose lit windows spell the name.
+import { initLastStop, lastStop } from '../shell/footer.js';
 import { seeded } from './color.js';
 import { onceVisible, reduced } from './motion.js';
 import { pic } from './art.js';
@@ -11,6 +12,7 @@ const LETTERS = {
 };
 
 export function initFinale() {
+  document.querySelector('.night').insertAdjacentHTML('beforeend', lastStop({ joined: true })); initLastStop();
   const stars = document.querySelector('.night__stars');
   buildStars(stars, 70);
   stars.insertAdjacentHTML('afterend', pic('moon', 'night__moon'));

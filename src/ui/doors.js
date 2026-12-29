@@ -1,5 +1,6 @@
 // Six neighbours, one weather. Each door shows how that person's day would look, whoever opens says why,
 // and any two of them can be laid side by side.
+import { deg } from '../data/units.js';
 import { DEFAULTS, planFor, setSettings, state, subscribe } from '../store.js';
 import { art, pic } from './art.js';
 import { onceVisible } from './motion.js';
@@ -110,7 +111,7 @@ function initDuo() {
     root.querySelector('.duo__say').textContent = same ? 'Pick two different people.' : apart ? `Same street, same weather, and in ${apart} of 24 hours their windows stand differently.` : 'Today both do the same. On other days they would not.';
     root.querySelector('.duo__why').replaceChildren(...(same ? [] : whyDifferent(a, b)).map((t) => Object.assign(document.createElement('li'), { textContent: t })));
     [a, b].forEach((x, i) => { root.querySelectorAll('thead th')[i].textContent = x.name; });
-    const rows = [['Dust they breathe, µg/m³', (s) => Math.round(s.pm25)], ['Warmest at night', (s) => `${Math.round(s.nightMax)}°`], ['Hours in stale air', (s) => s.staleHours], ['Times at the window', (s) => s.actions]];
+    const rows = [['Dust they breathe, µg/m³', (s) => Math.round(s.pm25)], ['Warmest at night', (s) => deg(s.nightMax)], ['Hours in stale air', (s) => s.staleHours], ['Times at the window', (s) => s.actions]];
     root.querySelector('tbody').innerHTML = rows.map(([name, f]) => `<tr><th scope="row">${name}</th><td>${f(p.summary)}</td><td>${f(q.summary)}</td></tr>`).join('');
   };
   root.addEventListener('change', () => draw());

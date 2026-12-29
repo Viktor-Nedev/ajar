@@ -1,4 +1,5 @@
 // The second floor: your own room. Form, cutaway, steps and comparison.
+import { deg, inUnit, unitName } from '../data/units.js';
 import { PROFILES } from '../engine/health.js';
 import { LIMITS } from '../engine/constants.js';
 import { setHour, setSettings, setWhatIf, state, subscribe } from '../store.js';
@@ -45,7 +46,7 @@ const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="
   <div class="room__window"><span class="win"><span class="win__hole"><span class="room__sky">${AIR}${layer('city-mid', { sizes: '700px' })}<i class="room__haze"></i></span>${PANES}</span>${LEAVES}${pic('w-sill', 'win__sill')}</span></div>
   <svg class="room__clock" viewBox="0 0 100 100">${piece('clock', 0, 0, 100, 100)}<path class="room__hand" d="M50 54V29" stroke="#16213a" stroke-width="6" stroke-linecap="round"/><path d="M50 54V20" stroke="#a8462c" stroke-width="3.500" stroke-linecap="round"/><circle cx="50" cy="50" r="4.500" fill="#16213a"/></svg>
   <div class="room__air"></div><div class="room__night"></div>
-  <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div><div><dt>Cold corner</dt><dd data-room="corner"></dd><small>% damp</small></div><div data-pollen hidden><dt>Pollen</dt><dd data-room="pollen"></dd><small></small></div></dl>`;
+  <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>${unitName()}</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div><div><dt>Cold corner</dt><dd data-room="corner"></dd><small>% damp</small></div><div data-pollen hidden><dt>Pollen</dt><dd data-room="pollen"></dd><small></small></div></dl>`;
 
 export const TRY = [['frying', 'ro-stove', 'We fry dinner'], ['candles', 'ro-candle', 'We light candles'], ['laundry', 'ro-rack', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'ro-cleaner', 'We get an air cleaner']];
 const CLEANER = 200; // m3 an hour, a medium one
@@ -139,7 +140,7 @@ function drawRoom(room, strip) {
   room.classList.toggle('is-awake', who.home && !who.asleep);
   $('.room__hand', room).style.transform = `rotate(${(w.clock % 12) * 30}deg)`;
   $('.room__air', room).style.opacity = (clamp(r.pm25 / 110) * 0.55).toFixed(3);
-  const read = { pm25: [Math.round(r.pm25), r.pm25 > LIMITS.pm25], temp: [Math.round(r.temp), r.temp > (who.night ? LIMITS.heatNight : LIMITS.heatDay) || r.temp < LIMITS.cold], co2: [Math.round(r.co2 / 10) * 10, r.co2 > LIMITS.co2Stale] };
+  const read = { pm25: [Math.round(r.pm25), r.pm25 > LIMITS.pm25], temp: [Math.round(inUnit(r.temp)), r.temp > (who.night ? LIMITS.heatNight : LIMITS.heatDay) || r.temp < LIMITS.cold], co2: [Math.round(r.co2 / 10) * 10, r.co2 > LIMITS.co2Stale] };
   read.corner = [Math.round(r.corner), r.corner > 80];
   const some = plan.day.hours.some((h) => h.pollen > 0.05); $('[data-pollen]', room).hidden = !some; if (some) { const level = POLLEN_NAMES.findIndex(([top]) => r.pollen <= top); $('[data-room="pollen"]', room).textContent = POLLEN_NAMES[level][1]; $('[data-pollen]', room).classList.toggle('is-over', level > 2); }
   for (const [key, [value, bad]] of Object.entries(read)) {
@@ -195,7 +196,7 @@ function drawVersus() {
   const columns = [['Your plan', summary], ['Always ajar', habits.ajar.summary], ['Always shut', habits.closed.summary], ['Morning and evening', habits.routine.summary]];
   const rows = [
     ['Dust you breathe, µg/m³', (s) => String(Math.round(s.pm25))],
-    ['Warmest it gets', (s) => `${Math.round(s.tempMax)}°`],
+    ['Warmest it gets', (s) => deg(s.tempMax)],
     ['Hours in stale air', (s) => String(s.staleHours)],
     ['Times you touch the window', (s) => String(s.actions)],
   ];

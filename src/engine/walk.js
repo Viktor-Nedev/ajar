@@ -1,5 +1,6 @@
 // The best hour to push a pram. Our own simple sorting, not a medical score: each reason to stay in costs points,
 // and the dust line is the WHO daily guideline because nobody publishes one for a single hour.
+import { deg } from '../data/units.js';
 import { LIMITS } from './constants.js';
 
 /** `points` 0 is a fine hour. 3 and more means better stay in. */
@@ -7,8 +8,8 @@ export function walkHour(h) {
   const reasons = [];
   const add = (points, text) => { if (points > 0) reasons.push({ points, text }); };
   add(h.pm25 > 50 ? 3.5 : h.pm25 > 35 ? 3 : h.pm25 > LIMITS.pm25 ? 1 + (h.pm25 - LIMITS.pm25) / 20 : 0, `fine dust at ${Math.round(h.pm25)}`);
-  add(h.temp > 32 ? 3.5 : h.temp > 27 ? 1.5 : 0, `heat, ${Math.round(h.temp)}°`);
-  add(h.temp < -10 ? 3 : h.temp < 0 ? 1 : 0, `frost, ${Math.round(h.temp)}°`);
+  add(h.temp > 32 ? 3.5 : h.temp > 27 ? 1.5 : 0, `heat, ${deg(h.temp)}`);
+  add(h.temp < -10 ? 3 : h.temp < 0 ? 1 : 0, `frost, ${deg(h.temp)}`);
   add(h.rain > 1 ? 3 : h.rain > 0.1 ? 1.5 : 0, 'rain');
   add(h.gust > 17 ? 3.5 : h.gust > 11 ? 1.5 : 0, `gusts of ${Math.round(h.gust * 3.6)} km/h`);
   add(h.o3 > 120 ? 2 : 0, `ozone at ${Math.round(h.o3)}`);

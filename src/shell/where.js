@@ -1,9 +1,11 @@
 // "Weather for Sofia": the city of the page, and a way to change it.
+import { isFahrenheit, setFahrenheit } from '../data/units.js';
+import { seg } from './tools.js';
 import { keptAt, pastDate, SAVED_DAYS, searchPlaces, showPlace, showSaved, state, subscribe } from '../store.js';
 
 export function initWhere(box) {
   box.innerHTML = `<button type="button" class="where__now" aria-expanded="false" aria-controls="where-box"><span><b data-place>…</b><span class="where__when"></span></span></button>
-    <div class="where__box" id="where-box" hidden><label class="sr" for="where-in">Your city</label><input id="where-in" type="search" placeholder="Your city, like Sofia" autocomplete="off" /><p role="status">Or a real day from the archive:</p><ul></ul></div>`;
+    <div class="where__box" id="where-box" hidden><label class="sr" for="where-in">Your city</label><input id="where-in" type="search" placeholder="Your city, like Toronto" autocomplete="off" /><p role="status">Or a real day from the archive:</p><ul></ul>${seg('unit', 'Temperatures', [['c', '°C'], ['f', '°F']], isFahrenheit() ? 'f' : 'c')}</div>`;
   const button = box.querySelector('.where__now'); const panel = box.querySelector('.where__box');
   const input = box.querySelector('input'); const list = box.querySelector('ul'); const note = box.querySelector('p');
   let timer = 0; let abort = null;
@@ -30,6 +32,7 @@ export function initWhere(box) {
       } catch (error) { if (error.name !== 'AbortError') { archive(); note.textContent = 'The city search does not answer. These days work without it:'; } }
     }, 260);
   });
+  box.addEventListener('change', (event) => { if (event.target.name === 'unit') { setFahrenheit(event.target.value === 'f'); location.reload(); } });
   button.addEventListener('click', () => toggle(panel.hidden));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { toggle(false); button.focus(); } });
   document.addEventListener('pointerdown', (event) => { if (!box.contains(event.target)) toggle(false); });

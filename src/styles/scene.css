@@ -202,6 +202,7 @@
 .hero__days [data-day='toronto'] i { --orb: url('../art/sun.webp'); --veil: rgb(176 120 72 / 0.42); --air: url('../art/sky-smog.webp'); }
 .hero__days [data-day='sofia'] i { --orb: url('../art/moon.webp'); --veil: rgb(13 21 48 / 0.5); --air: url('../art/sky-night.webp'); }
 .hero__days [data-day='athens'] i { --orb: url('../art/sun.webp'); --veil: rgb(255 196 92 / 0.12); --air: url('../art/sky-day.webp'); }
+.hero__days [data-day='krakow'] i { --orb: url('../art/moon.webp'); --veil: rgb(60 74 104 / 0.34); --air: url('../art/sky-dusk.webp'); }
 .hero__days b { display: block; font: 900 1.6rem/0.95 var(--sign); color: var(--ink); }
 .hero__days button:hover { rotate: 0deg; } .hero__days button[aria-pressed='true'] { background: var(--lamp); color: var(--ink); }
 

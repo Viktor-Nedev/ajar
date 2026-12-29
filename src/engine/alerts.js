@@ -1,3 +1,4 @@
+import { deg } from '../data/units.js';
 import { LIMITS } from './constants.js';
 
 /**
@@ -10,7 +11,7 @@ export function makeAlerts(plan, { fire = false } = {}) {
   const opens = positions.some((p) => p !== 'closed');
   if (summary.tempMax > LIMITS.heatDanger) {
     list.push({ id: 'heat', level: 'danger', title: 'This room gets dangerously hot',
-      text: `Even with the best plan it reaches ${Math.round(summary.tempMax)}°. Spend the hottest hours somewhere cooler, drink water, and check on people who live alone. Confusion, fainting or hot dry skin is an emergency.` });
+      text: `Even with the best plan it reaches ${deg(summary.tempMax)}. Spend the hottest hours somewhere cooler, drink water, and check on people who live alone. Confusion, fainting or hot dry skin is an emergency.` });
   }
   if (fire) {
     list.push({ id: 'fire', level: 'danger', title: 'You burn something indoors',
@@ -26,7 +27,7 @@ export function makeAlerts(plan, { fire = false } = {}) {
   }
   if (summary.tempMin < LIMITS.cold - 0.5) {
     list.push({ id: 'cold', level: 'care', title: 'The room gets cold',
-      text: day.household.profile === 'baby' ? `It dips to ${Math.round(summary.tempMin)}°. The NHS advises 16 to 20° where a baby sleeps, checked with a thermometer.` : `It dips to ${Math.round(summary.tempMin)}°. WHO suggests at least ${LIMITS.cold}°, and more for older people.` });
+      text: day.household.profile === 'baby' ? `It dips to ${deg(summary.tempMin)}. The NHS advises ${deg(16)} to ${deg(20)} where a baby sleeps, checked with a thermometer.` : `It dips to ${deg(summary.tempMin)}. WHO suggests at least ${deg(LIMITS.cold)}, and more for older people.` });
   }
   if (summary.dampHours >= 6) {
     list.push({ id: 'damp', level: 'care', title: 'A cold corner is getting damp',

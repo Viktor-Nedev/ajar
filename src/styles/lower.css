@@ -163,9 +163,7 @@
 .night__grid { display: grid; grid-template-columns: repeat(25, 1fr); gap: clamp(3px, 0.7vw, 10px); }
 .night__grid i { aspect-ratio: 0.8; background: #1c2650; box-shadow: inset 0 0 0 1px #2a3768; border-radius: 1px; }
 .is-lit .night__grid .on { animation: lit 0.6s steps(3) forwards; animation-delay: var(--w); } @keyframes lit { 40% { background: #ffc45c; } 60% { background: #1c2650; } 100% { background: #ffcf74; box-shadow: 0 0 22px 3px rgb(255 190 84 / 0.55); } }
-.night__street { position: relative; background: linear-gradient(rgb(8 11 28 / 0.66), rgb(8 11 28 / 0.9) 84px, #0a0e22 140px), url('../art/street.webp') 50% 0 / auto 140px repeat-x, #0a0e22; padding: 74px var(--gutter) 40px; display: grid; gap: 6px; text-align: center; font-size: 1.05rem; } .night__street a { display: inline-block; padding: 9px 10px; }
 
-@media (max-width: 860px) { .night__street { padding-bottom: 92px; } }
 @media (max-width: 860px) { .alma { grid-template-columns: minmax(0, 1fr); padding: 58px 14px 18px; } .alma__form { grid-template-columns: minmax(0, 1fr); } .alma__month { grid-template-columns: minmax(0, 1fr); gap: 6px; } .alma__month > div { grid-template-columns: repeat(6, minmax(0, 1fr)); } .alma__day { padding: 18px 14px; } .alma__day thead { font-size: 0.94em; } .alma__day .btn { width: 100%; } }
 @media (max-width: 860px) { .works { grid-template-columns: repeat(2, 1fr); } .board { grid-template-columns: 1fr; } .pins--last { grid-template-columns: 1fr; } .sources__list ul { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {

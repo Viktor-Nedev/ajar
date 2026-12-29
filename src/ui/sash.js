@@ -1,5 +1,6 @@
 // The game on the fourth floor: hold the window yourself through five real days and try to beat Ajar.
 import { gsap } from 'gsap';
+import { deg } from '../data/units.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DEFAULTS, loadSaved, planFor, SAVED_DAYS } from '../store.js';
 import { AJAR_GAP, STEPS_PER_HOUR } from '../engine/constants.js';
@@ -16,7 +17,7 @@ const SASH = 236; // its length on screen
 const WINDOW = { width: 1.2, height: 1.4 };
 const MAX_ANGLE = 62;
 const HOUR_MS = 1250;
-const DAYS = [['sofia', 'sky-night-s'], ['toronto', 'sky-smog-s'], ['athens', 'sky-day-s'], ['krakow', 'sky-dusk-s'], ['delhi', 'sky-smog-s']];
+const DAYS = [['toronto', 'sky-smog-s'], ['athens', 'sky-day-s'], ['krakow', 'sky-dusk-s'], ['delhi', 'sky-smog-s'], ['sofia', 'sky-night-s']];
 const KEY = 'ajar:game:v1';
 
 const angleOf = (pull) => MAX_ANGLE * (pull / 100) ** 1.5;
@@ -66,12 +67,12 @@ const number = new Intl.NumberFormat('en');
 function lesson(plan, hours) {
   const h = costliestHour(plan, hours);
   if (!h) return 'There was no hour in which Ajar did much better.';
-  const [pm, co2, t] = [Math.round(h.mine.pm25), number.format(Math.round(h.mine.co2 / 10) * 10), Math.round(h.mine.temp)]; const at = `Your hardest hour was ${pad(h.clock)}:`;
+  const [pm, co2, t] = [Math.round(h.mine.pm25), number.format(Math.round(h.mine.co2 / 10) * 10), deg(h.mine.temp)]; const at = `Your hardest hour was ${pad(h.clock)}:`;
   const open = h.mine.area > 0.05;
   if (h.why === 'pm25') return `${at} ${pm} µg/m³ of dust in the room${open && h.outside.pm25 > h.mine.pm25 * 0.8 ? ', and the window stood open' : ', still there from the hours before'}.`;
   if (h.why === 'stale') return `${at} the air was used up, ${co2} ppm of CO₂. A narrow gap would have been enough.`;
-  if (h.why === 'heat') return `${at} ${t}° in the room and ${Math.round(h.outside.temp)}° outside.${h.outside.temp < h.mine.temp - 1 ? ' That was the time to open wide.' : ' Shut out the heat before it comes in.'}`;
-  if (h.why === 'cold') return `${at} the room was down to ${t}°.`;
+  if (h.why === 'heat') return `${at} ${t} in the room and ${deg(h.outside.temp)} outside.${h.outside.temp < h.mine.temp - 1 ? ' That was the time to open wide.' : ' Shut out the heat before it comes in.'}`;
+  if (h.why === 'cold') return `${at} the room was down to ${t}.`;
   if (h.why === 'damp') return `${at} the cold corner of the wall was wet. That is how mould starts.`;
   return `${at} too much ${h.why === 'o3' ? 'ozone' : 'exhaust gas'} came in from outside.`;
 }
@@ -107,7 +108,7 @@ export async function initSash() {
     return plans[id];
   }
 
-  let day = 'sofia'; let now = await planOf(day); let { plan } = now;
+  let day = DAYS[0][0]; let now = await planOf(day); let { plan } = now;
   const pm = plan.day.hours.slice(0, 24).map((h) => Math.round(h.pm25));
   document.querySelector('[data-fact="low"]').textContent = Math.min(...pm);
   document.querySelector('[data-fact="high"]').textContent = Math.max(...pm);
@@ -209,8 +210,8 @@ export async function initSash() {
     if (performance.now() - painted > 110) { painted = performance.now(); paintSky([stage], skyFor(w)); race(); }
     murk.style.opacity = (clamp(pm25 / 110) * 0.5).toFixed(3);
     stage.classList.toggle('is-bad', pm25 > 35);
-    get('out').textContent = Math.round(w.pm25); get('warm-out').textContent = Math.round(w.temp);
-    get('in').textContent = Math.round(pm25); get('warm-in').textContent = Math.round(tAir);
+    get('out').textContent = Math.round(w.pm25); get('warm-out').textContent = deg(w.temp);
+    get('in').textContent = Math.round(pm25); get('warm-in').textContent = deg(tAir);
     get('air').textContent = number.format(Math.round(co2 / 10) * 10);
     root.querySelector('.is-air').classList.toggle('is-over', co2 > 1500); root.querySelector('.is-warm').classList.toggle('is-over', tAir > 26 || tAir < 17);
     const clock = pad(w.clock);

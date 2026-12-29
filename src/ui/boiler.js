@@ -1,4 +1,5 @@
 // The boiler room: a machine that shows what a window does, and a bench where you build a filter out of a fan.
+import { deg, unitName } from '../data/units.js';
 import { BOXES, readMachine } from '../engine/machine.js';
 import { makeDay, play, summarize } from '../engine/planner.js';
 import { planFor, setWhatIf, specOf, state, subscribe } from '../store.js';
@@ -14,7 +15,7 @@ export function initBoiler() {
 
 const VALVES = [
   { key: 'wind', name: 'Wind', min: 0, max: 14, step: 0.5, say: (v) => `${v} m/s` },
-  { key: 'temp', name: 'Outside', min: -15, max: 40, step: 1, say: (v) => `${v}°` },
+  { key: 'temp', name: 'Outside', min: -15, max: 40, step: 1, say: (v) => deg(v) },
   { key: 'open', name: 'Window', min: 0, max: 100, step: 5, say: (v) => (v ? `${v}% open` : 'shut') },
 ];
 const GAUGES = [
@@ -153,5 +154,5 @@ function initPipes() {
     ${run(-60, 96, 1085)}${run(1215, 282, 460)}${run(64, -60, 3140, 90)}
     ${elbow(1120, 96, 1, -1)}${elbow(1120, 282, -1, 1)}${tee(64, 96, 90)}${flange(420, 96)}${flange(900, 96)}${[800, 1380, 1960, 2540].map((y) => flange(64, y, 90)).join('')}
     ${flow('M100 96H1080Q1120 96 1120 136V242Q1120 282 1160 282H1660')}${flow('M1390 -40V490Q1390 530 1430 530H1660')}${flow('M64 -40V3050')}
-    ${gauge(1262, 282, 66, 38, 'CO₂')}${gauge(1390, 140, 58, -34, '°C')}${at(64, 560, '', centred('valve', 132, 132, 0.5, 0.5, 'valve'))}${at(64, 1670, '', centred('valve', 132, 132, 0.5, 0.5, 'valve'))}</svg>`;
+    ${gauge(1262, 282, 66, 38, 'CO₂')}${gauge(1390, 140, 58, -34, unitName())}${at(64, 560, '', centred('valve', 132, 132, 0.5, 0.5, 'valve'))}${at(64, 1670, '', centred('valve', 132, 132, 0.5, 0.5, 'valve'))}</svg>`;
 }

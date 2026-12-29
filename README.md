@@ -6,8 +6,8 @@
 
 HackTheCure 2026, track: Environmental Development.
 
-On 30 January 2026 the air over Sofia held 10 µg/m³ of fine dust in the afternoon and 107 in the evening. Same street,
-same window, ten times the dust. Air quality apps show the street. People sleep in rooms.
+On 18 July 2026 smoke from forest fires lay over Toronto: 101 µg/m³ of fine dust at eight in the morning, 9 at four in the
+afternoon. Same street, same window, ten times the dust. Air quality apps show the street. People sleep in rooms.
 
 Ajar works out what happens **inside one room** over the next 24 hours: dust, traffic fumes, ozone, pollen, heat, cold,
 damp and stale air. Then it says when to open the window, when to leave it ajar, when to air for ten minutes and when to

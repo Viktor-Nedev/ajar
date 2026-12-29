@@ -34,3 +34,6 @@ export function shutAround(plan) {
   while (b < positions.length - 1 && positions[b + 1] === 'closed') b++;
   return { from: day.hours[a].clock, to: (day.hours[b].clock + 1) % 24, hours: b - a + 1 };
 }
+
+/** The next stretch of the plan in which the window is open: the one that runs now, or the first one after it. */
+export const nextOpening = (steps) => steps.find((s) => s.position !== 'closed') ?? null;
