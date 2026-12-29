@@ -8,8 +8,7 @@ import { pad } from '../ui/facade.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
-/** Pictures inside an SVG that is on the first screen are needed at once. */
-export const eager = (html) => html.replaceAll('data-href=', 'href=');
+export { eager } from '../ui/art.js';
 export const select = (name, label, options) => `<label class="field"><span>${label}</span><select name="${name}">${options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
 export const seg = (name, label, options, chosen) => `<fieldset class="field"><legend>${label}</legend><div class="seg">${options.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${v === chosen ? ' checked' : ''} /><span>${t}</span></label>`).join('')}</div></fieldset>`;
 export const HOURS = Array.from({ length: 24 }, (_, h) => [h, `${pad(h)}:00`]);

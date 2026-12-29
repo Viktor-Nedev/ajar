@@ -96,11 +96,14 @@ const save = (blob, name) => {
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 };
 const letter = (c, colour, x, y, turn) => `<b class="toy5" style="left:${x}%;top:${y}%;color:${colour};rotate:${turn}deg">${c}</b>`;
-const FRIDGE = `<div class="fridge__top"><i class="fridge__handle" aria-hidden="true"></i><p class="fridge__brand" aria-hidden="true">Ajar</p>
+/** A sheet of paper and the magnet that holds it. They move together. */
+const paper = (kind, x, y, turn, magnet, inside) => `<span class="toy5 toy5--${kind}" style="left:${x}%;top:${y}%;rotate:${turn}deg">${inside}${pic(magnet, 'toy5__hold')}</span>`;
+const FRIDGE = `<div class="fridge__top">${pic('fr-handle', 'fridge__handle')}<p class="fridge__brand" aria-hidden="true">Ajar</p>
     <div class="magnets" role="group" aria-label="Language of the card">${LANGUAGES.map((id) => `<button type="button" class="magnet" data-lang="${id}" lang="${id}" aria-pressed="${id === 'en'}">${WORDS[id].name}</button>`).join('')}</div></div>
-  <div class="fridge__door"><i class="fridge__handle" aria-hidden="true"></i><div class="fridge__card"><article class="rx" id="rx" aria-label="Your window card"></article>${pic('pin-red', 'fridge__pin fridge__pin--l')}${pic('pin-blue', 'fridge__pin fridge__pin--r')}</div>
-    <div class="fridge__toys" aria-hidden="true">${letter('A', '#a8462c', 8, 3, -9)}${letter('J', '#1e4fa3', 30, 5, 6)}${letter('A', '#d98a14', 50, 2, 11)}${letter('R', '#2f6b57', 74, 5, -6)}
-      <span class="toy5 toy5--cat" style="left:6%;top:21%;rotate:4deg">${pic('lost-cat')}<em>Found him!</em></span><span class="toy5 toy5--note" style="left:12%;top:68%;rotate:-3deg"><em>bread<br />milk<br />call Grandma<br />window at <u></u></em></span>${pic('pin-brass', 'toy5 toy5--dot')}</div></div>
+  <div class="fridge__door">${pic('fr-handle', 'fridge__handle')}<div class="fridge__card"><article class="rx" id="rx" aria-label="Your window card"></article>${pic('pin-red', 'fridge__pin fridge__pin--l')}${pic('pin-blue', 'fridge__pin fridge__pin--r')}</div>
+    <div class="fridge__toys" aria-hidden="true">${letter('A', '#a8462c', 8, 1, -9)}${letter('J', '#1e4fa3', 30, 2.5, 6)}${letter('A', '#d98a14', 50, 0.5, 11)}${letter('R', '#2f6b57', 74, 2.5, -6)}
+      ${paper('cat', 0, 12, 4, 'mag-house', `${pic('lost-cat')}<em>Found him!</em>`)}${paper('drawing', 24, 45, -3, 'mag-lemon', pic('kid-drawing'))}${paper('note', 0, 70, 2, 'mag-tomato', '<em>bread<br />milk<br />call Grandma<br />window at <u></u></em>')}
+      ${pic('mag-cat', 'toy5 toy5--magnet', { style: 'left:77%;top:21%' })}${pic('mag-lavender', 'toy5 toy5--magnet', { style: 'left:1%;top:50%' })}</div></div>
   <div class="fridge__feet" aria-hidden="true"><i></i><i></i></div>`;
 
 /** The letters, the cat and the note can be pushed around, like on any fridge. */

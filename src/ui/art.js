@@ -18,6 +18,9 @@ export const tile = (id, name, width, height = width) => `<pattern id="${id}" wi
 export const quilt = (name, [x, y, w, h], [x0, y0, x1, y1]) => piece(name, x + w * x0, y + h * y0, w * (x1 - x0), h * (y1 - y0), 'toy__quilt', 'none');
 export const QUILTS = { child: [0.2422, 0.2594, 0.8413, 0.7871], asleep: [0.2453, 0.2839, 0.9533, 0.8029] };
 
+/** Pieces that have to be there at once instead of when somebody comes near. */
+export const eager = (html) => html.replaceAll('data-href=', 'href=');
+
 /** Pictures of a floor are fetched shortly before somebody gets there. The first screen does not wait for the cellar. */
 export function unpack() {
   const open = (floor) => {

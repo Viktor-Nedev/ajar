@@ -39,7 +39,7 @@ const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="
   <defs>${tile('room-wall', 'wall-room', 380)}${tile('room-floor', 't-oak', 560, 202)}<radialGradient id="bedlamp"><stop offset="0" stop-color="#ffdf94" stop-opacity=".9"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient></defs>
   <rect width="900" height="600" fill="url(#room-wall)"/><rect width="900" height="400" fill="#f7dcc0" opacity=".2"/><path d="M0 398h900v90H0z" fill="#f1e6cc"/><path d="M0 390h900v10H0z" fill="#d9c49c"/><path d="M0 400h900" stroke="#a98a55" stroke-width="1.500"/><path d="M0 476h900v12H0z" fill="#e0cfa8"/>
   <rect y="488" width="900" height="112" fill="url(#room-floor)"/><path d="M0 488h900v9H0z" fill="#3b2208" opacity=".28"/>
-  ${piece('rug', 330, 500, 470, 96, '', 'none')}${piece('radiator', 138, 394, 196, 103)}${piece('plant', 712, 316, 116, 181)}
+  ${piece('rug', 330, 500, 470, 96, '', 'none')}${piece('radiator', 138, 394, 196, 103)}${piece('plant', 712, 316, 116, 181)}${piece('ro-rack', 6, 402, 200, 150, 'room__try room__try--laundry')}${piece('ro-cleaner', 252, 410, 84, 131, 'room__try room__try--cleaner')}
   ${piece('bed-empty', ...BED, 'room__bed room__bed--empty', 'xMidYMax meet')}<g class="room__bed room__bed--asleep">${piece('bed-asleep', ...BED, '', 'xMidYMax meet')}${quilt('quilt-asleep', BED, QUILTS.asleep)}</g>${piece('bed-awake', BED[0], BED[1] - 12, BED[2], BED[3] + 12, 'room__bed room__bed--awake', 'xMidYMax meet')}
   <circle cx="385" cy="412" r="190" fill="url(#bedlamp)" class="room__lamp"/>${piece('nightstand', 342, 388, 86, 153)}<circle cx="385" cy="412" r="60" fill="url(#bedlamp)" class="room__lamp"/></svg>
   <div class="room__window"><span class="win"><span class="win__hole"><span class="room__sky">${AIR}${layer('city-mid', { sizes: '700px' })}<i class="room__haze"></i></span>${PANES}</span>${LEAVES}${pic('w-sill', 'win__sill')}</span></div>
@@ -47,8 +47,7 @@ const ROOM = `<svg class="room__art" viewBox="0 0 900 600" preserveAspectRatio="
   <div class="room__air"></div><div class="room__night"></div>
   <dl class="room__read"><div><dt>Dust</dt><dd data-room="pm25"></dd><small>µg/m³</small></div><div><dt>Warmth</dt><dd data-room="temp"></dd><small>°C</small></div><div><dt>CO₂</dt><dd data-room="co2"></dd><small>ppm</small></div><div><dt>Cold corner</dt><dd data-room="corner"></dd><small>% damp</small></div><div data-pollen hidden><dt>Pollen</dt><dd data-room="pollen"></dd><small></small></div></dl>`;
 
-export const TRY = [['frying', 'smoke-1', 'We fry dinner'], ['candles', null, 'We light candles'], ['laundry', 'wash-1', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'grille', 'We get an air cleaner']];
-const CANDLE = '<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M14 22h12v26H14z" fill="#f6ecd2" stroke="#b99f6a" stroke-width="2"/><path d="M20 3c8 9 7 17 0 17s-8-8 0-17z" fill="#ffb53a" stroke="#b5611d" stroke-width="1.500"/></svg>';
+export const TRY = [['frying', 'ro-stove', 'We fry dinner'], ['candles', 'ro-candle', 'We light candles'], ['laundry', 'ro-rack', 'We dry laundry'], ['guests', 'in-man', 'Four guests come'], ['cleaner', 'ro-cleaner', 'We get an air cleaner']];
 const CLEANER = 200; // m3 an hour, a medium one
 
 const number = new Intl.NumberFormat('en');
@@ -88,7 +87,7 @@ export function initFlat() {
   });
   $('.steps').addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) { stopTour(); setHour(Number(b.dataset.from)); } });
   const what = $('.whatif');
-  what.innerHTML = `<h3>What if</h3><div class="whatif__row" role="group" aria-label="What if">${TRY.map(([id, art, text]) => `<button type="button" aria-pressed="false" data-try="${id}">${art ? pic(art) : CANDLE}<span>${text}</span></button>`).join('')}</div><p class="whatif__say" role="status"></p>`;
+  what.innerHTML = `<h3>What if</h3><div class="whatif__row" role="group" aria-label="What if">${TRY.map(([id, art, text]) => `<button type="button" aria-pressed="false" data-try="${id}">${pic(art)}<span>${text}</span></button>`).join('')}</div><p class="whatif__say" role="status"></p>`;
   what.addEventListener('click', (event) => {
     const b = event.target.closest('[data-try]'); if (!b) return;
     b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); // answer the finger first, a slow phone needs a moment for the plan
@@ -155,6 +154,7 @@ const POLLEN_NAMES = [[0.1, 'None'], [0.5, 'Little'], [1, 'Some'], [Infinity, 'A
 
 function drawWhatIf(what) {
   const { whatIf, before, plan } = state; const say = $('.whatif__say', what);
+  $('.room__try--laundry').classList.toggle('is-on', whatIf.events.includes('laundry')); $('.room__try--cleaner').classList.toggle('is-on', whatIf.cleaner > 0 || state.settings.cleaner > 0);
   what.querySelectorAll('[data-try]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.try === 'cleaner' ? whatIf.cleaner > 0 : whatIf.events.includes(b.dataset.try))));
   if (!before) { say.textContent = 'Tap one and the whole day is planned again, as if it happened in this room.'; return; }
   const old = before.positions.join() === plan.positions.join();

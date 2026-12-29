@@ -1,4 +1,4 @@
-// Four neighbours, one weather. Each door shows how that person's day would look, whoever opens says why,
+// Six neighbours, one weather. Each door shows how that person's day would look, whoever opens says why,
 // and any two of them can be laid side by side.
 import { DEFAULTS, planFor, setSettings, state, subscribe } from '../store.js';
 import { art, pic } from './art.js';
@@ -11,12 +11,8 @@ export const NEIGHBOURS = [
   { id: 'elena', name: 'Grandma Elena, 81', short: 'Elena', says: 'I live right under the roof. You feel every degree up here.', about: 'Lives right under the roof and is home all day.', set: { profile: 'older', people: 1, level: 'top', away: false, bed: 22, wake: 6 } },
   { id: 'ada', name: 'Ada, 3 weeks', short: 'Ada', says: 'Quiet, please. She has just fallen asleep.', about: 'New to the building. Shares a room with her mother.', set: { profile: 'baby', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
   { id: 'petrov', name: 'Mr Petrov, 67', short: 'Mr Petrov', says: 'My doctor told me to mind the dust.', about: 'A weak heart, a ground-floor flat, windows on the street side.', set: { profile: 'heart', people: 1, level: 'ground', away: false, facing: 'west', bed: 23, wake: 7 } },
-];
-
-// They have no door yet, but their days can be compared.
-const OTHERS = [
-  { id: 'expecting', name: 'A woman expecting a baby', short: 'The expecting mother', set: { profile: 'pregnant', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
-  { id: 'student', name: 'A student with hay fever', short: 'The student', set: { profile: 'hayfever', people: 1, level: 'middle', away: true, awayFrom: 9, awayTo: 17, bed: 0, wake: 8 } },
+  { id: 'iva', name: 'Iva, seven months pregnant', short: 'Iva', says: 'Two of us breathe through this one window.', about: 'Expecting in March. Works from the kitchen table, sleeps badly when it is warm.', set: { profile: 'pregnant', people: 2, level: 'middle', away: false, bed: 22, wake: 7 } },
+  { id: 'niko', name: 'Niko, 21', short: 'Niko', says: 'It is not a cold, it is the birch outside.', about: 'A student with hay fever. Out from nine to five, up until midnight.', set: { profile: 'hayfever', people: 1, level: 'middle', away: true, awayFrom: 9, awayTo: 17, bed: 0, wake: 8 } },
 ];
 
 const matches = (n) => Object.entries(n.set).every(([key, value]) => state.settings[key] === value);
@@ -58,7 +54,7 @@ export function initDoors() {
   };
   /** Whoever stands in the open door says what they do today, and why. */
   const speak = () => {
-    saying.dataset.open = String(opened);
+    saying.dataset.open = String(opened); saying.style.setProperty('--at', `${((opened + 0.5) / NEIGHBOURS.length) * 100}%`);
     if (opened < 0) { saying.innerHTML = '<p>Ring a bell. Whoever opens tells you what they do today.</p>'; return; }
     const steps = state.steps.filter((s) => s.position !== 'closed'); const first = steps[0] ?? state.steps[0];
     const when = { burst: `at ${first.start} I air for ten minutes`, ajar: `from ${first.start} to ${first.end} my window is ajar`, open: `from ${first.start} to ${first.end} my window is wide open`, closed: 'my window stays shut all day' }[first.position];
@@ -76,7 +72,7 @@ export function initDoors() {
   box.addEventListener('click', (event) => { const door = event.target.closest('.door'); if (door) ring(doors.indexOf(door)); });
   doors.forEach((door) => door.addEventListener('pointerleave', () => door.classList.remove('is-shut')));
 
-  // Four extra plans are worth a moment of work, so wait until somebody looks.
+  // Six extra plans are worth a moment of work, so wait until somebody looks.
   let run = 0;
   const work = async () => {
     const mine = ++run;
@@ -98,7 +94,7 @@ export function initDoors() {
 
 const pad = (h) => String(h % 24).padStart(2, '0');
 function initDuo() {
-  const root = document.querySelector('.duo'); const people = [{ id: 'you', name: 'You', short: 'You' }, ...NEIGHBOURS, ...OTHERS];
+  const root = document.querySelector('.duo'); const people = [{ id: 'you', name: 'You', short: 'You' }, ...NEIGHBOURS];
   const options = people.map((n) => `<option value="${n.id}">${n.name}</option>`).join('');
   root.innerHTML = `<h3>Two flats, one sky</h3><div class="duo__pick"><label><span class="sr">First</span><select name="a">${options}</select></label><i aria-hidden="true">and</i><label><span class="sr">Second</span><select name="b">${options}</select></label></div>
     <div class="duo__bars" aria-hidden="true"></div><p class="duo__say" role="status"></p><ul class="duo__why"></ul>

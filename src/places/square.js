@@ -4,7 +4,7 @@ import '../styles/square.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { openPlace } from '../shell/place.js';
 import { linkTo } from '../shell/places.js';
-import { planFor, state, subscribe } from '../store.js';
+import { pastDate, planFor, state, subscribe } from '../store.js';
 import { CITIES } from '../data/cities.js';
 import { cityRows } from '../data/board.js';
 import { dateStart, POSITION } from '../data/feed.js';
@@ -12,11 +12,11 @@ import { nightPath, sunOver, VIEWS } from '../data/geo.js';
 import { bendForecast, nearbyDust } from '../data/sensors.js';
 import WORLD from '../data/world.json';
 import { bestAiring } from '../engine/best.js';
-import { pic } from '../ui/art.js';
+import { art, pic } from '../ui/art.js';
 import { pad } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
 import { reduced } from '../ui/motion.js';
-import { $, $$, el, paintScene, seg, select, showRoad, SKY, strip } from '../shell/tools.js';
+import { $, $$, el, paintScene, seg, select, SKY, strip } from '../shell/tools.js';
 
 const KIND = { smog: 'Dirty air', heat: 'Hot day', pollen: 'Pollen', frost: 'Frost', fine: 'Fine day' };
 const EUROPE = new Set(CITIES.filter((c) => c.lon > -12 && c.lon < 36 && c.lat > 35).map((c) => c.id));
@@ -37,16 +37,15 @@ const kindNow = (c) => c.row.kind[dateNow(c)];
 
 const ROWS = 8; const SIZE = [13, 5, 5, 9]; const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWZ0123456789';
 const flaps = (n, name) => `<span class="flap5 flap5--${name}">${'<i></i>'.repeat(n)}</span>`;
-const SCENE = `${SKY}<i class="scene__road" aria-hidden="true"></i>
-  <div class="plaza" aria-hidden="true">${pic('tree', 'plaza__tree plaza__tree--l', { eager: true })}${pic('tree', 'plaza__tree plaza__tree--r', { eager: true })}${pic('tram', 'plaza__tram', { eager: true })}${pic('pigeon', 'plaza__bird plaza__bird--a', { eager: true })}${pic('pigeon-peck', 'plaza__bird plaza__bird--b', { eager: true })}</div>
-  <div class="station"><div class="station__clock" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="#fbf7ec" stroke="#16213a" stroke-width="7"/>${Array.from({ length: 12 }, (_, i) => `<path d="M60 12v${i % 3 ? 7 : 13}" stroke="#16213a" stroke-width="${i % 3 ? 3 : 5}" transform="rotate(${i * 30} 60 60)"/>`).join('')}<g class="station__h"><path d="M60 64V32" stroke="#16213a" stroke-width="7" stroke-linecap="round"/></g><g class="station__m"><path d="M60 66V19" stroke="#16213a" stroke-width="4.500" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="#a8462c"/></svg></div>
-    <div class="station__roof" aria-hidden="true"></div>
+const SCENE = `${SKY}<img class="plaza__town" src="${art('bg-square')}" srcset="${art('bg-square-s')} 1000w, ${art('bg-square')} 2000w" sizes="(max-width: 860px) 1100px, 125vw" alt="" draggable="false" />
+  <div class="plaza" aria-hidden="true"><span class="plaza__tree">${pic('sq-tree', 'is-green', { eager: true })}${pic('sq-bare', 'is-bare', { eager: true })}</span>${pic('sq-kiosk', 'plaza__kiosk', { eager: true })}${pic('tram', 'plaza__tram', { eager: true })}${pic('sq-bus', 'plaza__tram plaza__tram--bus', { eager: true })}${pic('sq-bench', 'plaza__bench', { eager: true })}${pic('sq-dog', 'plaza__dog', { eager: true })}${pic('sq-pigeons', 'plaza__birds', { eager: true })}${pic('sq-fountain', 'plaza__fountain', { eager: true })}</div>
+  <div class="pillar">${pic('sq-column', '', { eager: true })}<p></p></div>
+  <div class="station"><div class="station__clock" aria-hidden="true">${pic('sq-clock', '', { eager: true })}<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#f7f0dc"/>${Array.from({ length: 12 }, (_, i) => `<path d="M60 7v${i % 3 ? 7 : 13}" stroke="#16213a" stroke-width="${i % 3 ? 3 : 5}" transform="rotate(${i * 30} 60 60)"/>`).join('')}<g class="station__h"><path d="M60 64V32" stroke="#16213a" stroke-width="7" stroke-linecap="round"/></g><g class="station__m"><path d="M60 66V17" stroke="#16213a" stroke-width="4.500" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="#a8462c"/></svg></div>
     <div class="station__case"><div class="station__head" data-title></div>
       <div class="station__cols" aria-hidden="true"><span>City</span><span>There now</span><span>Best hour to air</span><span>Today</span></div>
       <ol class="station__rows" aria-label="Cities, and when to open a window there">${Array.from({ length: ROWS }, (_, i) => `<li><button type="button" class="line5" data-line="${i}"><span class="sr"></span><span class="line5__in" aria-hidden="true">${flaps(SIZE[0], 'city')}${flaps(SIZE[1], 'now')}${flaps(SIZE[2], 'best')}${flaps(SIZE[3], 'kind')}<b class="line5__lamp"></b></span></button></li>`).join('')}</ol>
       <div class="station__foot">${seg('region', 'Show', [['all', 'All'], ['europe', 'Europe'], ['america', 'Americas'], ['rest', 'Asia, Africa, Oceania']], 'all')}<div class="station__turn"><button type="button" data-page="-1" aria-label="The cities before">&larr;</button><output data-pages></output><button type="button" data-page="1" aria-label="More cities">&rarr;</button><button type="button" data-hold aria-pressed="false">Stop the board</button></div></div></div>
-    <div class="station__legs" aria-hidden="true"><i></i><i></i></div></div>
-  ${pic('petrov-2', 'plaza__who plaza__who--l', { eager: true })}${pic('mila-2', 'plaza__who plaza__who--r', { eager: true })}`;
+    <div class="station__legs" aria-hidden="true"><i></i><i></i></div></div>`;
 
 let page = 0; let held = reduced; let timer = null;
 const shown = () => cities.filter(REGIONS[region]);
@@ -199,25 +198,37 @@ function wire() {
   $('[data-all]').addEventListener('click', (event) => { const on = $('.wall5__table').classList.toggle('is-all'); event.target.setAttribute('aria-expanded', String(on)); event.target.textContent = on ? 'Show fewer' : 'Show all cities'; ScrollTrigger.refresh(); });
 }
 
+/** Leaves on the tree outside the tropics only from April to October, or the other half of the year south of the equator. */
+function dressSquare() {
+  const month = (state.live ? new Date() : new Date(pastDate())).getMonth(); const winter = state.place.lat > 0 ? month < 3 || month > 9 : month > 3 && month < 10;
+  $('.plaza__tree').classList.toggle('is-winter', winter && Math.abs(state.place.lat) > 24);
+  const best = state.plan && bestAiring(state.plan); const poster = $('.pillar p');
+  poster.replaceChildren(el('b', '', state.place.name), el('span', '', best ? 'best hour to air' : 'keep the window'), el('strong', '', best ? `${pad(best.clock)}:00` : 'shut'));
+}
+
 function tick() { const zone = state.zone ?? 'UTC'; const [h, m] = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone }).format(Date.now()).split(':').map(Number); $('.station__h').setAttribute('transform', `rotate(${h * 30 + m / 2} 60 60)`); $('.station__m').setAttribute('transform', `rotate(${m * 6} 60 60)`); }
 
 async function fill() {
   $$('.line5').forEach((line, i) => { line.disabled = true; flip($$('.flap5--city i', line), i === 3 ? 'One moment' : '', i); });
   try {
-    const rows = await cityRows(CITIES); const now = Date.now() / 1000;
-    cities = CITIES.map((c, i) => ({ ...c, row: rows[i], skip: Math.max(0, Math.floor((now - rows[i].t) / 3600)) })); hoursAhead = Math.min(48, ...cities.map((c) => c.row.plan.length - 1 - c.skip));
-    drawBoard(); turnBoard(); drawMap(); drawWall();
+    const show = (rows) => {
+      const now = Date.now() / 1000; const again = cities.length > 0;
+      cities = CITIES.map((c, i) => ({ ...c, row: rows[i], skip: Math.max(0, Math.floor((now - rows[i].t) / 3600)) })); hoursAhead = Math.min(48, ...cities.map((c) => c.row.plan.length - 1 - c.skip));
+      drawBoard(); if (!again) turnBoard(); drawMap(); drawWall();
+    };
+    const count = (n) => { if (!cities.length && n % 3 === 0 && n < CITIES.length) flip($$('.line5')[4].querySelectorAll('.flap5--city i'), `${n} of ${CITIES.length}`, 0); };
+    show(await cityRows(CITIES, { later: show, tick: count }));
   } catch { $$('.line5').forEach((line, i) => flip($$('.flap5--city i', line), ['No forecast', 'right now.', 'Try again', 'later.'][i] ?? '', i)); $('.wall5__find').textContent = 'The weather service does not answer right now.'; }
 }
 
 openPlace(() => {
-  const scene = $('.scene'); const title = $('h1', scene); scene.insertAdjacentHTML('beforeend', SCENE); $('[data-title]').append(title); showRoad();
+  const scene = $('.scene'); const title = $('h1', scene); scene.insertAdjacentHTML('beforeend', SCENE); $('[data-title]').append(title);
   scene.insertAdjacentHTML('afterend', `<section class="floor atlas5" id="map" aria-labelledby="map-h">${slab('stone')}${MAP}</section><section class="floor near5" id="sensors" aria-labelledby="near-h">${slab('beams')}${NEAR}</section><section class="floor walls5" id="all" aria-labelledby="all-h">${slab('stone')}${WALL}</section>`);
   wire(); fill(); tick(); setInterval(tick, 20_000); setInterval(() => { if (!document.hidden && scrollY < innerHeight && cities.length) drawBoard(); }, 60_000);
   let first = true;
   subscribe((_, change) => {
     if (change !== 'day') return;
-    paintScene($('.scene'), state.series[state.start]); tick(); $('[data-ask]').textContent = `Ask the sensors near ${state.place.name}`; $('.radar__dots').replaceChildren(); $('.near__say').replaceChildren(el('p', 'near__idle', 'Press the button and the sensors appear on the map.'));
+    paintScene($('.scene'), state.series[state.start]); tick(); dressSquare(); $('[data-ask]').textContent = `Ask the sensors near ${state.place.name}`; $('.radar__dots').replaceChildren(); $('.near__say').replaceChildren(el('p', 'near__idle', 'Press the button and the sensors appear on the map.'));
     const near = CITIES.map((c) => [c.id, Math.hypot(c.lat - state.place.lat, c.lon - state.place.lon)]).reduce((a, b) => (b[1] < a[1] ? b : a)); if (near[1] < 3 && (first || near[0] !== chosen)) { chosen = near[0]; first = false; if (cities.length) choose(chosen); }
   });
 });

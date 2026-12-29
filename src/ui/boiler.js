@@ -2,7 +2,7 @@
 import { BOXES, readMachine } from '../engine/machine.js';
 import { makeDay, play, summarize } from '../engine/planner.js';
 import { planFor, setWhatIf, specOf, state, subscribe } from '../store.js';
-import { pic, piece, tile } from './art.js';
+import { eager, pic, piece, tile } from './art.js';
 import { goTo, onceVisible } from './motion.js';
 
 export function initBoiler() {
@@ -36,7 +36,8 @@ function lasts(minutes) {
 function initRig() {
   const root = document.querySelector('.rig'); const now = { wind: 2, temp: 5, open: 0 };
   root.innerHTML = `<div class="rig__line"><i class="rig__flow" aria-hidden="true"></i>
-      ${VALVES.map((v) => `<div class="rig__valve"><div class="rig__wheel" data-wheel="${v.key}">${pic('valve')}</div><label for="rig-${v.key}">${v.name}</label><output for="rig-${v.key}"></output><input type="range" id="rig-${v.key}" min="${v.min}" max="${v.max}" step="${v.step}" /></div>`).join('')}
+      ${VALVES.map((v) => `<div class="rig__valve"><div class="rig__wheel" data-wheel="${v.key}">${pic('be-wheel')}</div><label for="rig-${v.key}">${v.name}</label><output for="rig-${v.key}"></output><input type="range" id="rig-${v.key}" min="${v.min}" max="${v.max}" step="${v.step}" /></div>`).join('')}
+      <div class="rig__glass" aria-hidden="true">${pic('be-tube')}<span>${Array.from({ length: 18 }, (_, i) => `<i style="--y:${(8 + ((i * 0.7549) % 1) * 76).toFixed(1)}%;--w:${((i * 0.5698) % 1).toFixed(3)}"></i>`).join('')}</span><em>dust on its way in</em></div>
       ${GAUGES.map((g) => `<div class="rig__gauge" data-gauge="${g.key}"><div class="rig__dial">${pic('gauge')}${pic('needle', 'rig__needle')}</div><b></b><span>${g.unit}</span><em>${g.name}</em></div>`).join('')}</div>
     <p class="rig__say" role="status"></p>
     <div class="rig__chips" role="group" aria-label="Set the machine to">${MOMENTS.map(([text], i) => `<button type="button" class="chip" data-moment="${i}">${text}</button>`).join('')}<button type="button" class="chip" data-moment="now"></button></div>`;
@@ -51,6 +52,7 @@ function initRig() {
       const box = root.querySelector(`[data-gauge="${g.key}"]`); const share = Math.min(1, Math.max(0, g.at(r)));
       box.style.setProperty('--a', `${-135 + share * 270}deg`); box.querySelector('b').textContent = g.say(r);
     }
+    root.querySelectorAll('.rig__glass i').forEach((dot, i) => dot.classList.toggle('is-in', i < Math.round(r.dust * 18)));
     root.style.setProperty('--flow', `${Math.max(0.25, 6 / Math.sqrt(r.ach)).toFixed(2)}s`);
     const verdict = r.co2 > 1150 ? 'Hardly any dust gets in, but two people use up the air.' : r.dust > 0.75 ? 'The air is fresh. On a smoggy day the smog comes in with it.' : 'A middle way: fresher air, and part of the dust stays out.';
     root.querySelector('.rig__say').innerHTML = `Nearly all the air in the room is new after <b>${lasts(r.minutes)}</b>. ${verdict}`;
@@ -82,29 +84,23 @@ function initRig() {
 
 /* ---------- The bench: a fan, filters and cardboard ---------- */
 
-const SIDE = 176; const TOP = 52;
-/** A box seen from a corner. Every face is an upright square that a matrix leans into place. */
+const FAN = [148, 162, 196, 213]; // where the fan stands on the table: left, top, width, height
+/** What stands on the table: the parts, a fan with one filter behind it, or the finished box. */
 function drawBox({ filters, thick, ring }) {
-  if (!filters) return `<g opacity=".9"><path d="M130 262l130-75 130 75-130 75z" fill="none" stroke="#f3e3c2" stroke-width="3" stroke-dasharray="10 9"/><text x="260" y="270" text-anchor="middle" font-size="25">Room for a box</text></g>`;
-  const fan = 40; const deep = filters > 1 ? SIDE : 22 * (thick > 1 ? 3.4 : 1); const half = SIDE * 0.866; const lift = filters > 1 ? 0 : 100 - deep / 2;
-  const y = TOP + lift; const face = (dx, dy, down, inside) => `<g transform="matrix(.866 ${down ? 0.5 : -0.5} 0 1 ${260 + dx} ${y + dy})">${inside}</g>`;
-  const pleats = (h) => `<rect width="${SIDE}" height="${h}" fill="url(#pleats)"/><rect x="4" y="4" width="${SIDE - 8}" height="${h - 8}" fill="none" stroke="#b58a54" stroke-width="8"/>`;
-  const metal = `<rect width="${SIDE}" height="${fan}" fill="#cfd8e6"/><path d="M12 ${fan / 2}h${SIDE - 24}" stroke="#8d9ab3" stroke-width="3" stroke-dasharray="3 9"/>`;
-  const edge = (h) => `<rect width="${SIDE}" height="${h}" fill="none" stroke="#16213a" stroke-width="3"/>`;
-  const shade = (h) => `<rect width="${SIDE}" height="${h}" fill="#16213a" opacity=".17"/>`;
-  const c = SIDE / 2; const blade = (a) => `<path d="M0 -10C22 -34 44 -58 26 -72C4 -80 -14 -52 -8 -10z" fill="#5f7fb4" stroke="#16213a" stroke-width="2.500" transform="rotate(${a})"/>`;
-  return `<ellipse cx="260" cy="${y + SIDE + fan + deep - 2}" rx="${half * 1.12}" ry="34" fill="#2b1406" opacity=".38"/>
-    ${face(-half, SIDE / 2, true, metal + edge(fan))}${face(0, SIDE, false, metal + shade(fan) + edge(fan))}
-    ${face(-half, SIDE / 2 + fan, true, pleats(deep) + edge(deep))}${face(0, SIDE + fan, false, pleats(deep) + shade(deep) + edge(deep))}
-    <g transform="matrix(.866 .5 -.866 .5 260 ${y})"><rect width="${SIDE}" height="${SIDE}" fill="#dfe6f1" stroke="#16213a" stroke-width="3"/><circle cx="${c}" cy="${c}" r="81" fill="#26324f"/>
-      <g transform="translate(${c} ${c})"><g class="bench__blades"><circle r="81" fill="none"/>${[0, 72, 144, 216, 288].map(blade).join('')}<circle r="13" fill="#ffc45c" stroke="#16213a" stroke-width="2.500"/></g>${[30, 50, 70].map((r) => `<circle r="${r}" fill="none" stroke="#e9eef7" stroke-width="2.200" opacity=".7"/>`).join('')}${[0, 45, 90, 135].map((a) => `<path d="M-81 0H81" stroke="#e9eef7" stroke-width="2.200" opacity=".7" transform="rotate(${a})"/>`).join('')}</g>
-      ${ring ? `<path fill-rule="evenodd" d="M0 0h${SIDE}v${SIDE}h-${SIDE}zM${c} ${c - 66}a66 66 0 1 0 .1 0z" fill="#c79a5f" stroke="#16213a" stroke-width="3"/>` : ''}</g>
-    ${[-46, 0, 46].map((x, i) => `<path class="bench__air" style="--d:${i * -0.7}s" d="M${260 + x} ${y + 64 + Math.abs(x) * 0.1}c-18 -36 18 -66 0 -112" fill="none" stroke="#fff6df" stroke-width="5" stroke-linecap="round" pathLength="100"/>`).join('')}`;
+  const [x, y, w, h] = FAN; const cx = x + w * 0.497; const cy = y + h * 0.532; const r = w * 0.395;
+  const spin = `<g class="bench__blades"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M${cx} ${cy - r * 0.86}A${r * 0.86} ${r * 0.86} 0 0 1 ${cx + r * 0.7} ${cy - r * 0.5}" transform="rotate(${a} ${cx} ${cy})" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>`).join('')}</g>`;
+  const wind = (list) => list.map(([a, b], i) => `<path class="bench__air" style="--d:${i * -0.7}s" d="M${a} ${b}c-18 -30 18 -56 0 -96" fill="none" stroke="#fff6df" stroke-width="5" stroke-linecap="round" pathLength="100"/>`).join('');
+  const loose = (all) => `${piece('be-tape', 396, 318, 68, 66)}${piece('be-scissors', 28, 352, 104, 56)}${piece('be-jar', 462, 286, 62, 94)}${all ? '' : piece('be-ring', 356, 372, 120, 70)}`;
+  if (!filters) return `${piece('be-filter', 326, 208, 158, 164)}${piece('be-fan', 128, y, w, h)}${piece('be-ring', 196, 366, 140, 82)}${piece('be-tape', 60, 306, 72, 72)}${piece('be-scissors', 366, 374, 110, 58)}${piece('be-jar', 474, 286, 62, 94)}`;
+  if (filters > 1) return `${piece('be-box', 142, 124, 252, 255)}${wind([[222, 130], [268, 122], [314, 130]])}${loose(true)}`;
+  const depth = thick > 1 ? 4 : 1; const behind = Array.from({ length: depth }, (_, i) => piece('be-filter', x + 10 + (depth - i) * 13, y - 6 - (depth - i) * 11, w - 6, h - 6)).join('');
+  const card = ring ? `<path fill-rule="evenodd" d="M${x + 12} ${y + 24}h${w - 24}v${h - 38}h-${w - 24}zM${cx} ${cy - r * 0.84}a${r * 0.84} ${r * 0.84} 0 1 0 .1 0z" fill="#c79a5f" stroke="#5a3a1c" stroke-width="3"/><path d="M${x + 12} ${y + 24}l26 26M${x + w - 12} ${y + 24}l-26 26M${x + 12} ${y + h - 14}l26 -26M${x + w - 12} ${y + h - 14}l-26 -26" stroke="#a87a42" stroke-width="3"/>` : '';
+  return `${behind}${piece('be-fan', x, y, w, h)}${spin}${card}${loose(ring)}`;
 }
 
 function initBench() {
   const root = document.querySelector('.bench'); let chosen = 4; let results = []; let plan = null;
-  root.innerHTML = `<div class="bench__top"><svg viewBox="60 0 400 460" role="img" aria-label=""><defs><pattern id="pleats" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#fffaf0"/><rect x="6" width="6" height="12" fill="#d8cfba"/></pattern></defs><g class="bench__box"></g></svg></div>
+  root.innerHTML = `<div class="bench__top"><svg viewBox="0 0 560 640" role="img" aria-label="">${eager(piece('be-tools', 24, 8, 250, 198) + piece('be-funnel', 420, 22, 84, 96) + piece('be-table', 8, 340, 544, 283))}<ellipse cx="268" cy="380" rx="170" ry="17" fill="#3b1f08" opacity=".3"/><g class="bench__box"></g></svg></div>
     <div class="bench__paper"><h3>Build a filter for smoky days</h3><p>On the worst days no window helps, and a good air cleaner costs a lot. A box fan and furnace filters do the same job. These four were measured by the US EPA with wildfire smoke.</p>
       <div class="bench__list" role="group" aria-label="What to build">${BOXES.map((b, i) => `<button type="button" data-box="${i}"><span>${b.name}</span><i><u></u></i><b></b></button>`).join('')}</div>
       <p class="bench__say" role="status"></p>
@@ -116,7 +112,7 @@ function initBench() {
     return was - now >= 2 ? ` And the plan can open more often: ${now} ${now === 1 ? 'hour' : 'hours'} in stale air instead of ${was}.` : '';
   };
   const show = () => {
-    const b = BOXES[chosen]; root.querySelector('.bench__box').innerHTML = drawBox(b); root.querySelector('svg').setAttribute('aria-label', b.name);
+    const b = BOXES[chosen]; root.querySelector('.bench__box').innerHTML = eager(drawBox(b)); root.querySelector('svg').setAttribute('aria-label', b.name);
     root.querySelectorAll('[data-box]').forEach((el, i) => el.setAttribute('aria-pressed', String(i === chosen)));
     const [none, here] = [results[0], results[chosen]]; const say = root.querySelector('.bench__say'); const use = root.querySelector('[data-use]'); use.disabled = !b.clean;
     if (!b.clean) { say.textContent = `With the window plan alone the room averages ${Math.round(none)} µg/m³ of fine dust ${state.live ? 'today' : 'on this day'}.`; return; }

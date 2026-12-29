@@ -95,7 +95,7 @@
 .floor--stairs > :is(.wrap, .things), .floor--hall > :is(.wrap, .things) { z-index: 1; }
 .floor--stairs::before, .floor--hall::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: var(--tiles); background: url('../art/checker.webp') 50% 100% / max(100%, 1100px) 100% no-repeat; box-shadow: 0 -10px 0 #4d3322, 0 -13px 0 #2f1d10; }
 .floor--hall::before { background-image: url('../art/checker-2.webp'); }
-.doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.4vw, 36px); }
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px clamp(12px, 1.5vw, 26px); } @media (min-width: 1100px) { .floor--stairs .doors, .floor--stairs .saying { width: min(100vw - 210px, 178svh); position: relative; left: 50%; translate: -50% 0; } .doors { grid-template-columns: repeat(6, 1fr); } }
 .door { border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; color: var(--ink); }
 .door:focus-visible { outline-offset: 10px; }
 .door__frame { display: block; position: relative; aspect-ratio: 471 / 860; width: min(100%, 250px); margin: 0 auto 16px; perspective: 1100px; filter: drop-shadow(0 10px 12px rgb(13 21 48 / 0.32)); }
@@ -123,7 +123,7 @@
 .door__plan { margin-top: 8px; font: 750 1.12rem/1.25 var(--label); color: #10192e; min-height: 2.5em; }
 .saying { --at: 12.5%; position: relative; background: #fff; border-radius: 16px; box-shadow: 0 0 0 3px var(--ink), 0 12px 18px rgb(13 40 30 / 0.22); padding: 16px 24px; margin: 0 0 34px; min-height: 5.6rem; display: grid; align-items: center; } .saying p { font-size: 1.22rem; line-height: 1.4; max-width: 74ch; } .saying b { font-weight: 800; }
 .saying::after { content: ''; position: absolute; left: var(--at); bottom: -21px; width: 30px; height: 22px; translate: -50% 0; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); } .saying::before { content: ''; position: absolute; z-index: 1; left: var(--at); bottom: -15px; width: 24px; height: 18px; translate: -50% 0; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); } .saying[data-open='-1']::after, .saying[data-open='-1']::before { display: none; }
-.saying[data-open='1'] { --at: 37.5%; } .saying[data-open='2'] { --at: 62.5%; } .saying[data-open='3'] { --at: 87.5%; } .saying.is-new p { animation: said 0.45s var(--out); } @keyframes said { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 1099px) { .saying::after, .saying::before { display: none; } } .saying.is-new p { animation: said 0.45s var(--out); } @keyframes said { from { opacity: 0; transform: translateY(8px); } }
 .duo { margin-top: 34px; background: var(--paper); border-radius: 10px; box-shadow: 0 0 0 3px var(--ink), 0 18px 28px rgb(13 40 30 / 0.34); padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: 'title pick' 'bars say' 'bars why' 'bars table'; grid-template-rows: auto auto auto 1fr; gap: 16px clamp(24px, 3.4vw, 54px); }
 .duo h3 { grid-area: title; font-size: 2.3rem; align-self: center; } .duo__pick { grid-area: pick; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; } .duo__pick i { font: 700 1.1rem/1 var(--label); } .duo select { width: 100%; height: 46px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; padding: 0 8px; font: 700 1.08rem/1 var(--label); color: var(--ink); }
 .duo__bars { grid-area: bars; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 12px 16px; } .duo__bars b { font: 850 1.3rem/1 var(--sign); display: block; } .duo__bars div { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; min-height: 62px; align-items: end; margin-top: 4px; } .duo__bars b:nth-of-type(2) { margin-top: 0; } .duo__bars em { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; font: 700 1rem/1 var(--label); padding: 7px 0; } .duo__bars em span { white-space: nowrap; overflow: visible; width: 0; }
@@ -259,3 +259,5 @@ th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line)
   .room__window { left: 34%; } .room__clock { display: none; }
   .room__strip { gap: 2px; padding-inline: 8px; } .steps button { grid-template-columns: 1fr; gap: 3px; }
 }
+
+.room__try { opacity: 0; transition: opacity 0.4s; } .room__try.is-on { opacity: 1; }

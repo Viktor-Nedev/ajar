@@ -13,11 +13,11 @@ import { bestAiring, kindOf, shutAround } from '../engine/best.js';
 import { LANGUAGES, WORDS } from '../i18n/words.js';
 import { cardOf, fillCard } from '../ui/paper.js';
 import { qrSvg } from '../ui/qr.js';
-import { pic } from '../ui/art.js';
+import { art, pic } from '../ui/art.js';
 import { pad } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
 import { reduced } from '../ui/motion.js';
-import { $, $$, el, keep, paintScene, printSheet, recall, select, seg, SKY, strip } from '../shell/tools.js';
+import { $, $$, el, keep, paintScene, printSheet, recall, select, seg, strip } from '../shell/tools.js';
 
 const SITE = 'https://viktor-nedev.github.io/ajar/';
 const KEY = 'ajar:pharmacy:v1';
@@ -83,14 +83,18 @@ function fitCard(card, height) {
 
 /* ---------- The shop ---------- */
 
-const JAR = (x, w, h, body, name, lid = '#6b4a22') => `<g transform="translate(${x} ${150 - h})"><path d="M${w * 0.2} 14h${w * 0.6}v12q${w * 0.2} 6 ${w * 0.2} 24v${h - 58}q0 8-8 8h-${w - 16}q-8 0-8-8v-${h - 58}q0-18 ${w * 0.2}-24z" fill="${body}" stroke="#16213a" stroke-width="3.500"/><rect x="${w * 0.16}" y="0" width="${w * 0.68}" height="17" rx="5" fill="${lid}" stroke="#16213a" stroke-width="3.500"/><rect x="${w * 0.12}" y="${h * 0.48}" width="${w * 0.76}" height="28" rx="3" fill="#fbf7ec" stroke="#16213a" stroke-width="2.500"/><text x="${w / 2}" y="${h * 0.48 + 20}" text-anchor="middle" font-size="17" font-weight="800">${name}</text><path d="M${w * 0.16} ${h * 0.4}q-2-9 5-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>`;
-const JARS = `<svg class="jars" viewBox="0 0 760 156" aria-hidden="true">${JAR(12, 84, 132, '#f4f1e6', 'SAGE', '#1e4fa3')}${JAR(112, 70, 104, '#9c5a22', 'MINT')}${JAR(196, 98, 118, '#7fb5a4', 'LINDEN')}${JAR(312, 66, 138, '#f4f1e6', 'ROSE', '#1e4fa3')}${JAR(394, 88, 100, '#9c5a22', 'THYME')}${JAR(498, 74, 128, '#a9c7dd', 'SALT')}${JAR(588, 96, 110, '#f4f1e6', 'NETTLE', '#1e4fa3')}${JAR(700, 52, 92, '#9c5a22', 'DILL')}</svg>`;
 const CROSS = '<svg class="cross" viewBox="0 0 200 200" aria-hidden="true"><path d="M70 12h60v58h58v60h-58v58H70v-58H12V70h58z" fill="#12362b" stroke="#0a1f19" stroke-width="7" stroke-linejoin="round"/><g fill="none" stroke-linejoin="round" stroke-width="8"><path class="cross__a" d="M80 24h40v56h56v40h-56v56H80v-56H24V80h56z"/><path class="cross__b" d="M90 48h20v42h42v20h-42v42H90v-42H48V90h42z"/></g></svg>';
 
-const SCENE = `<div class="shop__window" aria-hidden="true">${SKY}${CROSS}</div><div class="shop__lintel" aria-hidden="true"></div>
-  ${pic('elena-2', 'shop__elena', { eager: true })}<div class="shop__counter" aria-hidden="true"></div>
-  <div class="wrap shop__in">
-    <div class="shop__cab">${JARS}<div class="cab"><div class="cab__top"><p>A language in every drawer</p></div><div class="cab__grid">${LANGUAGES.map((l) => `<button type="button" class="drawer" data-drawer="${l}" lang="${l}" aria-pressed="false"><span>${WORDS[l].name}</span><i></i></button>`).join('')}</div></div></div>
+const HELLO = { en: 'Hello!', bg: 'Здравейте!', de: 'Guten Tag!', fr: 'Bonjour !', es: '¡Buenos días!', it: 'Buongiorno!', pt: 'Bom dia!', pl: 'Dzień dobry!', ro: 'Bună ziua!', uk: 'Добрий день!', tr: 'Merhaba!', el: 'Καλημέρα!' };
+// Where the twelve drawers are in the picture, which is 2000 by 1125.
+const DRAWER = { x: [191, 400, 608, 810, 1016, 1224], y: [686, 838], w: 194, h: 142 };
+const drawer = (l, i) => { const x = DRAWER.x[i % 6] - DRAWER.w / 2; const y = DRAWER.y[Math.floor(i / 6)] - DRAWER.h / 2; const share = (a, b) => `${((100 * a) / b).toFixed(2)}%`;
+  return `<button type="button" class="drawer" data-drawer="${l}" lang="${l}" aria-pressed="false" style="--x:${share(x, 2000)};--y:${share(y, 1125)};--px:${share(x, 2000 - DRAWER.w)};--py:${share(y, 1125 - DRAWER.h)}"><span>${WORDS[l].name}</span><i></i></button>`; };
+
+const SCENE = `<div class="shop__stage"><img class="shop__room" src="${art('bg-pharmacy')}" srcset="${art('bg-pharmacy-s')} 1000w, ${art('bg-pharmacy')} 2000w" sizes="(max-width: 860px) 700px, 100vw" alt="" draggable="false" />
+    <div class="shop__rosa"><p class="shop__hello" role="status"></p>${pic('rosa', 'is-calm', { eager: true })}${pic('rosa-2', 'is-busy', { eager: true })}</div></div>
+  <div class="shop__in">
+    <p class="cab__top">A language in every drawer</p><div class="cab__grid">${LANGUAGES.map(drawer).join('')}</div>
     <h2 class="sr">The card</h2><div class="shop__card" aria-live="polite"></div>
     <div class="shop__till">${select('for', 'A card for', Object.entries(PROFILES).map(([id, p]) => [id, p.label]))}${select('floor', 'Who lives', [['ground', 'On the ground floor'], ['middle', 'In the middle'], ['top', 'Under the roof']])}<button type="button" class="btn btn--lamp" data-one>Print this card</button></div>
   </div>`;
@@ -99,6 +103,7 @@ let shown = 0;
 async function drawShop() {
   const ticket = ++shown; const { lang } = mine;
   $$('[data-drawer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.drawer === lang)));
+  const hello = $('.shop__hello'); if (hello.lang !== lang) { hello.lang = lang; hello.textContent = HELLO[lang]; $('.shop__rosa').classList.toggle('is-busy'); }
   $('[name=for]').value = mine.profile; $('[name=floor]').value = mine.level;
   const show = (name) => { const card = makeCard(lang, name); const box = $('.shop__card'); box.replaceChildren(card); fitCard(card, innerWidth > 860 ? box.clientHeight : 640); return card; };
   const card = show(names.get(`${lang}/${state.place.lat},${state.place.lon}`) ?? state.place.name);
@@ -295,7 +300,7 @@ async function printPages(langs) {
 
 openPlace(() => {
   $('.scene').insertAdjacentHTML('beforeend', SCENE);
-  $('.scene h1').classList.add('shop__sign');
+  $('.scene h1').classList.add('shop__sign'); $('.shop__stage').append($('.scene h1')); $('.shop__sign').insertAdjacentHTML('afterbegin', CROSS);
   $('.scene').insertAdjacentHTML('afterend', `<section class="floor sheets" id="sheet" aria-labelledby="sheet-h">${slab('beams')}${SHEET}</section><section class="floor doorway" id="door" aria-labelledby="door-h">${slab('stone')}${DOOR}</section><section class="floor phone5" id="calls" aria-labelledby="calls-h">${slab('beams')}${CALLS}</section><section class="floor feeds" id="calendar" aria-labelledby="feed-h">${slab('stone')}${FEED}</section>`);
   wire();
   let city = null;
