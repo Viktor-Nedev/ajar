@@ -10,7 +10,7 @@ export async function openTown() {
     dialog = document.createElement('dialog');
     dialog.className = 'town'; dialog.setAttribute('aria-labelledby', 'town-h');
     dialog.innerHTML = `<header class="town__head"><h2 id="town-h">The town</h2><p>Every house here answers one question about air. Pick one and fly there.</p></header>${townMap()}<button type="button" class="btn town__close">Close the map</button>`;
-    document.body.append(dialog); dispatchEvent(new Event('ajar-me'));
+    document.body.append(dialog); dispatchEvent(new Event('ajar-me')); dispatchEvent(new Event('ajar-street'));
     dialog.querySelector('.town__close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => { if (event.target.closest('a[aria-current]')) { event.preventDefault(); dialog.close(); } });
     dialog.addEventListener('close', () => holdScroll(false));

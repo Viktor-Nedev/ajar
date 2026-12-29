@@ -1,4 +1,6 @@
 // Runs quietly on every page for people who moved in.
+import { cleanPlayed, utcDay } from '../data/daily.js';
+import { sendScore } from './board.js';
 import { sendHome, sendProfile, session } from './cloud.js';
 import { loadGroups, sendLog } from './family.js';
 import { onLog } from './log.js';
@@ -13,6 +15,7 @@ export async function startSync() {
   await loadGroups().catch(() => {}); dispatchEvent(new Event('ajar-groups'));
   quiet(sendLog); let wait = 0; onLog(() => { clearTimeout(wait); wait = setTimeout(() => quiet(sendLog), 400); }); addEventListener('online', () => quiet(sendLog));
   quiet(sendHome); setInterval(() => { if (!document.hidden) quiet(sendHome); }, 6000); document.addEventListener('visibilitychange', () => quiet(sendHome));
+  quiet(async () => { const day = utcDay(); const mine = cleanPlayed(JSON.parse(localStorage.getItem('ajar:daily:v1')))[day]; if (mine) await sendScore(day, mine.points); }); // played as a guest, moved in later
   import('./bell.js').then(({ bell, keepBells }) => { if (bell.on) keepBells(); }, () => {});
   return true;
 }

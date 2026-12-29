@@ -1,6 +1,7 @@
 // Makes feeds/cities.json for the board at the square and feeds/<city>.ics to subscribe to.
 // If the weather service does not answer, the files that are already published are kept.
 import { mkdir, writeFile } from 'node:fs/promises';
+import { BASE, connected, PUBLIC_KEY } from '../src/account/config.js';
 import { CITIES } from '../src/data/cities.js';
 import { DAYS, packCity, planCity } from '../src/data/feed.js';
 import { dayAfter, suggest, utcDay } from '../src/data/daily.js';
@@ -76,3 +77,6 @@ async function daily() {
 }
 const slim = (hourly) => Object.fromEntries(Object.entries(hourly).filter(([k]) => !k.endsWith('_pollen')));
 await daily().catch((error) => console.warn(`No game of the day: ${error.message}`));
+
+/* A free database falls asleep when nobody comes. This is the sign of life. */
+if (connected) await fetch(`${BASE}/rest/v1/rpc/ping`, { method: 'POST', headers: { apikey: PUBLIC_KEY, 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(20_000) }).then((r) => console.log(`The database says ${r.status}`), (error) => console.warn(`The database is silent: ${error.message}`));

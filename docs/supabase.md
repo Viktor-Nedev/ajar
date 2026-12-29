@@ -6,8 +6,9 @@ Ajar works without a server. With a free Supabase project it also gets doors tha
 
 1. Make a project on supabase.com.
 2. **Authentication → Sign In / Providers**: switch **Allow anonymous sign-ins** on. Under **Email**, switch **Confirm email** off, because Ajar sends no mail.
-3. **SQL Editor**: paste [`supabase/schema.sql`](../supabase/schema.sql) and press **Run**. The last line of the answer says `Ajar is ready`.
-4. **Settings → API Keys**: copy the **Project URL** and the **publishable** key into [`src/account/config.js`](../src/account/config.js). Both are public by design. What a browser may read is decided by the rules in the database.
+3. **Realtime → Settings**: leave **Allow public access** on, as it is in a new project. The live town needs it for guests.
+4. **SQL Editor**: paste [`supabase/schema.sql`](../supabase/schema.sql) and press **Run**. The last line of the answer says `Ajar is ready`.
+5. **Settings → API Keys**: copy the **Project URL** and the **publishable** key into [`src/account/config.js`](../src/account/config.js). Both are public by design. What a browser may read is decided by the rules in the database.
 
 The **secret** key and the password of the database never go into the code, a chat or a commit.
 

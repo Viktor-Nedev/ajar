@@ -39,3 +39,19 @@ test('the last bell asks for a new plan, inside of what the database takes', () 
   assert.ok(forBase(far).every((b) => Object.keys(b).join() === 'at,room,what')); // the hour and the room, and nothing else
 });
 test('broken wishes fall back to seven and ten', () => { assert.deepEqual(cleanBell({ from: 23, to: 5, most: 99, on: 'yes' }), { on: false, from: 7, to: 22, most: 4 }); assert.deepEqual(cleanBell({ from: 6, to: 21, most: 8, on: true }), { on: true, from: 6, to: 21, most: 8 }); });
+
+/* ---------- Strangers in the street ---------- */
+import { cleanBoard, cleanCrowd, hears, HELLOS } from '../src/account/crowd.js';
+test('nothing a stranger writes comes through, only numbers and ready words', () => {
+  const face = Array(12).fill(1); const evil = '<img src=x onerror=alert(1)>';
+  const crowd = cleanCrowd({ 'aaaaaaaa-1': [{ nick: [evil, 2, 3], face, place: evil, name: evil }], [evil]: [{ face }], 'bbbbbbbb-2': [{ face: evil }], 'mine-mine': [{ face }], 'cccccccc-3': 'x' }, 'mine-mine');
+  assert.equal(crowd.length, 1); assert.deepEqual([crowd[0].nick, crowd[0].place], [[0, 2, 3], 'home']); assert.ok(!JSON.stringify(crowd).includes('<')); assert.deepEqual(cleanCrowd(null), []);
+  assert.equal(cleanCrowd(Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`person-${i}-x`, [{ face, nick: [1, 1, 1], place: 'square' }]]))).length, 60);
+});
+test('one greeting in three seconds, and only from the list', () => {
+  const heard = hears(); assert.deepEqual(heard({ key: 'a', n: 1 }, 1000), { key: 'a', text: HELLOS[1] }); assert.equal(heard({ key: 'a', n: 2 }, 2000), null); assert.equal(heard({ key: 'b', n: 2 }, 2000).text, HELLOS[2]); assert.equal(heard({ key: 'a', n: 2 }, 5000).key, 'a');
+  for (const x of [null, {}, { key: 'z', n: 99 }, { key: 'z', n: 'x' }, { key: 5, n: 1 }]) assert.equal(heard(x, 9000), null);
+});
+test('the list of the day is cleaned too', () => {
+  assert.deepEqual(cleanBoard([{ place: '1', nick: [1, 2, 3], avatar: [], points: 999, me: 'yes', players: 4 }, { points: 'x', place: 1 }, null]), [{ place: 1, nick: [1, 2, 3], face: null, points: 130, me: false, players: 4 }]); assert.deepEqual(cleanBoard('x'), []);
+});

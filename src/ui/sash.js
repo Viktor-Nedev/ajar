@@ -2,6 +2,12 @@
 import { gsap } from 'gsap';
 import { deg } from '../data/units.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { bestOf, sendScore } from '../account/board.js';
+import { connected } from '../account/config.js';
+import { DOOR } from '../account/mine.js';
+import { me } from '../account/me.js';
+import { nickName } from '../account/nick.js';
+import { drawFace } from '../avatar/face.js';
 import { cleanPlayed, nextAt, playedRow, squares, utcDay } from '../data/daily.js';
 import { toSeries } from '../data/openmeteo.js';
 import { DEFAULTS, loadSaved, planFor, SAVED_DAYS } from '../store.js';
@@ -118,6 +124,14 @@ export async function initSash() {
     banner.innerHTML = `<p class="day9__leaf" aria-hidden="true"><span>${inWords(dayNow, { month: 'short' })}</span><b>${Number(dayNow.slice(8))}</b></p><div class="day9__say"><h3>Today's window: ${daily.name}</h3><p>${mine ? `${mine.points} points${row > 1 ? `, ${row} days in a row` : ''}. The next one comes at ${nextAt()}.` : `${sayDate(daily)}, the same day for everybody. Only the first try counts.`}</p></div>${mine ? `<p class="day9__squares" role="img" aria-label="How the day went, in steps of three hours">${mine.squares}</p><button type="button" class="btn" data-share>Share it</button>` : `<button type="button" class="btn btn--lamp" data-go="daily">${on ? 'Start over' : 'Play today'}</button>`}`;
     banner.classList.toggle('is-on', on);
   }
+  /* The list of the day, only when there is a database behind the page. */
+  async function drawBest() {
+    const box = root.querySelector('.best9'); let list; try { list = await bestOf(dayNow); } catch { return; } if (!list) return;
+    const top = list.filter((r, i) => i < 5 || r.me); const total = list[0]?.players ?? 0; box.hidden = false;
+    box.innerHTML = `<b>${total ? `Today's list, ${total} ${total === 1 ? 'player' : 'players'}` : 'Nobody has played today yet. The first place is free.'}</b><ol></ol>${tries[dayNow] && !me.user ? `<a href="${DOOR}">Move in to be on it</a>` : ''}`;
+    box.querySelector('ol').replaceChildren(...top.map((r) => { const li = document.createElement('li'); li.className = r.me ? 'is-me' : ''; li.innerHTML = `<span>${r.place}</span><i class="mini">${r.face ? drawFace(r.face) : ''}</i><em></em><strong>${r.points}</strong>`; li.querySelector('em').textContent = r.me ? 'You' : nickName(r.nick); return li; }));
+  }
+  if (connected) new IntersectionObserver((seen, o) => { if (seen.some((x) => x.isIntersecting)) { o.disconnect(); drawBest(); } }, { rootMargin: '400px' }).observe(root);
   const shareText = () => { const t = tries[dayNow]; return `Ajar, ${inWords(dayNow, { day: 'numeric', month: 'long' })}: ${t.points} points\n${t.squares}\nHold the window through a day in ${t.city}: https://viktor-nedev.github.io/ajar/#window`; };
   const share = async (button) => {
     const text = shareText(); const was = button.textContent;
@@ -265,7 +279,7 @@ export async function initSash() {
       const cost = weighRun(plan.day, plan.run.hours).map((x, i, all) => x - (all[i - 1] ?? 0));
       tries = cleanPlayed({ ...tries, [dayNow]: { points: got, squares: squares(game.hours.map((h) => h.cost), cost), city: daily.name } });
       try { localStorage.setItem(DAILY, JSON.stringify(tries)); } catch { /* private mode */ }
-      dispatchEvent(new Event('ajar-pins')); dispatchEvent(new CustomEvent('ajar-score', { detail: { day: dayNow, points: got } }));
+      dispatchEvent(new Event('ajar-pins')); if (connected) sendScore(dayNow, got).catch(() => { /* the next page sends it */ }).then(drawBest);
     }
     drawCards(); const mine = tries[dayNow];
     end.innerHTML = `<p class="toy__points"><b>${got}</b> points</p><h3>${wordFor(got)}</h3><p>${first ? lesson(plan, game.hours) : `This was practice. Your first try stays: ${mine.points} points.`}</p>${first ? `<p class="toy__squares" aria-hidden="true">${mine.squares}</p>` : ''}<div class="toy__next"><button type="button" class="btn btn--lamp" data-share>Share it</button><button type="button" class="btn btn--line" data-see>See how Ajar did it</button></div>`;

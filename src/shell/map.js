@@ -1,6 +1,7 @@
 // The painted map of the town. Every spot is measured in the picture, which is 2000 by 1125.
 import { art, pic } from '../ui/art.js';
 import { here, linkTo, PLACES } from './places.js';
+import { connected } from '../account/config.js';
 
 export const MAP = { w: 2000, h: 1125 };
 /** `house` is what can be clicked: x, y, width, height. `door` is where the camera goes in, `sign` where the name hangs, `cat` where a cat can sit. */
@@ -22,10 +23,10 @@ export function townMap(current = here) {
   const seat = current in SPOTS ? current : START;
   const stops = PLACES.map((p) => {
     const { house: [x, y, w, h], sign, cat } = SPOTS[p.id]; const is = p.id === current;
-    return `<li class="stop5${is ? ' is-here' : ''}" style="left:${share(x, MAP.w)};top:${share(y, MAP.h)};width:${share(w, MAP.w)};height:${share(h, MAP.h)}"><a href="${linkTo(p.id)}"${is ? ' aria-current="page"' : ''}>${p.id === seat ? `<i class="stop5__cat" data-me="cat" style="left:${share(cat[0] - x, w)};bottom:${share(y + h - cat[1], h)};width:${share(34, w)}"></i>` : ''}<span class="stop5__sign" style="left:${share(sign[0] - x, w)};top:${share(sign[1] - y, h)}"><i>${p.icon}</i><b>${p.name}</b><span>${is ? 'You are here' : p.what}</span></span></a></li>`;
+    return `<li class="stop5${is ? ' is-here' : ''}" style="left:${share(x, MAP.w)};top:${share(y, MAP.h)};width:${share(w, MAP.w)};height:${share(h, MAP.h)}"><a href="${linkTo(p.id)}"${is ? ' aria-current="page"' : ''}>${p.id === seat ? `<i class="stop5__cat stop5__cat--${p.id}" data-me="cat" style="left:${share(cat[0] - x, w)};bottom:${share(y + h - cat[1], h)};width:${share(34, w)}"></i>` : ''}${connected ? `<span class="crowd9" data-house="${p.id}" aria-hidden="true" style="left:${share(sign[0] - x, w)};bottom:${share(y + h - sign[1], h)}"></span>` : ''}<span class="stop5__sign" style="left:${share(sign[0] - x, w)};top:${share(sign[1] - y, h)}"><i>${p.icon}</i><b>${p.name}</b><span>${is ? 'You are here' : p.what}</span></span></a></li>`;
   }).join('');
   return `<div class="townmap" tabindex="-1"><div class="townmap__sheet"><img class="townmap__map" src="${art('bg-town-map')}" srcset="${art('bg-town-map-s')} 1000w, ${art('bg-town-map')} 2000w" sizes="(max-width: 860px) 900px, 100vw" width="2000" height="1125" alt="" loading="lazy" decoding="async" draggable="false" />
-    <div class="townmap__sky" aria-hidden="true">${pic('cloud-2', 'townmap__cloud townmap__cloud--1')}${pic('cloud-1', 'townmap__cloud townmap__cloud--2')}</div><ul class="townmap__spots">${stops}</ul></div></div>`;
+    <div class="townmap__sky" aria-hidden="true">${pic('cloud-2', 'townmap__cloud townmap__cloud--1')}${pic('cloud-1', 'townmap__cloud townmap__cloud--2')}</div><ul class="townmap__spots">${stops}</ul></div></div>${connected ? '<div class="street9"></div>' : ''}`;
 }
 
 /** On a phone the sheet is wider than the screen: start with the house of the visitor in the middle. */
