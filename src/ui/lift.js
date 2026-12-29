@@ -1,3 +1,5 @@
+import { PLACES } from '../shell/places.js';
+import { tabsBar } from '../shell/tabs.js';
 import { goTo, holdScroll } from './motion.js';
 
 /** The lift panel shows which floor you are on. On phones it opens as a full menu. */
@@ -16,9 +18,10 @@ export function initLift() {
   sections.forEach((s) => watch.observe(s));
   new IntersectionObserver(([e]) => { if (e.isIntersecting) mark(links.length - 1); }, { rootMargin: '-60% 0px 0px 0px' }).observe(document.querySelector('.night'));
 
-  const button = document.querySelector('.lift-toggle');
   const menu = document.querySelector('.lift-menu');
-  menu.append(...links.map((a) => a.cloneNode(true)), document.querySelector('.lift__town').cloneNode(true));
+  menu.insertAdjacentHTML('afterend', tabsBar(`<button type="button" class="tabs5__floors" aria-expanded="false" aria-controls="lift-menu">${PLACES.find((p) => p.id === 'building').icon}<span>Floors</span></button>`));
+  const button = document.querySelector('.tabs5__floors');
+  menu.append(...links.map((a) => a.cloneNode(true)));
   const rest = [document.querySelector('main'), document.querySelector('footer')];
   const toggle = (open) => {
     menu.hidden = !open;
@@ -30,7 +33,6 @@ export function initLift() {
   };
   button.addEventListener('click', () => toggle(menu.hidden));
   menu.addEventListener('click', (event) => {
-    if (event.target.closest('[data-town]')) { toggle(false); return; }
     const link = event.target.closest('a');
     if (!link) return;
     event.preventDefault(); event.stopPropagation();

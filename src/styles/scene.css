@@ -161,7 +161,7 @@
 .ride--tram { animation-delay: -4s; } .ride--car { width: calc(var(--t) * 0.44); bottom: 50%; animation-delay: -21s; }
 .ride--van { width: calc(var(--t) * 0.5); bottom: 4%; animation-delay: -36s; } .ride--bike { width: calc(var(--t) * 0.25); bottom: 46%; animation: ride 64s linear infinite -50s; }
 @keyframes ride { 0% { transform: translateX(104vw); } 26%, 100% { transform: translateX(-104%); } }
-.street__lamp { position: absolute; bottom: 80%; height: 30svh; aspect-ratio: 169 / 760; left: calc(100vw - var(--hw) - clamp(92px, 8.4vw, 150px) - 74px); }
+.street__lamp { pointer-events: none; position: absolute; bottom: 80%; height: 30svh; aspect-ratio: 169 / 760; left: calc(100vw - var(--hw) - clamp(92px, 8.4vw, 150px) - 74px); }
 .street__lamp img { height: 100%; width: 100%; }
 .street__lamp::after { content: ''; position: absolute; left: 41%; top: 9%; width: 30svh; height: 30svh; translate: -50% -50%; border-radius: 50%; opacity: var(--dark); background: radial-gradient(closest-side, rgb(255 226 150 / 0.95), rgb(255 200 100 / 0.5) 12%, rgb(255 190 90 / 0.18) 45%, transparent); }
 .street .street__tree { bottom: 78%; height: 27svh; width: auto; right: -1vw; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
@@ -254,7 +254,7 @@
   .house { position: relative; right: 0; bottom: 0; margin: 34px auto 0; order: 4; }
   .city { height: 200px; bottom: calc(var(--street)); }
   .layer { width: 760px; left: -160px; } .layer--far { --sink: 90px; } .layer--mid { --sink: 30px; } .layer--near { --sink: -50px; }
-  .street__lamp, .street__tree { display: none; }
+  .street__lamp, .street .street__tree { display: none; }
   .win__plate { font-size: 12px; }
 }
 @media (max-width: 859px) {

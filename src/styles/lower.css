@@ -1,6 +1,6 @@
 /* ---------- 1: the card in the entrance hall ---------- */
 .floor--post { background: linear-gradient(180deg, rgb(20 48 104 / 0.42), rgb(12 32 76 / 0.66)), url('../art/t-blue.webp') 50% 0 / 460px, #1f4684; color: #fff; overflow: clip; }
-.floor--post { padding-bottom: 0; } .post { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: center; } @media (min-width: 861px) { .floor--post > .post { width: min(100% - 210px, 178svh); } }
+.floor--post { padding-bottom: 0; } .post { display: grid; grid-template-columns: minmax(0, 0.52fr) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 60px); align-items: center; }
 .post .head { margin: 0; }
 .post__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
 .post__sheet { width: 100%; display: grid; gap: 8px; } .post__sheet .seg { color: var(--ink); } .post__sheet .check input { accent-color: var(--lamp); }
@@ -26,9 +26,9 @@
 .fridge__pin { position: absolute; z-index: 4; top: -15px; width: 38px; height: auto; filter: drop-shadow(0 5px 3px rgb(40 20 6 / 0.45)); } .fridge__pin--l { left: 9%; } .fridge__pin--r { right: 9%; }
 .fridge__toys { position: relative; align-self: stretch; min-height: 900px; user-select: none; } .toy5 { position: absolute; cursor: grab; touch-action: none; filter: drop-shadow(0 6px 4px rgb(60 40 10 / 0.4)); } .toy5.is-held { cursor: grabbing; z-index: 5; filter: drop-shadow(0 16px 10px rgb(60 40 10 / 0.35)); } b.toy5 { font: 900 5rem/0.8 var(--sign); -webkit-text-stroke: 2px var(--ink); paint-order: stroke; }
 .toy5 img { pointer-events: none; } .toy5 em { font: 700 1.5rem/1.2 var(--hand); display: block; margin-top: 6px; } .toy5__hold { position: absolute; left: 50%; top: -24px; width: 52px; height: 52px; object-fit: contain; translate: -50% 0; filter: drop-shadow(0 4px 3px rgb(40 20 6 / 0.45)); }
-.toy5--cat { width: 66%; background: #fff; padding: 9px 9px 12px; text-align: center; } .toy5--cat > img:first-child { display: block; width: 100%; height: auto; background: #cfe3ea; }
-.toy5--drawing { width: 74%; } .toy5--drawing > img:first-child { display: block; width: 100%; height: auto; } .toy5--drawing .toy5__hold { top: -20px; }
-.toy5--note { width: 78%; aspect-ratio: 290 / 380; background: url('../art/note.webp') center / 100% 100% no-repeat; padding: 21% 8% 0 19%; } .toy5--note em { font-size: 1.72rem; line-height: 1.24; margin: 0; } .toy5--note u { text-decoration-color: var(--brick); text-decoration-thickness: 3px; }
+.toy5--cat { width: 64%; background: #fff; padding: 9px 9px 12px; text-align: center; } .toy5--cat > img:first-child { display: block; width: 100%; height: auto; background: #cfe3ea; }
+.toy5--drawing { width: 63%; } .toy5--drawing > img:first-child { display: block; width: 100%; height: auto; } .toy5--drawing .toy5__hold { top: -20px; }
+.toy5--note { width: 67%; aspect-ratio: 290 / 380; background: url('../art/note.webp') center / 100% 100% no-repeat; padding: 21% 8% 0 19%; } .toy5--note em { font-size: 1.36rem; line-height: 1.32; margin: 0; } .toy5--note u { text-decoration-color: var(--brick); text-decoration-thickness: 3px; }
 .toy5--magnet { width: 21%; height: auto; }
 .fridge__feet { width: 82%; display: flex; justify-content: space-between; } .fridge__feet i { width: 54px; height: 24px; background: var(--ink); border-radius: 0 0 6px 6px; }
 .floor--post .skirt { height: 74px; }
@@ -121,7 +121,7 @@
 .works { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 1.6vw, 24px); counter-reset: w; margin-top: clamp(44px, 4.6vw, 76px); }
 .works li { position: relative; color: var(--ink); border: solid transparent; border-width: 30px 22px 26px; border-image: url('../art/plaque.webp') 15.5% fill stretch; filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.5)); display: flex; flex-direction: column; }
 .works p { margin-top: 10px; font-size: 1.06rem; line-height: 1.4; margin-bottom: 14px; }
-.works code { display: block; margin-top: auto; background: #1f1512; color: #ffd793; border-radius: 6px; padding: 11px 10px; font-size: 0.8rem; overflow-wrap: anywhere; } .works code sub { line-height: 0; }
+.works code { display: block; margin-top: auto; background: #1f1512; color: #ffd793; border-radius: 6px; padding: 11px 10px; font-size: 0.98rem; line-height: 1.35; overflow-wrap: anywhere; } .works code sub { line-height: 0; font-size: 0.86em; }
 .sources { margin-top: 34px; background: rgb(20 12 12 / 0.82); border-radius: 10px; padding: 6px 22px; box-shadow: 0 0 0 2px #7a4a24; } .sources summary::before { border-color: var(--lamp); }
 .sources__list ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 36px; padding: 8px 0 20px; } .sources__list b { font-weight: 500; display: block; } .sources__list a { color: var(--lamp); display: inline-block; padding: 3px 0; }
 

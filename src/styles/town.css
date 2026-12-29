@@ -5,14 +5,14 @@
 .town__close { position: absolute; z-index: 4; right: 30px; top: 26px; }
 .townmap { position: relative; outline: 0; } .townmap__sheet { position: relative; aspect-ratio: 2000 / 1125; overflow: hidden; } .townmap__map { display: block; width: 100%; height: 100%; }
 .town .townmap { position: absolute; inset: 0; overflow: hidden; } .town .townmap__sheet { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78svh); translate: -50% -50%; }
-.townmap__cloud { position: absolute; pointer-events: none; opacity: 0.82; height: auto; animation: over 80s linear infinite; } .townmap__cloud--1 { width: 17%; top: 1%; } .townmap__cloud--2 { width: 22%; top: 66%; animation-duration: 118s; animation-delay: -30s; }
+.townmap__sky { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); } .townmap__cloud { position: absolute; left: 8%; pointer-events: none; opacity: 0.82; height: auto; animation: over 80s linear infinite; } .townmap__cloud--1 { width: 17%; top: 1%; } .townmap__cloud--2 { width: 22%; top: 66%; animation-duration: 118s; animation-delay: -30s; }
 @keyframes over { from { left: -24%; } to { left: 102%; } }
 .stop5 { position: absolute; } .stop5 > a { position: absolute; inset: 0; color: var(--ink); text-decoration: none; border-radius: 16px; }
 .stop5 > a::before { content: ''; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 150 / 0.95), rgb(255 214 130 / 0)); mix-blend-mode: soft-light; opacity: 0; transition: opacity 0.3s; }
 .stop5 > a:is(:hover, :focus-visible)::before { opacity: 1; }
 .stop5__sign { position: absolute; translate: -50% 0; display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px 8px; width: max-content; padding: 8px 14px 9px; background: var(--paper); border-radius: 9px; box-shadow: 0 0 0 2.5px var(--ink), 0 7px 14px rgb(40 30 10 / 0.35); font: 650 1rem/1.2 var(--label); transition: transform 0.35s var(--swing), background 0.2s; }
 .stop5__sign b { font: 900 1.65rem/1 var(--sign); align-self: center; } .stop5__sign i { width: 25px; height: 25px; } .stop5__sign i svg { width: 100%; height: 100%; } .stop5__sign span { grid-column: 1 / -1; text-align: center; }
-.stop5 > a:is(:hover, :focus-visible) .stop5__sign { transform: scale(1.09); background: var(--lamp); } .stop5.is-here .stop5__sign { background: var(--lamp); }
+.stop5 > a:is(:hover, :focus-visible) .stop5__sign { transform: scale(1.09); background: var(--lamp); } .stop5.is-here { z-index: 2; } .stop5.is-here .stop5__sign { background: var(--lamp); } .ending .stop5:not(.is-here) .stop5__sign { grid-template-columns: auto auto; padding: 6px 11px; } .ending .stop5:not(.is-here) .stop5__sign span { display: none; } .ending .stop5__sign b { font-size: 1.42rem; }
 .stop5__cat { position: absolute; translate: -50% 0; height: auto; }
 
 /* The button for it in the lift */
@@ -21,7 +21,7 @@
 .lift__town span { position: absolute; right: calc(100% + 14px); top: 50%; translate: 6px -50%; white-space: nowrap; background: var(--ink); color: var(--paper); font: 700 1rem/1 var(--label); padding: 8px 11px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.3s var(--out); }
 .lift__town:is(:hover, :focus-visible) span { opacity: 1; translate: 0 -50%; }
 .lift a b .glyph-place { width: 23px; height: 23px; }
-.lift-menu button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 58px; padding: 0; border: 0; background: none; text-align: left; font: 850 2rem/1 var(--sign); } .lift-menu button .glyph-place { width: 34px; height: 34px; margin: 0 7px; } .lift-menu a b .glyph-place { width: 26px; height: 26px; }
+.lift-menu a b .glyph-place { width: 26px; height: 26px; }
 
 /* ---------- The frame of a place ---------- */
 .place { background: var(--night); }
@@ -47,6 +47,5 @@
   .town .townmap, .ending .townmap { position: relative; inset: auto; width: auto; margin: 0; border-radius: 0; box-shadow: none; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } .ending .townmap { box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink); }
   .town .townmap__sheet { position: relative; left: 0; top: 0; translate: none; width: auto; height: 100%; } .ending .townmap__sheet { height: 460px; width: auto; }
   .stop5__sign { padding: 6px 10px; } .stop5__sign b { font-size: 1.35rem; } .stop5__sign span { display: none; } .stop5.is-here .stop5__sign span { display: block; font-size: 0.95rem; }
-  .ending__small { padding-bottom: 88px; }
   .bar { padding-top: 12px; }
 }

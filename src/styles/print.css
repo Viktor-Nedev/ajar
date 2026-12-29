@@ -2,7 +2,7 @@
 @media print {
   @page { margin: 10mm; }
   html, body { background: #fff; overflow: visible; }
-  .preloader, .grain, .slab, .things, .skirt, .lift, .lift-toggle, .lift-menu, .skip, .hero, .night, .fridge__top, .fridge__toys, .fridge__pin, .fridge__handle, .fridge__feet, .post .head, main > section:not(#card) { display: none !important; }
+  .preloader, .grain, .slab, .things, .skirt, .lift, .tabs5, .lift-menu, .skip, .hero, .night, .fridge__top, .fridge__toys, .fridge__pin, .fridge__handle, .fridge__feet, .post .head, main > section:not(#card) { display: none !important; }
   .floor--post { background: none; padding: 0; overflow: visible; } .floor--post::before { display: none; }
   .wrap { width: 100%; } .post, .fridge, .fridge__door { display: block; width: 100% !important; border: 0; background: none; box-shadow: none; filter: none; padding: 0; margin: 0; } .fridge__card { visibility: visible !important; opacity: 1 !important; transform: none !important; }
   .rx { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 2.6vw; box-shadow: none; background: #fff; transform: none !important; clip-path: none !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }

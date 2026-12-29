@@ -41,15 +41,16 @@ const HOUSE = eager(`<svg class="doll" viewBox="0 0 1200 800" aria-hidden="true"
   <path d="M270 232L600 46L930 232" fill="none" stroke="#6e3a22" stroke-width="12" stroke-linejoin="round"/>
   <rect x="96" y="238" width="1008" height="522" fill="url(#h-brick)"/><rect x="96" y="238" width="1008" height="522" fill="#d8924f" opacity=".3"/>
   <rect x="70" y="232" width="1060" height="16" fill="#d9c79f" stroke="#8c7548" stroke-width="2"/>
-  ${box('child', 124, 260, 466, 226, 'url(#h-cream)', `${piece('shelf', 384, 272, 110, 58)}${piece('poster', 266, 272, 52, 80)}${piece('rug', 260, 452, 220, 40, '', 'none')}${piece('bed-child', ...CHILD, 'cell__asleep')}<g class="cell__asleep">${quilt('quilt-child', CHILD, QUILTS.child)}</g>${piece('mila', 420, 342, 78, 124, 'cell__awake')}`)}
+  ${box('child', 124, 260, 466, 226, 'url(#h-cream)', `${piece('shelf', 336, 278, 108, 57)}${piece('poster', 266, 272, 52, 80)}${piece('rug', 260, 452, 220, 40, '', 'none')}${piece('bed-child', ...CHILD, 'cell__asleep')}<g class="cell__asleep">${quilt('quilt-child', CHILD, QUILTS.child)}</g>${piece('mila', 420, 342, 78, 124, 'cell__awake')}`)}
   ${box('bedroom', 610, 260, 466, 226, 'url(#h-red)', `<rect x="610" y="260" width="466" height="164" fill="#f7dcc0" opacity=".22"/>${piece('radiator', 648, 414, 96, 50)}${piece('bed-empty', ...BED, 'cell__awake', 'xMidYMax meet')}<g class="cell__asleep">${piece('bed-asleep', ...BED, '', 'xMidYMax meet')}${quilt('quilt-asleep', BED, QUILTS.asleep)}</g>${piece('nightstand', 1012, 376, 50, 90)}<g clip-path="url(#h-bedroom)"><circle cx="1037" cy="392" r="110" fill="url(#h-lamp)" class="cell__lamp"/></g><g class="ev ev--shower">${piece('ro-bath', 626, 372, 116, 98, '', 'xMidYMax meet')}${smoke(722, 372, 'smoke-2')}</g>`)}
-  ${box('kitchen', 124, 510, 466, 226, 'url(#h-white)', `${piece('ro-table', 132, 624, 156, 94, '', 'xMidYMax meet')}${piece('ro-sink', 290, 592, 156, 120, '', 'xMidYMax meet')}${piece('ro-stove', 434, 594, 90, 120, '', 'xMidYMax meet')}${piece('ro-fridge', 518, 580, 74, 134, '', 'xMidYMax meet')}${piece('grille', 448, 522, 60, 42)}${piece('petrov', 344, 572, 100, 142, 'cell__awake')}<g class="ev ev--frying">${smoke(462, 586, 'smoke-1', 5)}</g>`)}
+  ${box('kitchen', 124, 510, 466, 226, 'url(#h-white)', `${piece('ro-table', 132, 624, 156, 94, '', 'xMidYMax meet')}${piece('ro-sink', 290, 592, 156, 120, '', 'xMidYMax meet')}${piece('ro-stove', 434, 594, 90, 120, '', 'xMidYMax meet')}${piece('ro-fridge', 518, 580, 74, 134, '', 'xMidYMax meet')}${piece('grille', 366, 522, 56, 39)}${piece('petrov', 344, 572, 100, 142, 'cell__awake')}<g class="ev ev--frying">${smoke(462, 586, 'smoke-1', 5)}</g>`)}
   ${box('living', 610, 510, 466, 226, 'url(#h-plaster)', `${piece('pendant', 836, 508, 48, 92)}<circle cx="860" cy="590" r="150" fill="url(#h-lamp)" class="cell__lamp"/>${piece('rug', 740, 696, 270, 44, '', 'none')}${piece('ro-books', 972, 556, 108, 156, '', 'xMidYMax meet')}${piece('ro-sofa', 742, 604, 186, 108, '', 'xMidYMax meet')}${piece('ro-chair', 908, 624, 98, 100, '', 'xMidYMax meet')}<g class="cell__awake">${piece('elena', 794, 596, 76, 114)}</g><g class="ev ev--candles"><path d="M770 690h130v8H770z" fill="#8a5a2c"/><path d="M782 698h8v28h-8zM880 698h8v28h-8z" fill="#6e441d"/>${[788, 852].map((x) => candle(x, 636)).join('')}</g><g class="ev ev--guests">${piece('ada', 740, 588, 86, 128)}${piece('in-man', 886, 596, 78, 100)}${piece('mila-2', 704, 618, 60, 98)}${piece('in-granny', 822, 606, 66, 90)}</g>`)}
   ${win(170, 286, 82, 'child')}${win(664, 284, 82, 'bedroom')}${win(176, 536, 82, 'kitchen')}${win(640, 580, 88, 'living')}${win(376, 118, 62, 'study')}<g class="ev ev--laundry">${piece('ro-rack', 622, 622, 146, 106, '', 'xMidYMax meet')}</g>
   <path d="M590 248h20v512h-20zM96 486h1008v24H96z" fill="#6e3a22"/><path d="M96 486h1008v5H96z" fill="#a8693f"/><path d="M96 736h1008v24H96z" fill="#5a4a3e"/>
   <path d="M70 758h1060v42H70z" fill="#8d8475"/><path d="M70 758h1060v6H70z" fill="#b9b09f"/></svg>`);
 
-const SPOT = { study: [50, 12], child: [30, 32.4], bedroom: [70.200, 32.4], kitchen: [30, 63.7], living: [70.200, 63.7] };
+// Where a name hangs: its right edge and its top, on a free piece of wall. On a phone the names sit in the middle of the rooms.
+const SPOT = { study: [50, 4.6, 50, 12], child: [48.8, 33.8, 30, 33], bedroom: [89.2, 33.8, 70.2, 33], kitchen: [48.8, 65, 30, 64], living: [69.4, 65, 70.2, 64] };
 
 /* ---------- The page ---------- */
 
@@ -294,7 +295,7 @@ openPlace(() => {
   $('.my__left').prepend($('.scene h1'));
   showRoad();
   $('#main').insertAdjacentHTML('beforeend', PAGE);
-  $('.house5__tags').innerHTML = ROOMS.map((r) => `<button type="button" class="tag5" data-tag="${r.id}" style="left:${SPOT[r.id][0]}%;top:${SPOT[r.id][1]}%" aria-pressed="false"><b>${r.name}</b><small>…</small></button>`).join('');
+  $('.house5__tags').innerHTML = ROOMS.map((r) => `<button type="button" class="tag5" data-tag="${r.id}" style="${SPOT[r.id].map((v, i) => `--${'xyuv'[i]}:${v}%`).join(';')}" aria-pressed="false"><b>${r.name}</b><small>…</small></button>`).join('');
   $('.house5__tags').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; view.room = b.dataset.tag; drawRows(); drawHouse(); drawWhy(); });
   $('.rows5').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; view.room = b.dataset.room; drawRows(); drawHouse(); drawWhy(); $(`.row5[data-room="${view.room}"]`).focus(); });
   $('.pads').addEventListener('keydown', (e) => { const to = view.day + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? NaN); if (!(to >= 0 && to < count())) return; e.preventDefault(); view.day = to; drawAll(); $$('.pad')[to].focus(); });

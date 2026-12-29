@@ -34,7 +34,7 @@
   .scene__road { height: 60px; }
 }
 @media print {
-  .place :is(.lift, .lift-toggle, .grain, .skip, .bar) { display: none !important; }
+  .place :is(.lift, .tabs5, .grain, .skip, .bar) { display: none !important; }
   html:has(body.is-printing), body.is-printing { background: #fff !important; }
   body.is-printing > :not(.printout) { display: none !important; }
   body.is-printing > .printout { display: block; color: #000; }
