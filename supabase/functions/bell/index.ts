@@ -5,14 +5,17 @@ import { messageFor } from './words.js';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 const secretKey = () => { try { return Object.values(JSON.parse(env('SUPABASE_SECRET_KEYS')))[0] as string; } catch { return ''; } };
-const KEY = env('SUPABASE_SERVICE_ROLE_KEY') || secretKey();
+const KEYS = [env('SUPABASE_SERVICE_ROLE_KEY'), secretKey()].filter(Boolean); // the older kind may be switched off in a project, then the newer one works
 
 async function rpc(name: string, args = {}) {
-  const headers: Record<string, string> = { apikey: KEY, 'content-type': 'application/json' };
-  if (KEY.startsWith('ey')) headers.authorization = `Bearer ${KEY}`; // the older kind of key is also a token
-  const response = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${name}`, { method: 'POST', headers, body: JSON.stringify(args) });
-  if (!response.ok) throw new Error(`${name}: ${response.status} ${await response.text()}`);
-  const text = await response.text(); return text ? JSON.parse(text) : null;
+  let last = 'no key';
+  for (const key of KEYS) {
+    const headers: Record<string, string> = { apikey: key, 'content-type': 'application/json' };
+    if (key.startsWith('ey')) headers.authorization = `Bearer ${key}`; // the older kind of key is also a token
+    const response = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${name}`, { method: 'POST', headers, body: JSON.stringify(args) }); const text = await response.text();
+    if (response.ok) return text ? JSON.parse(text) : null; last = `${response.status} ${text}`; if (response.status !== 401) break;
+  }
+  throw new Error(`${name}: ${last}`);
 }
 /** Compared in equal time, so that nobody can feel their way to it. */
 async function same(a: string, b: string) {

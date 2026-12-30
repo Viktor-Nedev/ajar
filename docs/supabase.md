@@ -16,10 +16,10 @@ The **secret** key and the password of the database never go into the code, a ch
 
 ## 2. The bell
 
-1. Run `node tools/push-keys.mjs`. It prints two keys. The public one goes into `config.js` as `PUSH_KEY`.
-2. **Edge Functions → Deploy a new function**, name `bell`, with the three files of [`supabase/functions/bell`](../supabase/functions/bell). Switch **Verify JWT** off: the function checks its own secret.
+1. Run `node tools/push-keys.mjs`. It prints two lines for step 4. The public key goes into `config.js` as `PUSH_KEY`.
+2. **Edge Functions → Deploy a new function**, name `bell`, with the three files of [`supabase/functions/bell`](../supabase/functions/bell). Then switch **Verify JWT with legacy secret** off in its settings: the function checks its own secret.
 3. **SQL Editor**: put the address of your project into the first line of [`supabase/bell.sql`](../supabase/bell.sql) and run it. The answer is the value for `BELL_SECRET`.
-4. **Edge Functions → Secrets**: add `BELL_SECRET`, `PUSH_PUBLIC` and `PUSH_PRIVATE`.
+4. **Edge Functions → Secrets**: paste the two lines of step 1 into the first field, and add `BELL_SECRET`.
 5. Open `/door/` on your phone, switch the bell on and press **Let me hear it**. It rings within a minute.
 
 ## 3. Without a project
