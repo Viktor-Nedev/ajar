@@ -68,10 +68,11 @@ A plan is only worth something when somebody opens the window. So Ajar remembers
 
 All of this lives in the browser and needs no server.
 
-**With a database behind it** the same door opens from every device, and people can do it together: a family sees who has aired which room and
-can ring the bell at grandmother's, a class shares its logbook, a phone rings at the right hour even with Ajar closed, the game has a list of
-the day, and the faces of visitors stand in front of the houses. The code, the rules of the database and a stand-in to try it all are here:
-[docs/supabase.md](docs/supabase.md). As long as no project is connected, these parts stay hidden and nothing else is missing.
+**One click on "Move in"** makes the door a real one, kept in a database (Supabase). Then it opens from every device, and people can do it
+together: a family sees at once who has aired which room, a class shares its logbook, the game has a list of the day, and the faces of
+visitors stand in front of the houses. `node tools/check-base.mjs` sends a guest and two strangers to break into that database, and every
+try has to fail. How to set up your own, with the bell on the phone and a stand-in to try it all without the internet:
+[docs/supabase.md](docs/supabase.md). Without a database these parts are hidden and nothing else is missing.
 
 It all works on a phone, with a keyboard and with a screen reader. It can be added to the home screen, and without a connection it
 opens the places you have seen with the last forecast, and says how old that is.
@@ -128,6 +129,7 @@ Needs Node 22 or newer.
 npm install
 npm run dev       # the site
 npm test          # 122 tests: physics, planner, data, languages, page, offline, diary, bell
+node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
 npm run backtest  # repeat the study (downloads past weather once)
@@ -158,7 +160,8 @@ No tracking, no advertising, no cookies. The browser asks Open-Meteo for the wea
 Sensor.Community for nearby sensors only when somebody presses the button. Rooms, health answers, the diary and the call list stay in the
 browser. In a shared link the answers travel after the `#`, which browsers do not send to servers.
 
-With a connected database, and only for people who move in:
+The list of the day and the faces on the map come from the database at Supabase, also for guests. It keeps nothing about a guest.
+Only for people who move in:
 
 - **It stores** a first name, a drawn face, the airings and the points of the day. An email only if somebody wants to open the door from another device.
 - **Health answers never leave the browser** unless somebody presses "Carry my home to my other devices".

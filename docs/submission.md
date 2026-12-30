@@ -51,10 +51,9 @@ Around the building stands a small town:
 - **My door** remembers. Press "I did it" after airing and a small window opens in your calendar. Make a face from the wardrobe, and
   play the same real day as everybody else, a new one every midnight.
 
-<!-- Only when the database is connected: -->
-Families share a door with a code: everybody sees who has aired which room, and can ring the bell at grandmother's. A class keeps one logbook.
-The phone rings at the right hour, even with Ajar closed. And the people who are out in the town stand on the map with their own faces.
-<!-- until here -->
+Families share a door with a code, and everybody sees at once who has aired which room. A class keeps one logbook. And the people who are out
+in the town stand on the map with their own faces.
+<!-- Only when the bell is switched on: The phone rings at the right hour, even with Ajar closed, and a family can ring the bell at grandmother's. -->
 
 It works for any city in the world. An account is never needed, and there is nothing to buy.
 

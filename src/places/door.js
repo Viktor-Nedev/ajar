@@ -8,7 +8,7 @@ import { slab } from '../ui/seams.js';
 import { LEAVES, PANES } from '../ui/facade.js';
 import { DOORS, drawFace } from '../avatar/face.js';
 import { anybody, openStudio } from '../avatar/studio.js';
-import { connected } from '../account/config.js';
+import { connected, PUSH_KEY } from '../account/config.js';
 import { allKept, forgetAll, me, onMe, saveMe, today } from '../account/me.js';
 import { doneButton } from '../account/done.js';
 import { bellCan, switchOff } from '../account/bell.js';
@@ -46,7 +46,7 @@ function drawCalendar() {
   $('.cal8__lead').textContent = log.length ? `${log.length} ${log.length === 1 ? 'airing' : 'airings'} on ${days} ${days === 1 ? 'day' : 'days'}${asked ? `, ${asked} of them in the very hour of the plan` : ''}. ${best > row ? `Your longest row was ${best} days.` : row > 1 ? 'This is your longest row so far.' : ''}` : 'Say "I did it" after you have opened one, here or on any other page. Every day with fresh air lights a window in this house.';
   $('.cal8__pins').replaceChildren(...canBeEarned().map((p) => { const li = el('li', me.pins.includes(p.id) ? 'is-mine' : ''); li.innerHTML = `<i class="pin8">${p.icon}</i>`; const text = el('span'); text.append(el('b', '', p.name), me.pins.includes(p.id) ? 'Yours.' : p.how); li.append(text); return li; }));
 }
-const FAMILY = `<section class="floor kin9" id="family">${slab('pipes')}<div class="wrap"><header class="head9"><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when, and can ring at each other: "Granny, it is time."</p></header><div class="post9"></div></div></section>`;
+const FAMILY = `<section class="floor kin9" id="family">${slab('pipes')}<div class="wrap"><header class="head9"><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when${PUSH_KEY ? ', and can ring at each other: "Granny, it is time."' : '.'}</p></header><div class="post9"></div></div></section>`;
 const PAGE = `<section class="floor keys7" id="keys">${slab('beams')}<div class="wrap keys7__grid">
   <article class="hooks7" hidden><h2>Your key</h2><div class="hooks7__in"></div></article>
   <article class="mat7"><h2>On the way out</h2><p>What Ajar knows about you is yours. Take it along, or leave without a trace.</p>
