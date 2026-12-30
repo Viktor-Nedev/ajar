@@ -6,7 +6,8 @@ import { $, el } from '../shell/tools.js';
 import { art, pic } from '../ui/art.js';
 import { slab } from '../ui/seams.js';
 import { LEAVES, PANES } from '../ui/facade.js';
-import { DOORS, drawFace } from '../avatar/face.js';
+import { drawFace } from '../avatar/draw.js';
+import { DOORS, GROUNDS } from '../avatar/face.js';
 import { anybody, openStudio } from '../avatar/studio.js';
 import { connected, PUSH_KEY } from '../account/config.js';
 import { allKept, forgetAll, me, onMe, saveMe, today } from '../account/me.js';
@@ -22,19 +23,22 @@ import { allStored, comeIn, deleteMe, inWords, makeKey, moveIn, session, setCarr
 const guest = anybody(); // somebody has to stand in front of the mirror before you
 const now = () => me.face ?? guest;
 
-const SCENE = `<div class="hall7" aria-hidden="true"><i class="hall7__beam"></i>${pic('pendant', 'hall7__lamp', { eager: true })}<i class="hall7__glow"></i><i class="hall7__wood"></i><i class="hall7__floor"></i></div>
-  <div class="wrap in7">
-    <div class="door7"><div class="door7__case" aria-hidden="true"><i class="door7__leaf"></i><p class="door7__plate"><span></span></p></div><i class="door7__mat" aria-hidden="true"><b>COME IN</b></i></div>
-    <div class="mirror7"><div class="mirror7__glass"><div class="mirror7__face"></div></div>
+/* The hall is one painting. What changes hangs over it, in parts of the painting, so that it stays in its place on every screen. */
+const SCENE = `<div class="hall7" aria-hidden="true"><div class="hall7__all">${pic('bg-hall', 'hall7__wall', { eager: true })}${pic('bg-hall', 'hall7__wall hall7__wall--on', { eager: true })}
+    <i class="hall7__leaf"></i><p class="hall7__plate"><span></span></p>${pic('ha-mat', 'hall7__mat', { eager: true })}<b class="hall7__come">COME IN</b>
+    ${pic('ha-boxes', 'hall7__boxes', { eager: true })}<span class="hall7__home">${pic('ha-coats', 'hall7__coats')}${pic('ha-table', 'hall7__table')}<i class="hall7__glow"></i></span></div>${pic('pendant', 'hall7__lamp', { eager: true })}</div>
+  <a class="ring7" href="#bell" aria-label="To the bell">${pic('ha-bell', '', { eager: true })}</a>
+  <div class="in7">
+    <div class="mirror7"><div class="mirror7__glass"><div class="mirror7__face"></div>${pic('ha-mirror', 'mirror7__frame', { eager: true })}</div>
       <form class="plate7" autocomplete="off"><label for="name7">Your name on the door</label><div><input id="name7" name="name" maxlength="24" placeholder="Maya" autocomplete="off" /><button class="btn btn--lamp" type="submit">Move in</button></div><p class="plate7__nick"></p><p class="plate7__says" role="status"></p></form></div>
-    <div class="right7"><div class="ward7"><div class="ward7__top"><h2>Who is in the mirror?</h2><button type="button" class="chip" data-any>Surprise me</button></div><div class="ward7__box"></div></div></div>
+    <div class="right7"><div class="ward7"><div class="ward7__top"><h2>Who is in the mirror?</h2><button type="button" class="ward7__any" data-any>${pic('ha-robe', '', { eager: true })}<span class="chip">Surprise me</span></button></div><div class="ward7__box"></div></div></div>
   </div>`;
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const CALENDAR = `<section class="floor cal8" id="windows">${slab('beams')}<div class="wrap cal8__grid">
   <div class="cal8__house"><i class="cal8__cornice" aria-hidden="true"></i><ol class="cal8__week" aria-hidden="true">${WEEK.map((d) => `<li>${d}</li>`).join('')}</ol><ol class="cal8__days"></ol></div>
   <div class="cal8__side"><h2>Your windows</h2><p class="cal8__lead"></p>
-    <div class="cal8__now"><p class="cal8__count"><b></b><span></span></p><div><label class="field"><span>Which room did you air?</span><select name="room8">${Object.entries(ROOM_NAMES).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><div class="cal8__done"></div></div></div>
+    <div class="cal8__now"><p class="cal8__count">${pic('ha-pages')}<b></b><span></span></p><div><label class="field"><span>Which room did you air?</span><select name="room8">${Object.entries(ROOM_NAMES).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><div class="cal8__done"></div></div></div>
     <h3>Pins</h3><ul class="cal8__pins"></ul></div></div></section>`;
 
 /** Four weeks as the front of a house: a window with light in it is a day on which somebody aired. */
@@ -44,17 +48,17 @@ function drawCalendar() {
   $('.cal8__count b').textContent = row; $('.cal8__count span').textContent = row === 1 ? 'day in a row' : 'days in a row';
   const days = byDay(log).size; const asked = log.filter((x) => x.on).length;
   $('.cal8__lead').textContent = log.length ? `${log.length} ${log.length === 1 ? 'airing' : 'airings'} on ${days} ${days === 1 ? 'day' : 'days'}${asked ? `, ${asked} of them in the very hour of the plan` : ''}. ${best > row ? `Your longest row was ${best} days.` : row > 1 ? 'This is your longest row so far.' : ''}` : 'Say "I did it" after you have opened one, here or on any other page. Every day with fresh air lights a window in this house.';
-  $('.cal8__pins').replaceChildren(...canBeEarned().map((p) => { const li = el('li', me.pins.includes(p.id) ? 'is-mine' : ''); li.innerHTML = `<i class="pin8">${p.icon}</i>`; const text = el('span'); text.append(el('b', '', p.name), me.pins.includes(p.id) ? 'Yours.' : p.how); li.append(text); return li; }));
+  $('.cal8__pins').replaceChildren(...canBeEarned().map((p) => { const li = el('li', me.pins.includes(p.id) ? 'is-mine' : ''); li.innerHTML = pic(`pin-${p.id}`, 'pin8'); const text = el('span'); text.append(el('b', '', p.name), me.pins.includes(p.id) ? 'Yours.' : p.how); li.append(text); return li; }));
 }
-const FAMILY = `<section class="floor kin9" id="family">${slab('pipes')}<div class="wrap"><header class="head9"><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when${PUSH_KEY ? ', and can ring at each other: "Granny, it is time."' : '.'}</p></header><div class="post9"></div></div></section>`;
+const FAMILY = `<section class="floor kin9" id="family">${slab('pipes')}<div class="wrap"><header class="head9 head9--post"><div><h2>The people behind your door</h2><p>One family, one landing. Everybody sees who opened a window and when${PUSH_KEY ? ', and can ring at each other: "Granny, it is time."' : '.'}</p></div>${pic('ha-post')}</header><div class="post9"></div></div></section>`;
 const PAGE = `<section class="floor keys7" id="keys">${slab('beams')}<div class="wrap keys7__grid">
-  <article class="hooks7" hidden><h2>Your key</h2><div class="hooks7__in"></div></article>
-  <article class="mat7"><h2>On the way out</h2><p>What Ajar knows about you is yours. Take it along, or leave without a trace.</p>
+  <article class="hooks7" hidden><header class="wall7"><h2>Your key</h2><span class="board7" aria-hidden="true">${pic('ha-hooks')}${pic('ha-key', 'board7__key')}</span></header><div class="hooks7__in"></div></article>
+  <article class="mat7"><header class="wall7"><h2>On the way out</h2>${pic('ha-coats', 'wall7__coats')}</header><p>What Ajar knows about you is yours. Take it along, or leave without a trace.</p>
     <div class="mat7__do"><button type="button" class="btn" data-out="take">Save my things as a file</button><button type="button" class="btn btn--line" data-out="leave">Clear this browser</button><button type="button" class="btn btn--line mat7__del" data-out="delete">Delete everything</button></div><p class="mat7__says" role="status"></p>
     <dl class="knows7"></dl></article></div></section>
   <dialog class="sure7" aria-labelledby="sure7-h"><h2 id="sure7-h"></h2><p></p><form method="dialog"><button class="btn btn--line" value="no">Go back</button><button class="btn" value="yes"></button></form></dialog>`;
 
-const KEY_FORM = (what, title, text, button) => `<form class="key7" data-key="${what}"><h3>${title}</h3><p>${text}</p><label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="${what === 'make' ? 'email' : 'username'}" /></label><label class="field"><span>Password</span><input name="password" type="password" required minlength="${what === 'make' ? 10 : 1}" maxlength="72" autocomplete="${what === 'make' ? 'new-password' : 'current-password'}" /></label><button class="btn" type="submit">${button}</button><p class="key7__says" role="status"></p></form>`;
+const KEY_FORM = (what, title, text, button) => `<form class="key7" data-key="${what}"><h3>${title}</h3><p>${text}</p>${what === 'come' ? pic('ha-key', 'key7__pic') : ''}<label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="${what === 'make' ? 'email' : 'username'}" /></label><label class="field"><span>Password</span><input name="password" type="password" required minlength="${what === 'make' ? 10 : 1}" maxlength="72" autocomplete="${what === 'make' ? 'new-password' : 'current-password'}" /></label><button class="btn" type="submit">${button}</button><p class="key7__says" role="status"></p></form>`;
 
 /** A question with one way back. */
 function sure(title, text, yes) {
@@ -65,7 +69,7 @@ function sure(title, text, yes) {
 function build() {
   const title = $('.scene h1'); $('.scene').insertAdjacentHTML('beforeend', SCENE); $('.right7').prepend(title); $('#main').insertAdjacentHTML('beforeend', CALENDAR + (bellCan() === 'none' ? '' : BELL(slab)) + (connected ? FAMILY : '') + PAGE);
   const draw = openStudio($('.ward7__box'), { get: now, set: (face) => saveMe({ face }) });
-  $('[data-any]').addEventListener('click', () => { saveMe({ face: anybody() }); const f = $('.mirror7__face'); f.classList.remove('is-new'); void f.offsetWidth; f.classList.add('is-new'); });
+  $('[data-any]').addEventListener('click', () => { saveMe({ face: anybody() }); const f = $('.mirror7'); f.classList.remove('is-new'); void f.offsetWidth; f.classList.add('is-new'); });
 
   /* The plate */
   const form = $('.plate7'); const input = form.elements.name; const says = $('.plate7__says'); input.value = me.name;
@@ -123,9 +127,8 @@ function build() {
 
   function paint() {
     const face = now(); const [name] = DOORS[face[11] ?? 0];
-    $('.mirror7__face').innerHTML = drawFace(face, { title: 'Your face in the mirror', ground: true });
-    $('.door7__case').style.setProperty('--case', `url(${art(`case-${name}`)})`); $('.door7__leaf').style.backgroundImage = `url(${art(`leaf-${name}`)})`;
-    $('.door7__plate span').textContent = me.name || (me.since ? nickName(me.nick) : 'Your name'); $('.door7').classList.toggle('is-in', Boolean(me.since));
+    $('.mirror7__face').innerHTML = drawFace(face, { title: 'Your face in the mirror', ground: false }); $('.mirror7__face').style.backgroundColor = GROUNDS[face[10]];
+    $('.hall7__leaf').style.backgroundImage = name === 'elena' ? 'none' : `url(${art(`hall-${name}`)})`; $('.hall7__plate span').textContent = me.name || (me.since ? nickName(me.nick) : 'Your name'); $('.hall7').classList.toggle('is-in', Boolean(me.since)); $('.board7').classList.toggle('has-key', Boolean(me.email));
     $('button', form).textContent = me.since ? 'Save' : 'Move in';
     const nick = $('.plate7__nick'); nick.replaceChildren(me.since ? 'Strangers only ever see ' : 'No email, no password. Only your family sees the name, strangers see ', el('b', '', nickName(me.nick)), '. '); nick.insertAdjacentHTML('beforeend', '<button type="button" data-nick>Another one</button>');
     const kept = Object.keys(allKept()); const has = (k) => kept.includes(k);

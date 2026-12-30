@@ -1,7 +1,8 @@
 // The letterbox: start a family or a class, or come in with a code. Then: everybody's door, and who aired what.
 import '../styles/letter.css';
 import { art } from '../ui/art.js';
-import { DOORS, cleanFace, drawFace } from '../avatar/face.js';
+import { drawFace } from '../avatar/draw.js';
+import { DOORS, cleanFace } from '../avatar/face.js';
 import { inWords, moveIn } from './cloud.js';
 import { connected, PUSH_KEY } from './config.js';
 import { airingsOf, cleanCode, codeOf, groupOf, joinGroup, leaveGroup, listen, loadGroups, newCode, peopleOf, ring, sayCode, startGroup } from './family.js';
@@ -49,7 +50,7 @@ export function letterbox(box, { kind, onNews = () => {} }) {
     box.querySelector('.post9__count').textContent = `${people.length} ${people.length === 1 ? (kind === 'home' ? 'door' : 'person') : kind === 'home' ? 'doors' : 'people'}`;
     box.querySelector('.row9').replaceChildren(...people.map((p) => {
       const li = el('li', 'door9'); li.dataset.who = p.id; const x = last.get(p.id); const fresh = x && Date.now() - x.at < 36e5;
-      li.innerHTML = `<span class="door9__leaf${fresh ? ' is-fresh' : ''}"${kind === 'home' ? ` style="background-image:url(${art(`leaf-${DOORS[p.face[11]][0]}`)})"` : ''}><i class="mini">${p.avatar.length ? drawFace(p.face) : ''}</i></span>`;
+      li.innerHTML = `<span class="door9__leaf${fresh ? ' is-fresh' : ''}"${kind === 'home' ? ` style="background-image:url(${art(`hall-${DOORS[p.face[11]][0]}`)})"` : ''}><i class="mini">${p.avatar.length ? drawFace(p.face) : ''}</i></span>`;
       li.append(el('b', '', nameOf(p)), el('small', '', x ? `${kind === 'home' ? `${ROOM_NAMES[x.room]}, ` : ''}${when(x.at)}` : 'no window yet'));
       if (PUSH_KEY && p.id !== me.user && kind === 'home') { const b = el('button', 'door9__ring', 'Ring'); b.type = 'button'; b.dataset.do = 'ring'; b.setAttribute('aria-label', `Ring at ${nameOf(p)}`); li.append(b); }
       if (p.id !== me.user && g.owner === me.user) { const b = el('button', 'door9__out', 'Send away'); b.type = 'button'; b.dataset.do = 'out'; b.setAttribute('aria-label', `Send ${nameOf(p)} away`); li.append(b); }

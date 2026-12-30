@@ -26,13 +26,15 @@ function look() {
   const painted = (el) => ['IMG', 'CANVAS', 'path', 'rect', 'circle', 'ellipse', 'image', 'text'].includes(el.tagName) || el.closest('button, a.btn') === el || (() => { const s = getComputedStyle(el); return s.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor); })();
   /** The first thing with a colour that lies over `el` at this point. */
   const over = (el, x, y) => { for (const hit of document.elementsFromPoint(x, y)) { if (kin(el, hit)) return null; if (shown(hit) && painted(hit)) return hit; } return null; };
+  /** Rolled out of a list that scrolls by itself: it is not on the screen at all. */
+  const rolled = (el, r) => { for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (!/auto|scroll/.test(s.overflowY + s.overflowX)) continue; const b = e.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom || r.left < b.left || r.right > b.right) return true; } return false; };
   const floats = (el) => { for (let e = el; e; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; };
   const bar = document.querySelector('.tabs5'); const floor = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : H;
 
   // 1. Something lies over a button
   for (const el of document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="slider"], [role="button"]')) {
     if (!seen(el) || el.disabled) continue;
-    const r = el.getClientRects()[0]; if (!r || r.width < 6 || r.height < 6 || r.top < 0 || r.bottom > floor || r.left < 0 || r.right > W) continue;
+    const r = el.getClientRects()[0]; if (!r || r.width < 6 || r.height < 6 || r.top < 0 || r.bottom > floor || r.left < 0 || r.right > W || rolled(el, r)) continue;
     const spots = [[0.5, 0.5], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y));
     const lost = spots.filter((hit) => hit && !kin(el, hit)); if (lost.length >= 2 && !floats(lost[0])) found.push(['covered', path(el), say(el), `by ${name(lost[0])}`, lost.length]);
   }
@@ -42,7 +44,7 @@ function look() {
     const node = walk.currentNode; const text = node.data.trim(); const el = node.parentElement;
     if (text.length < 2 || !el || ['SCRIPT', 'STYLE', 'OPTION', 'NOSCRIPT'].includes(el.tagName) || !seen(el)) continue;
     const range = document.createRange(); range.selectNodeContents(node);
-    for (const r of range.getClientRects()) if (r.width > 5 && r.height > 5 && r.bottom > 0 && r.top < floor) words.push({ el, text: text.slice(0, 34), r });
+    for (const r of range.getClientRects()) if (r.width > 5 && r.height > 5 && r.bottom > 0 && r.top < floor && !rolled(el, r)) words.push({ el, text: text.slice(0, 34), r });
   }
   const still = document.createElement('style'); still.textContent = '* { pointer-events: auto !important; } .grain, .smog, canvas { pointer-events: none !important; }'; document.head.append(still);
   for (const { el, text, r } of words) {

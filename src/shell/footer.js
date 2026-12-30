@@ -12,6 +12,7 @@ import { buildStars, layer } from '../ui/city.js';
 import { here, linkTo, PLACES } from './places.js';
 import { seg } from './tools.js';
 
+const HOUSE = '<svg viewBox="0 0 24 24"><path d="M4 21V3.500h12V21M2 21h20M12.500 12.500h.010" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; // my own door is no stop of the line
 const out = (href, text) => `<li><a href="${href}">${text}</a></li>`;
 const PLATES = [
   ['Where the air comes from', `<ul>${out('https://open-meteo.com/', 'Weather data by Open-Meteo.com')}${out('https://atmosphere.copernicus.eu/', 'Air: CAMS ENSEMBLE, Copernicus')}${out('https://sensor.community/', 'Streets: Sensor.Community')}</ul>`],
@@ -28,20 +29,22 @@ export const lastStop = ({ joined = false } = {}) => `<div class="last${joined ?
     <div class="wrap last__wrap">
       <nav class="route6" aria-label="Every stop in the town"><ol>${PLACES.map((p) => `<li><a href="${linkTo(p.id)}"${p.id === here ? ' aria-current="page"' : ''}><i aria-hidden="true">${p.icon}</i><b>${p.name}</b></a></li>`).join('')}</ol></nav>
       <div class="shelter6">
-        <div class="shelter6__roof" aria-hidden="true"></div>
+        ${pic('st-shelter', 'shelter6__pic')}
         <div class="led6"><p class="led6__top"></p><p class="led6__big"></p><p class="led6__say"></p></div>
-        <div class="shelter6__glass" aria-hidden="true"></div>${pic('sq-bench', 'shelter6__bench')}<div class="shelter6__seat" data-me="seat"></div>
+        ${pic('st-bench', 'shelter6__bench')}<div class="shelter6__seat" data-me="seat"></div>
       </div>
+      ${pic('st-lamp', 'last__lamp')}<i class="last__glow" aria-hidden="true"></i>${pic('st-pile', 'last__pile')}
+      <div class="last__pole" aria-hidden="true">${pic('st-pole')}<i>${PLACES.find((p) => p.id === here)?.icon ?? HOUSE}</i></div>
       <div class="ticket8"><b>Did you just open a window?</b><div data-done></div></div>
-      <div class="last__wind">${pic('sq-mast')}<p></p></div>${pic('lamp', 'last__lamp')}${pic('sq-dog', 'last__dog')}
+      <div class="last__wind">${pic('st-board')}<p></p></div>${pic('st-mole', 'last__mole')}${pic('sq-dog', 'last__dog')}
     </div>
-    <div class="last__road" aria-hidden="true">${pic('tram', 'last__tram')}</div>
+    <div class="last__road" aria-hidden="true">${pic('st-lid', 'last__lid')}${pic('tram', 'last__tram')}</div>
     <div class="last__leaves" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
   </div>
   <div class="last__under">
-    <i class="main6" aria-hidden="true"></i>
-    <div class="wrap under6">${PLATES.map(([title, body]) => `<section class="plate6">${pic('tee', 'plate6__tee')}<i class="plate6__pipe" aria-hidden="true"></i><div><h3>${title}</h3>${body}</div></section>`).join('')}</div>
-    <div class="wrap under6__foot"><p>Ajar was made for HackTheCure 2026, Environmental Development.</p>${seg('unit6', 'Temperatures', [['c', '°C'], ['f', '°F']], isFahrenheit() ? 'f' : 'c')}</div>
+    ${pic('un-kerb', 'un7__kerb')}
+    <div class="un7__soil">${pic('un-soil', 'un7__back')}<i class="main6" aria-hidden="true"></i><div class="wrap under6">${PLATES.map(([title, body]) => `<section class="plate6"><div><h3>${title}</h3>${body}</div>${pic('tee', 'plate6__tee')}</section>`).join('')}</div></div>
+    <div class="un7__pipes">${pic('un-pipes', 'un7__back')}<i class="un7__flow" aria-hidden="true"></i><div class="wrap under6__foot"><p>Ajar was made for HackTheCure 2026, Environmental Development.</p>${seg('unit6', 'Temperatures', [['c', '°C'], ['f', '°F']], isFahrenheit() ? 'f' : 'c')}</div></div>
   </div>
 </div>`;
 
@@ -71,7 +74,7 @@ export function initLastStop() {
     $('.led6__say').textContent = next ? `${DO[next.position]}${next.position === 'burst' ? ', then shut' : `, until ${next.end}`}` : 'Keep the window shut today';
     root.style.setProperty('--gust', `${Math.min(26, Math.max(5, 34 / (h.wind + 0.8))).toFixed(1)}s`);
     root.classList.toggle('is-calm', h.wind < 0.6);
-    $('.last__wind p').textContent = isFahrenheit() ? `Wind ${Math.round(h.wind * 2.237)} mph` : `Wind ${Math.round(h.wind)} m/s`;
+    $('.last__wind p').innerHTML = `<span>Wind </span>${isFahrenheit() ? `${Math.round(h.wind * 2.237)} mph` : `${Math.round(h.wind)} m/s`}`;
   };
   subscribe((_, change) => { if (change !== 'hour' && change !== 'loading') show(); }); show();
 }

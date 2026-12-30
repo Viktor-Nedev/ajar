@@ -110,7 +110,7 @@ function drawHour() {
   const unix = Math.floor(Date.now() / 3.6e6) * 3600 + ahead * 3600; $('.atlas__night').setAttribute('d', nightPath(view, sunOver(unix + 1800)));
   $$('[data-dot]').forEach((g) => { const m = markOf(cityOf(g.dataset.dot)); const c = $('.dot5__c', g); c.setAttribute('r', m.r); c.style.fill = m.fill; g.classList.toggle('is-here', g.dataset.dot === chosen); });
   const input = $('#ahead'); input.max = hoursAhead; input.value = ahead; input.style.setProperty('--fill', `${(100 * ahead) / hoursAhead}%`);
-  const c = cityOf(chosen); const p = onView(c); const words = hourName(c.row.zone, c.row.t + (c.skip + ahead) * 3600); $('.atlas__when').textContent = `${words} in ${c.name}`; input.setAttribute('aria-valuetext', $('.atlas__when').textContent);
+  const c = cityOf(chosen); const p = onView(c); const words = hourName(c.row.zone, c.row.t + (c.skip + ahead) * 3600); $('.atlas__when').textContent = `${words} in ${c.name}`; if (p) $('.atlas__map').style.setProperty('--at', Math.min(100, Math.max(0, (200 * p[0]) / VIEWS[view].width - 50)).toFixed(1)); input.setAttribute('aria-valuetext', $('.atlas__when').textContent);
   $('.atlas__name').innerHTML = p ? `<text x="${p[0]}" y="${p[1] - 26 * (view === 'world' ? 0.8 : 1)}" text-anchor="middle" font-size="25" font-weight="850">${c.name}</text>` : '';
   drawCity();
 }

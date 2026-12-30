@@ -57,12 +57,12 @@ Every place has its own page. The way there is a flight over the painted map of 
 
 ## My door
 
-![A hall with a mirror, a key board and a doormat, and a person with curly hair in the mirror](docs/screens/door.jpg)
+![A hall with a teal front door, a doormat, and a golden mirror in which somebody with curly hair wears a green scarf](docs/screens/door.jpg)
 
 A plan is only worth something when somebody opens the window. So Ajar remembers, and gives a reason to come back.
 
 - **I did it.** A button at the end of every page. Each airing opens a small window in the calendar on the wall.
-- **A face of your own.** A wardrobe with people of every age, hair, headscarves, hearing aids and glasses, drawn by code. It stands on the map, flies with the pigeon and waits at the tram stop.
+- **A face of your own.** A wardrobe with people of every age, hair, headscarves, hearing aids and glasses. It is put together in the browser out of painted parts, 537,600 ways before the colours, and kept as twelve small numbers, never as a photo. It stands on the map, flies with the pigeon and waits at the tram stop.
 - **Pins** for the first airing, a week in a row, a safe nursery and more.
 - **One real day a day.** The game has a new city every midnight UTC, and a result to share without spoiling it.
 
@@ -128,7 +128,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 122 tests: physics, planner, data, languages, page, offline, diary, bell
+npm test          # 123 tests: physics, planner, data, languages, page, offline, diary, bell
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
@@ -142,7 +142,7 @@ src/i18n/     the card in twelve languages
 src/ui/       the building, floor by floor
 src/places/   home, nursery, school, pharmacy, square, door
 src/account/  diary of airings, pins, families and classes, the bell, the live town
-src/avatar/   the wardrobe and the drawn faces
+src/avatar/   the wardrobe, the rules of what lies over what, and the faces
 supabase/     tables, access rules, and the function that rings the bell
 src/shell/    the lift, the map of the town, the flights between the pages, the city field
 tools/        backtest, comparison with real homes, plans for 66 cities, the day of the game, screenshots,
@@ -163,7 +163,7 @@ browser. In a shared link the answers travel after the `#`, which browsers do no
 The list of the day and the faces on the map come from the database at Supabase, also for guests. It keeps nothing about a guest.
 Only for people who move in:
 
-- **It stores** a first name, a drawn face, the airings and the points of the day. An email only if somebody wants to open the door from another device.
+- **It stores** a first name, a painted face (twelve numbers), the airings and the points of the day. An email only if somebody wants to open the door from another device.
 - **Health answers never leave the browser** unless somebody presses "Carry my home to my other devices".
 - **Strangers** see a face and a nickname made of two ready words and a number. There is no free text between strangers, only six ready greetings.
 - **The bell** sends the hour and the room to the database, never the reason, and the message is encrypted for that one device.

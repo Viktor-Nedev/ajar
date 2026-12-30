@@ -1,5 +1,5 @@
 // The way to your own door on every page: your face in the lift and at the bottom of a phone, and the quiet work behind it.
-import { drawFace, drawSitting } from '../avatar/face.js';
+import { drawFace, drawSitting } from '../avatar/draw.js';
 import { pic } from '../ui/art.js';
 import { connected } from './config.js';
 import { me, onMe } from './me.js';
@@ -48,7 +48,7 @@ function initPins() {
     const fresh = award(earned({ nursery: recall('ajar:nursery:v1'), game: recall('ajar:game:v1'), daily: recall('ajar:daily:v1'), seen, myths: recall('ajar:myths:v1') }));
     if (!fresh.length) return;
     const pin = ALL_PINS.find((p) => p.id === fresh.at(-1)); document.querySelector('.won8')?.remove();
-    document.body.insertAdjacentHTML('beforeend', `<a class="won8" role="status" href="${DOOR}#windows"><i class="pin8">${pin.icon}</i><span><b>A new pin: ${pin.name}</b>${fresh.length > 1 ? `And ${fresh.length - 1} more. ` : ''}It waits behind your door.</span></a>`);
+    document.body.insertAdjacentHTML('beforeend', `<a class="won8" role="status" href="${DOOR}#windows">${pic(`pin-${pin.id}`, 'pin8')}<span><b>A new pin: ${pin.name}</b>${fresh.length > 1 ? `And ${fresh.length - 1} more. ` : ''}It waits behind your door.</span></a>`);
     const card = document.querySelector('.won8'); setTimeout(() => card.classList.add('is-gone'), 7000); setTimeout(() => card.remove(), 7600);
   };
   onLog(look); addEventListener('ajar-pins', look); setTimeout(look, 3500);

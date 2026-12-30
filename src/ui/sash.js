@@ -7,7 +7,7 @@ import { connected } from '../account/config.js';
 import { DOOR } from '../account/mine.js';
 import { me } from '../account/me.js';
 import { nickName } from '../account/nick.js';
-import { drawFace } from '../avatar/face.js';
+import { drawFace } from '../avatar/draw.js';
 import { cleanPlayed, nextAt, playedRow, squares, utcDay } from '../data/daily.js';
 import { toSeries } from '../data/openmeteo.js';
 import { DEFAULTS, loadSaved, planFor, SAVED_DAYS } from '../store.js';

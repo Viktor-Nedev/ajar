@@ -1,7 +1,7 @@
 // The live town: the faces of the people who are out in the street right now, standing in front of the house they are in.
 // Everybody may look. To be seen somebody has to step out, and can go back in at any time.
 import '../styles/street.css';
-import { drawFace } from '../avatar/face.js';
+import { drawFace } from '../avatar/draw.js';
 import { DOOR, here } from './mine.js';
 import { base } from './cloud.js';
 import { cleanCrowd, hears, HELLOS, HOUSES } from './crowd.js';

@@ -2,7 +2,7 @@
 // and the camera stops at the next door. The next page opens it. One click or key skips the flight.
 import { gsap } from 'gsap';
 import { art } from '../ui/art.js';
-import { drawFace } from '../avatar/face.js';
+import { drawFace } from '../avatar/draw.js';
 import { me } from '../account/me.js';
 import { holdScroll, reduced } from '../ui/motion.js';
 import { cover, openCover, rattle } from './covers.js';

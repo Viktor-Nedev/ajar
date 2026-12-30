@@ -31,7 +31,7 @@ There is no secret to copy. The word and the private key are made on the spot an
 
 | Table | What | Who can read it |
 |---|---|---|
-| `profiles` | first name, nickname, drawn face, pins | you; your family sees name and face, a class only the nickname and face |
+| `profiles` | first name, nickname, painted face (numbers), pins | you; your family sees name and face, a class only the nickname and face |
 | `homes` | rooms, answers, diary, but only after "Carry my home to my other devices" | you |
 | `groups`, `members` | families and classes | their members; the code only the owner |
 | `airings` | room, hour, kind of airing, CO₂ reading | you and the group it was made for |

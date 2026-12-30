@@ -1,15 +1,16 @@
 // The wardrobe next to the mirror: whatever is picked is tried on at once. Every little picture shows your own face with that one thing changed.
 import { art } from '../ui/art.js';
-import { anybody, cleanFace, DOORS, drawFace, PARTS } from './face.js';
+import { drawFace } from './draw.js';
+import { anybody, cleanFace, DOORS, PARTS } from './face.js';
 
 const at = (id) => PARTS.findIndex((p) => p.id === id);
 const TABS = [['Face', ['skin', 'face']], ['Hair', ['tint', 'hair']], ['Clothes', ['cloth', 'clothes']], ['Glasses', ['glasses']], ['Hats', ['hat']], ['Beard', ['beard']], ['More', ['ground', 'extra']], ['Door', ['door']]];
 const NAMES = {
-  face: ['Child', 'Teenager', 'Young', 'Grown up', 'Long face', 'Strong chin', 'Grandparent', 'Bushy brows'],
-  hair: ['None', 'Short', 'Parted', 'Quiff', 'Curls', 'Afro', 'Bob', 'Long and straight', 'Long and wavy', 'Ponytail', 'Bun', 'Plaits', 'Two puffs', 'Braids', 'On the sides'],
-  clothes: ['Jumper', 'Stripes', 'Shirt', 'Hoodie', 'Roll neck', 'Dungarees', 'Cardigan', 'Flowers', 'Jacket', 'White coat'],
-  glasses: ['None', 'Round', 'Square', 'Cat eye', 'Sunglasses'], hat: ['None', 'Woolly hat', 'Cap', 'Headscarf', 'Straw hat', 'Beret', 'Bike helmet', 'Turban'],
-  beard: ['None', 'Moustache', 'Stubble', 'Beard', 'Long beard'], extra: ['Nothing', 'Freckles', 'Earrings', 'Hearing aid', 'Headphones', 'Scarf', 'Flower'],
+  face: ['Child', 'Freckles', 'Young', 'Soft', 'Strong jaw', 'Laugh lines', 'Grandmother', 'Grandfather'],
+  hair: ['None', 'Side parting', 'Messy', 'Crop', 'Afro', 'Tight curls', 'Bob', 'Long and straight', 'Long and wavy', 'Plaits', 'Bun', 'Curly', 'Locs', 'Ponytail', 'Soft waves', 'On the sides'],
+  clothes: ['T-shirt', 'Hoodie', 'Shirt', 'Knitted jumper', 'Stripes', 'Dungarees', 'Blazer', 'White coat', 'Raincoat', 'Cardigan'],
+  glasses: ['None', 'Round', 'Square', 'Sunglasses'], hat: ['None', 'Woolly hat', 'Cap', 'Headscarf', 'Straw hat', 'Beret', 'Flat cap'],
+  beard: ['None', 'Moustache', 'Beard'], extra: ['Nothing', 'Flower', 'Scarf', 'Hearing aid', 'Headphones'],
 };
 const COLOURS = {
   skin: ['Skin 1, lightest', 'Skin 2', 'Skin 3', 'Skin 4', 'Skin 5', 'Skin 6', 'Skin 7', 'Skin 8, darkest'], tint: ['Black', 'Dark brown', 'Brown', 'Auburn', 'Ginger', 'Blond', 'Grey', 'White', 'Blue', 'Pink'],
@@ -22,7 +23,7 @@ export function openStudio(box, { get, set }) {
   const swatch = (id, v, on) => `<button type="button" class="dab7" data-part="${id}" data-v="${v}" aria-pressed="${on}" aria-label="${COLOURS[id][v]}" title="${COLOURS[id][v]}"><i style="background:${PARTS[at(id)].colours[v]}"></i></button>`;
   const look = (id, v, face, on) => {
     const name = id === 'door' ? DOORS[v][1] : NAMES[id][v];
-    const inside = id === 'door' ? `<img src="${art(`leaf-${DOORS[v][0]}`)}" alt="" />` : drawFace(face.map((x, i) => (i === at(id) ? v : x)));
+    const inside = id === 'door' ? `<img src="${art(`hall-${DOORS[v][0]}`)}" alt="" />` : drawFace(face.map((x, i) => (i === at(id) ? v : x)));
     return `<button type="button" class="try7${id === 'door' ? ' try7--door' : ''}" data-part="${id}" data-v="${v}" aria-pressed="${on}">${inside}<span>${name}</span></button>`;
   };
   const group = (id, face) => {
