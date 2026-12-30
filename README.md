@@ -69,8 +69,8 @@ A plan is only worth something when somebody opens the window. So Ajar remembers
 All of this lives in the browser and needs no server.
 
 **One click on "Move in"** makes the door a real one, kept in a database (Supabase). Then it opens from every device, and people can do it
-together: a family sees at once who has aired which room, a class shares its logbook, the game has a list of the day, and the faces of
-visitors stand in front of the houses. `node tools/check-base.mjs` sends a guest and two strangers to break into that database, and every
+together: a family sees at once who has aired which room and can ring the bell at grandmother's, a class shares its logbook, a phone rings at
+the right hour even with Ajar closed, the game has a list of the day, and the faces of visitors stand in front of the houses. `node tools/check-base.mjs` sends a guest and two strangers to break into that database, and every
 try has to fail. How to set up your own, with the bell on the phone and a stand-in to try it all without the internet:
 [docs/supabase.md](docs/supabase.md). Without a database these parts are hidden and nothing else is missing.
 

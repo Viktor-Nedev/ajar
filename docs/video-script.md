@@ -19,7 +19,7 @@ Shorter than three minutes. One idea, shown with a hand on the window. Speak cal
 
 Ends at about 2:50.
 
-When the database is connected, say this over the second half of 1:55 instead of the last sentence: "Share a door with your family, see who has aired, and ring
+Better over the second half of 1:55, instead of the last sentence: "Share a door with your family, see who has aired, and ring
 the bell at grandmother's." Show two browsers side by side.
 
 ## Before you upload

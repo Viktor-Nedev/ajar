@@ -4,5 +4,5 @@
 export const BASE = import.meta.env?.VITE_BASE_URL ?? 'https://zfxarwrgklnohjxflijd.supabase.co';
 export const PUBLIC_KEY = import.meta.env?.VITE_BASE_KEY ?? 'sb_publishable_k2tjIYkIT0TaB7c4u-9nZw_yhsj-VBt';
 /** The public half of the key that signs the bell. Without it the bell stays off. See docs/supabase.md. */
-export const PUSH_KEY = import.meta.env?.VITE_PUSH_KEY ?? '';
+export const PUSH_KEY = import.meta.env?.VITE_PUSH_KEY ?? 'BBnbJhHl583lw-K6e4iX_SKCPrXtb8tckmEUVf6ZaDCUDIjyrtIB3MyyUPFFKMOgITVdDSSb_VjaFKAtmhnEJc8';
 export const connected = Boolean(BASE && PUBLIC_KEY);
