@@ -57,7 +57,7 @@ const mine = (me, x) => x.user_id === me;
 const READ = { profiles: (me, x) => x.id === me, homes: mine, groups: (me, x) => inGroup(me, x.id), members: (me, x) => inGroup(me, x.group_id), airings: (me, x) => mine(me, x) || (x.group_id && inGroup(me, x.group_id)), pushes: mine, bells: mine, scores: mine };
 const day = () => now().slice(0, 10);
 const WRITE = {
-  profiles: (me, x) => x.id === me && x.name.length <= 24 && x.nick.length === 3 && x.avatar.length <= 16, homes: mine, pushes: mine,
+  profiles: (me, x) => x.id === me && x.name.length <= 24 && x.nick.length === 3 && x.avatar.length <= 16, homes: mine, pushes: (me, x) => mine(me, x) && /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*(push\.services\.mozilla|push\.apple|notify\.windows)\.com)\//.test(x.endpoint),
   airings: (me, x) => mine(me, x) && (!x.group_id || inGroup(me, x.group_id)) && Math.abs(Date.now() - Date.parse(x.at)) < 48 * HOUR && ['study', 'child', 'bedroom', 'kitchen', 'living', 'class'].includes(x.room) && ['burst', 'ajar', 'open', 'shut'].includes(x.what),
   scores: (me, x) => mine(me, x) && x.points >= 0 && x.points <= 130 && Math.abs(Date.parse(x.day) - Date.parse(day())) <= 24 * HOUR,
 };
@@ -82,7 +82,7 @@ const rpc = {
     t.members = t.members.filter((m) => m.group_id !== g || (who !== x.owner && m.user_id !== who)); if (who === x.owner) t.groups = t.groups.filter((y) => y.id !== g); return null;
   },
   people: (me, { g }) => { if (!inGroup(me, g)) return []; const x = t.groups.find((y) => y.id === g); return t.members.filter((m) => m.group_id === g).map((m) => t.profiles.find((p) => p.id === m.user_id)).filter(Boolean).map((p) => ({ id: p.id, name: x.kind === 'home' || p.id === me ? p.name : '', nick: p.nick, avatar: p.avatar, owner: x.owner === p.id })); },
-  set_bells: (me, { list }) => { t.bells = t.bells.filter((b) => b.user_id !== me || b.sent_at || ['ring', 'test'].includes(b.what)); const ok = list.filter((x) => Date.parse(x.at) > Date.now() - 6e4 && Date.parse(x.at) < Date.now() + 144 * HOUR); ok.forEach((x) => t.bells.push({ id: calls += 1, user_id: me, ...x, by_name: null, by_user: null, sent_at: null })); return ok.length; },
+  set_bells: (me, { list }) => { if (list.length > 80) raise('too many bells'); t.bells = t.bells.filter((b) => b.user_id !== me || b.sent_at || ['ring', 'test'].includes(b.what)); const ok = list.filter((x) => ['burst', 'ajar', 'open', 'shut', 'last'].includes(x.what) && Date.parse(x.at) > Date.now() - 6e4 && Date.parse(x.at) < Date.now() + 144 * HOUR); ok.forEach((x) => t.bells.push({ id: calls += 1, user_id: me, ...x, by_name: null, by_user: null, sent_at: null })); return ok.length; },
   ring: (me, { who, g }) => {
     if (!inGroup(me, g) || !inGroup(who, g) || who === me || t.groups.find((x) => x.id === g).kind !== 'home') raise('not allowed');
     if (t.bells.some((b) => b.user_id === who && b.by_user === me && Date.parse(b.at) > Date.now() - 6e5)) return false;
@@ -169,6 +169,7 @@ const server = createServer(async (request, response) => {
     let text = ''; for await (const x of request) text += x; const body = text ? JSON.parse(text) : {}; const me = tokens.get(headers.authorization?.replace('Bearer ', '')); const alive = users.has(me) ? me : null;
     const [, api, , name, fn] = url.pathname.split('/');
     if (url.pathname === '/__all') { answer(200, { ...t, users: users.size, calls, rung }); return; } // for the tests
+    if (url.pathname === '/auth/v1/settings') { answer(200, { external: { anonymous_users: true, email: true }, mailer_autoconfirm: true }); return; }
     if (api === 'auth') { const job = auth[`${method} ${name}`]; if (!job) throw new No(404, 'not_found', url.pathname); if (/user/.test(name) && !alive) throw new No(403, 'user_not_found', 'User from sub claim in JWT does not exist'); answer(200, job({ query: url.searchParams, body, me: alive })); return; }
     if (api === 'rest' && name === 'rpc') { if (!rpc[fn]) throw new No(404, 'PGRST202', `no function ${fn}`); if (!alive && !['ping', 'top_scores'].includes(fn)) throw NOT_FOR_YOU; answer(200, rpc[fn](alive, body)); return; }
     if (api === 'rest') { const out = table(name, { method, query: url.searchParams, me: alive, body, prefer: headers.prefer ?? '', single: /vnd.pgrst.object/.test(headers.accept) }); answer(method === 'GET' ? 200 : method === 'DELETE' ? 204 : 201, out); return; }

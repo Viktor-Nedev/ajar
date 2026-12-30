@@ -10,6 +10,8 @@ Ajar works without a server. With a free Supabase project it also gets doors tha
 4. **SQL Editor**: paste [`supabase/schema.sql`](../supabase/schema.sql) and press **Run**. The last line of the answer says `Ajar is ready`.
 5. **Settings → API Keys**: copy the **Project URL** and the **publishable** key into [`src/account/config.js`](../src/account/config.js). Both are public by design. What a browser may read is decided by the rules in the database.
 
+6. `node tools/check-base.mjs` tries to break in: a guest and two strangers against each other. It deletes everybody it creates.
+
 The **secret** key and the password of the database never go into the code, a chat or a commit.
 
 ## 2. The bell
