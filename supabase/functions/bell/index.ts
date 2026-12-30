@@ -1,6 +1,7 @@
 // Rings the phones whose time has come. The database calls it every minute, but only when there is something to ring
-// (supabase/bell.sql). Secrets: BELL_SECRET, PUSH_PUBLIC, PUSH_PRIVATE. See docs/supabase.md.
-import { push } from './push.js';
+// (supabase/bell.sql). It needs no settings: the keys live in the vault of the database. Opened in a browser it only tells the
+// public key, which belongs into src/account/config.js. See docs/supabase.md.
+import { freshKeys, push } from './push.js';
 import { messageFor } from './words.js';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
@@ -17,6 +18,14 @@ async function rpc(name: string, args = {}) {
   }
   throw new Error(`${name}: ${last}`);
 }
+type Vault = { secret: string, push: { publicKey: string, privateKey: string } };
+let known: Vault | null = null;
+/** The word of the clock and the signing keys. The very first call makes the keys. */
+async function vault() {
+  if (known) return known;
+  let all = await rpc('bell_keys'); if (!all.push) all = await rpc('bell_keys', { fresh: JSON.stringify(await freshKeys()) });
+  if (all.secret && all.push) known = all; return all as Vault;
+}
 /** Compared in equal time, so that nobody can feel their way to it. */
 async function same(a: string, b: string) {
   const [x, y] = await Promise.all([a, b].map(async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))));
@@ -24,8 +33,10 @@ async function same(a: string, b: string) {
 }
 
 Deno.serve(async (request: Request) => {
-  if (!env('BELL_SECRET') || !await same(request.headers.get('x-bell-secret') ?? '', env('BELL_SECRET'))) return new Response('Only the database rings here.', { status: 401 });
-  const keys = { publicKey: env('PUSH_PUBLIC'), privateKey: env('PUSH_PRIVATE'), contact: 'https://viktor-nedev.github.io/ajar/' };
+  const kept = await vault();
+  if (request.method === 'GET') return Response.json({ publicKey: kept.push.publicKey });
+  if (!kept.secret || !await same(request.headers.get('x-bell-secret') ?? '', kept.secret)) return new Response('Only the database rings here.', { status: 401 });
+  const keys = { ...kept.push, contact: 'https://viktor-nedev.github.io/ajar/' };
   const due = await rpc('take_bells'); const count: Record<string, number> = { sent: 0, gone: 0, failed: 0 };
   await Promise.all(due.flatMap((bell: any) => (bell.phones ?? []).map(async (phone: any) => {
     const how = await push(phone, messageFor(bell), keys).catch(() => 'failed'); count[how] += 1;

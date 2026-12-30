@@ -9,6 +9,12 @@ const CURVE = { namedCurve: 'P-256' };
 /** A private key as people keep it (32 bytes) needs the public one beside it before WebCrypto takes it. */
 const jwk = (publicKey, privateKey) => { const p = fromBase(publicKey); return { kty: 'EC', crv: 'P-256', x: toBase(p.slice(1, 33)), y: toBase(p.slice(33, 65)), ...(privateKey ? { d: privateKey } : {}) }; };
 
+/** The pair that signs everything the bell sends. The public half goes into the page, the private one never leaves the vault. */
+export async function freshKeys() {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', ...CURVE }, true, ['sign', 'verify']);
+  return { publicKey: toBase(await crypto.subtle.exportKey('raw', pair.publicKey)), privateKey: (await crypto.subtle.exportKey('jwk', pair.privateKey)).d };
+}
+
 async function stretch(secret, salt, info, bytes) {
   const key = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, bytes * 8));
