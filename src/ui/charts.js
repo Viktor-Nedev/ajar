@@ -2,7 +2,8 @@
 import { inUnit, isFahrenheit, unitName } from '../data/units.js';
 import { DAMP, LIMITS } from '../engine/constants.js';
 import { setHour, state } from '../store.js';
-import { pad, STATE_NAMES, stopTour } from './facade.js';
+import { pad, STATE_NAMES } from './facade.js';
+import { holdDay } from './flow.js';
 
 const TABS = [
   { id: 'pm25', name: 'Dust', unit: 'µg/m³', title: 'Fine dust (PM2.5)', line: LIMITS.pm25, lineName: 'WHO daily limit, 15', floor: 30, zero: true },
@@ -110,13 +111,13 @@ export function initCharts() {
     const follow = (event) => {
       const box = svg.getBoundingClientRect();
       const i = Math.round((((event.clientX - box.left) / box.width) * W - m.l) / (W - m.l - m.r) * 23);
-      stopTour(); setHour(Math.min(23, Math.max(0, i)));
+      holdDay(); setHour(Math.min(23, Math.max(0, i)));
     };
     svg.addEventListener('pointermove', follow); svg.addEventListener('pointerdown', follow);
     svg.addEventListener('keydown', (event) => {
       const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!move) return;
-      event.preventDefault(); stopTour(); setHour(Math.min(23, Math.max(0, state.hour + move)));
+      event.preventDefault(); holdDay(); setHour(Math.min(23, Math.max(0, state.hour + move)));
     });
     point();
   }

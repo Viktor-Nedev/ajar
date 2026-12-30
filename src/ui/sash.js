@@ -44,6 +44,7 @@ const BED = [775, 336, 366, 197];
 const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
   <defs>${tile('toy-paper', 'wall-child', 300)}${tile('toy-brick', 'tex-brick', 170)}${tile('toy-floor', 't-oak', 380, 137)}${tile('toy-cornice', 'cornice', 370, 52)}
     <radialGradient id="toy-lamp"><stop offset="0" stop-color="#ffdf94" stop-opacity=".95"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient>
+    <linearGradient id="toy-reveal" x1="0" y1="0" x2="1" y2="0"><stop offset=".55" stop-color="#cdb98f"/><stop offset="1" stop-color="#f1e5c8"/></linearGradient>
     <linearGradient id="toy-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2c10" stop-opacity=".34"/><stop offset=".14" stop-color="#4a2c10" stop-opacity="0"/><stop offset=".8" stop-color="#4a2c10" stop-opacity="0"/><stop offset="1" stop-color="#4a2c10" stop-opacity=".22"/></linearGradient>
   </defs>
   <!-- the room -->
@@ -56,6 +57,9 @@ const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMid
   ${piece('plant', 1132, 340, 112, 175)}${piece('bed-child', ...BED)}${quilt('quilt-child', BED, QUILTS.child)}${piece('nightstand', 690, 392, 80, 143)}
   <circle cx="730" cy="414" r="110" fill="url(#toy-lamp)" style="opacity:calc(var(--dark)*.8)"/>
   <!-- the wall in section and the frame -->
+  <!-- behind the cut: the far side of the opening, so that a shut window leaves no hole in the wall -->
+  <path d="M606 110h58v280h-58z" fill="url(#toy-reveal)"/><path d="M606 110h16v280h-16z" fill="url(#toy-brick)"/><path d="M606 110h16v280h-16z" fill="#fff0d0" opacity=".34"/><path d="M620 110h32v280h-32z" fill="#efe4c8"/><path d="M626 126h20v254h-20z" fill="#d9cba8"/><path d="M620 110v280M652 110v280M626 126h20v254h-20zM626 253h20" fill="none" stroke="#6d5a3a" stroke-width="1.500" opacity=".75"/>
+  <path d="M606 110h58v26h-58z" fill="#3b2208" opacity=".2"/>
   <path d="M606 0h58v112h-58zM606 388h58v172h-58z" fill="url(#toy-brick)"/><path d="M596 0h12v112h-12zM596 388h12v172h-12z" fill="#dbad5e"/><path d="M658 52h9v60h-9zM658 388h9v116h-9z" fill="#efe2c4"/>
   <path d="M596 0v112h12M596 560V388h12M608 0v112M608 388v172M658 52v60M658 388v116" fill="none" stroke="#3b2a20" stroke-width="1.500" opacity=".55"/>
   <g fill="#efe4c8" stroke="#6d5a3a" stroke-width="1.500"><path d="M578 380h62v12h-62z"/><path d="M634 382h58v10h-58z"/><path d="M618 100h36v32h-36zM618 370h36v14h-36z"/></g>

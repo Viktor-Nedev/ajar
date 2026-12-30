@@ -86,7 +86,7 @@ export function initDoors() {
     }
   };
   const duo = initDuo();
-  onceVisible(box, () => { work(); duo(); subscribe((_, change) => { if (change === 'day') { work(); duo(); } else if (change === 'plan') duo('you'); }); }, '300px 0px');
+  onceVisible(box, () => { if (state.series) { work(); duo(); } subscribe((_, change) => { if (change === 'day') { work(); duo(); } else if (change === 'plan') duo('you'); }); }, '300px 0px');
   subscribe((_, change) => { if (change === 'plan' || change === 'day') mark(); });
   if (state.plan) mark();
 }

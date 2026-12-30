@@ -1,0 +1,159 @@
+/* ---------- 2: your room ---------- */
+/* The floor is one bedroom. Whoever sleeps here hangs on the wall, the questions are the drawers of the chest in front, the plan lies on the boards. */
+.floor--flat { padding-bottom: 0; background: linear-gradient(rgb(242 233 212 / 0.8), rgb(242 233 212 / 0.8)), url('../art/wall-child.webp') 0 0 / 520px, #efe6d0; --room: min(100% - 190px, 2320px); }
+.floor--flat .head { margin-bottom: clamp(24px, 2.6vw, 40px); } .floor--flat .head h2 { max-width: none; }
+.floor--flat .skirt { display: none; }
+.bedroom { position: relative; display: block; padding-bottom: 40px; background: linear-gradient(transparent 70%, rgb(38 18 6 / 0.3)), url('../art/t-oak.webp') 30% 0 / 800px; }
+.bedroom__wall { position: relative; --floor: 132px; --tall: 756px; height: var(--tall); }
+/* The boards in front of the wall get dark together with the room. */
+.bedroom { overflow: clip; } .bedroom__wall::after { content: ''; position: absolute; inset: 100% 0 auto; height: 640px; pointer-events: none; opacity: 0; transition: opacity 0.5s; background: linear-gradient(#0e1738 55%, rgb(14 23 56 / 0.35)); mix-blend-mode: multiply; } .bedroom[data-light='dark'] .bedroom__wall::after { opacity: 0.62; } .bedroom[data-light='lamp'] .bedroom__wall::after { opacity: 0.22; }
+.bedroom__in, .room__in { position: absolute; left: 50%; translate: -50% 0; width: var(--room); top: 0; bottom: 0; }
+.bedroom__in { pointer-events: none; } .bedroom__in > * { pointer-events: auto; }
+.bedroom__rail { position: absolute; inset: 0 0 auto; height: 20px; z-index: 2; background: linear-gradient(#fffaf0 0 3px, #f3e8ce 3px 9px, #cdb98f 9px 11px, #efe3c6 11px 16px, #a98a55 16px); box-shadow: 0 6px 9px rgb(40 12 4 / 0.36); }
+
+/* One hour = one little window. The same picture in the chest, in the steps and over the habits. */
+.mw { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.22; background: var(--lamp); border: 2px solid #fbf2dc; box-shadow: 0 0 0 1.5px var(--ink); border-radius: 2px; overflow: hidden; --pane: #a9cede; }
+.mw::before, .mw::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(#fbf2dc, #fbf2dc) 0 50% / 100% 2px no-repeat, linear-gradient(135deg, rgb(255 255 255 / 0.55) 0 28%, transparent 28%), var(--pane); transition: scale 0.6s var(--out); }
+.mw::before { left: 0; border-right: 1px solid #fbf2dc; transform-origin: 0 50%; } .mw::after { right: 0; border-left: 1px solid #fbf2dc; transform-origin: 100% 50%; }
+.mw[data-state='ajar']::after { scale: 0.5 1; } .mw[data-state='open']::before, .mw[data-state='open']::after, .mw[data-state='burst']::before, .mw[data-state='burst']::after, .mw[data-state='plan']::before { scale: 0.2 1; } .mw[data-state='plan']::after { scale: 0.5 1; }
+.mw[data-state='burst'] { background: repeating-linear-gradient(-45deg, var(--lamp) 0 5px, #fff3cf 5px 9px); }
+.is-dark .mw { --pane: #3b4a78; }
+
+/* ---- the wall ---- */
+.room { position: absolute; inset: 0; overflow: hidden; --win: 236px; background: linear-gradient(rgb(247 220 192 / 0.2), rgb(247 220 192 / 0.2)), url('../art/wall-room.webp') 50% 0 / 380px; }
+.room img { display: block; position: absolute; height: auto; }
+.room__floor { position: absolute; inset: auto 0 0; height: var(--floor); background: linear-gradient(rgb(59 34 8 / 0.34), transparent 12px), url('../art/t-oak.webp') 0 0 / 640px; }
+.room__floor::before { content: ''; position: absolute; inset: auto 0 100%; height: 108px; background: linear-gradient(#fbf4e2 0 4px, #d9c49c 4px 12px, #a98a55 12px 14px, #f1e6cc 14px 90px, #a98a55 90px 91px, #e4d7b9 91px); }
+.room__rafters { position: absolute; inset: 0 0 auto; height: 74px; opacity: 0; transition: opacity 0.5s; background: repeating-linear-gradient(90deg, #6a4524 0 6px, #8b5e34 6px 34px, #5a391c 34px 42px, transparent 42px 190px); } [data-level='top'] .room__rafters { opacity: 1; }
+[data-size='small'] .room { --win: 182px; } [data-size='large'] .room { --win: 292px; }
+.room__window { position: absolute; left: 41%; top: 98px; width: var(--win); translate: -50% 0; --u: calc(var(--win) * 0.07); transition: width 0.5s var(--out); }
+.room__window .win { cursor: default; aspect-ratio: 1 / 1.3; --i: 0; } .room__window .win::before { filter: none; }
+.room__window .win__leaf, .room__window .win[data-light='day'] .win__leaf { background: linear-gradient(118deg, rgb(255 255 255 / 0.42) 0 16%, rgb(190 226 240 / 0.12) 16% 46%, rgb(255 255 255 / 0.3) 46% 56%, rgb(150 198 220 / 0.1) 56%); }
+.room__window .win__sill { left: 50%; bottom: calc(var(--u) * -5.6); width: 152%; translate: -50% 0; }
+.room__sky { position: absolute; inset: 0; background: #a9ccdf; overflow: hidden; } .room__sky .air { background-size: cover; }
+/* From the ground you see the doors across the street, from under the roof only roofs and hills. */
+.room__sky .layer { transition: opacity 0.4s; } .room__sky .layer img { position: static; } .room__sky .layer .layer__lit { position: absolute; }
+.room__sky .layer--far { left: -80%; width: 300%; --sink: 22%; } .room__sky .layer--mid { left: -112%; width: 330%; --sink: -3%; } .room__sky .layer--near { left: -260%; width: 620%; --sink: -4%; translate: none; opacity: 0; }
+[data-level='ground'] .room__sky .layer--near { opacity: 1; } [data-level='ground'] .room__sky .layer--mid { opacity: 0; } [data-level='top'] .room__sky .layer--mid { --sink: -34%; } [data-level='top'] .room__sky .layer--far { --sink: 4%; }
+.room__sky .puff { display: none; }
+.room__haze { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 10%, var(--haze)); opacity: calc(var(--smoke) * 0.7); }
+.room .room__heat { left: 41%; bottom: calc(var(--floor) - 24px); width: 250px; translate: -50% 0; }
+.room .room__coats { left: 90%; top: 216px; width: 208px; transition: opacity 0.5s; } .is-empty .room__coats { opacity: 0; }
+.room .room__rug { left: 53%; bottom: 8px; width: 760px; height: 116px; }
+.room .room__plant { left: 84%; bottom: calc(var(--floor) - 74px); width: 178px; }
+.room__bed { position: absolute; left: 53.5%; bottom: 32px; width: 640px; } .room__bed img { width: 100%; left: 0; bottom: 0; opacity: 0; transition: opacity 0.4s; }
+.is-empty .room__bed > .is-empty, .is-awake .room__bed > .is-awake, .is-asleep .room__bed > .is-asleep { opacity: 1; } [data-child='1'] .room:is(.is-awake, .is-asleep) .room__bed > :is(.is-awake, .is-asleep) { opacity: 0; } [data-child='1'] .room:is(.is-awake, .is-asleep) .room__bed > .is-child { opacity: 1; } .room__bed > .is-child { width: 92%; }
+.room__night6 { position: absolute; left: 48%; bottom: 56px; width: 142px; height: 252px; } .room__night6 img { left: 0; bottom: 0; width: 100%; } .room__lamp { position: absolute; left: 50%; top: 22%; width: 620px; height: 620px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 232 170 / 0.75), rgb(255 214 130 / 0.3) 40%, transparent); opacity: 0; transition: opacity 0.5s; z-index: 1; } .room[data-light='lamp'] .room__lamp { opacity: 1; }
+.room .room__try { opacity: 0; transition: opacity 0.4s; } .room .room__try.is-on { opacity: 1; } .room .room__try--laundry { left: 30.5%; bottom: 26px; width: 256px; } .room .room__try--cleaner { left: 45.2%; bottom: 40px; width: 104px; } .room .room__night6 .room__try--candles { left: -4px; bottom: 116px; width: 58px; }
+.room__clock { position: absolute; left: 91.6%; top: 64px; width: 92px; height: 92px; } .room__hand { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.5s var(--out); }
+/* The sun comes in when the window looks its way. */
+.room__sun { position: absolute; left: calc(41% - var(--win) * 0.42); bottom: 6px; width: calc(var(--win) * 1.7); height: calc(var(--floor) - 14px); opacity: 0; transition: opacity 0.6s; transform: skewX(-38deg); transform-origin: 0 100%; background: linear-gradient(90deg, transparent 0 1%, rgb(255 236 170 / 0.72) 1% 47%, transparent 47% 53%, rgb(255 236 170 / 0.72) 53% 99%, transparent 99%); mix-blend-mode: screen; }
+.room__night, .room__air { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.5s; }
+.room__night { background: #0e1738; opacity: 0; mix-blend-mode: multiply; } .room[data-light='dark'] .room__night { opacity: 0.62; } .room[data-light='lamp'] .room__night { opacity: 0.22; }
+.room__air { background: radial-gradient(circle at 20% 30%, #7d5e50, transparent 60%), radial-gradient(circle at 80% 70%, #7d5e50, transparent 60%), #8d6d5d; opacity: 0; mask: linear-gradient(#000 78%, transparent); }
+
+/* ---- the portraits ---- */
+.faces { position: absolute; left: 0; top: 58px; width: 33%; max-width: 700px; border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 16px; }
+.faces legend { float: left; } .faces legend { display: grid; place-content: center; width: 100%; min-height: 158px; padding: 14px 12px; background: url('../art/t-paper.webp') center / 460px; color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 9px 12px rgb(40 12 4 / 0.36); rotate: -2deg; font: 900 2.05rem/0.96 var(--sign); text-align: center; }
+.face3 { position: relative; display: grid; justify-items: center; align-content: start; gap: 9px; cursor: pointer; text-align: center; }
+.face3 input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.face3__frame { position: relative; display: block; width: 100%; max-width: 142px; aspect-ratio: 1; padding: 9px; border-radius: 4px; background: linear-gradient(135deg, rgb(255 236 200 / 0.4), transparent 40%, rgb(40 18 4 / 0.36)), url('../art/t-oak.webp') 0 0 / 260px; box-shadow: 0 0 0 1.5px #3b2208, 0 10px 12px rgb(40 12 4 / 0.42); transition: translate 0.3s var(--out), box-shadow 0.2s; }
+.face3__frame::before { content: ''; position: absolute; left: 50%; top: -15px; width: 44px; height: 16px; translate: -50% 0; background: linear-gradient(to top right, transparent 47%, #f3e3c2 47% 53%, transparent 53%) 0 0 / 50% 100% no-repeat, linear-gradient(to bottom right, transparent 47%, #f3e3c2 47% 53%, transparent 53%) 100% 0 / 50% 100% no-repeat; }
+.face3__frame > span { display: block; width: 100%; height: 100%; overflow: hidden; background: #d8e4e2; box-shadow: inset 0 0 0 1.5px #3b2208, inset 0 3px 6px rgb(0 0 0 / 0.4); }
+.face3__frame > span img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.face3--baby .face3__frame > span img { width: 80%; height: auto; margin: 4% auto 0; } .face3--heart span img { object-position: 60% 0; } .face3--older .face3__frame > span { background: #e6dcc2; } .face3--heart .face3__frame > span { background: #cfd9e6; } .face3--pregnant .face3__frame > span { background: #ead9c9; } .face3--baby .face3__frame > span { background: #dfe6d2; } .face3--hayfever .face3__frame > span { background: #cfe3ea; }
+.face3--anyone .face3__frame { background: none; box-shadow: none; padding: 0; filter: drop-shadow(0 8px 8px rgb(40 12 4 / 0.42)); } .face3--anyone .face3__frame > img { position: absolute; inset: 0; margin: auto; width: 74%; height: 100%; object-fit: contain; } .face3--anyone .face3__me { position: absolute; left: 50%; top: 50%; width: 52%; height: 76%; translate: -50% -50%; border-radius: 50%; background: #cfe0e6; box-shadow: none; } .face3__me svg { display: block; position: absolute; left: 50%; bottom: 0; width: 132%; height: auto; translate: -50% 0; }
+.face3__name { position: relative; z-index: 1; padding: 4px 9px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); font: 750 1.02rem/1.08 var(--label); }
+.face3:hover .face3__frame { translate: 0 -3px; }
+.face3 input:checked ~ .face3__frame { box-shadow: 0 0 0 4px var(--lamp), 0 0 0 6px var(--ink), 0 0 46px 16px rgb(255 206 120 / 0.62); } .face3--anyone input:checked ~ .face3__frame { box-shadow: none; filter: drop-shadow(0 0 5px var(--lamp)) drop-shadow(0 0 18px rgb(255 206 120 / 0.95)); }
+.face3 input:checked ~ .face3__name { background: var(--lamp); }
+.face3 input:focus-visible ~ .face3__name { outline: 3px solid var(--paper); outline-offset: 3px; }
+
+/* ---- the weather station over the bed ---- */
+.room__read { position: absolute; left: 53.5%; top: 58px; display: flex; gap: 6px; padding: 14px 18px 13px; border-radius: 9px; background: linear-gradient(160deg, rgb(255 236 200 / 0.3), transparent 40%, rgb(40 18 4 / 0.42)), url('../art/t-oak.webp') 0 0 / 520px; box-shadow: 0 0 0 2px #3b2208, inset 0 0 0 3px rgb(255 232 190 / 0.22), 0 14px 18px rgb(40 12 4 / 0.42); }
+.room__read > div { width: 138px; display: grid; justify-items: center; text-align: center; } .room__read > div[hidden] { display: none; }
+.dial6 { position: relative; display: block; width: 96px; height: 96px; } .dial6 img { position: absolute; } .dial6 img:first-child { inset: 0; width: 100%; height: 100%; } .dial6 img + img { left: 50%; top: 50%; height: 39%; width: auto; translate: -50% -89.8%; transform-origin: 50% 89.8%; rotate: var(--a, 0deg); transition: rotate 0.8s var(--swing); }
+.room__read dt { margin-top: 8px; font: 800 1.12rem/1 var(--label); color: #fff6df; text-shadow: 0 1px 2px #2a1404, 0 0 5px rgb(42 20 4 / 0.8); }
+.room__read dd { margin-top: 6px; width: 100%; padding: 5px 4px 2px; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); white-space: nowrap; } .room__read b { font: 900 1.95rem/0.9 var(--sign); font-variant-numeric: tabular-nums; } .room__read small { font: 650 0.92rem/1 var(--label); color: var(--ink-2); }
+.room__read .is-over dd { background: var(--lamp); } .room__read .is-over small { color: var(--ink); }
+
+/* ---- the chest of drawers ---- */
+.chest { position: relative; z-index: 2; width: var(--room); margin: -46px auto 0; }
+.chest__body { position: relative; border-radius: 0 0 8px 8px; padding: 0 clamp(14px, 1.6vw, 26px) 14px; background: linear-gradient(90deg, rgb(40 18 4 / 0.4), transparent 3% 97%, rgb(40 18 4 / 0.44)), linear-gradient(rgb(60 30 8 / 0.32), rgb(60 30 8 / 0.18)), url('../art/t-oak.webp') 0 0 / 760px; box-shadow: 0 0 0 2.5px #2f1a08, 0 34px 34px rgb(20 8 2 / 0.5); }
+.chest__legs { position: absolute; z-index: -1; left: 26px; right: 26px; top: 100%; height: 26px; background: linear-gradient(90deg, #4a2c12 0 46px, transparent 46px calc(100% - 46px), #4a2c12 calc(100% - 46px)); }
+/* What if: little things that stand on top, each with its name on the edge of the board. */
+.whatif { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(280px, 26%); gap: 0 18px; align-items: end; padding: 0 26px 0; }
+.whatif::before { content: ''; position: absolute; z-index: -1; left: -14px; right: -14px; bottom: 0; height: 66px; border-radius: 7px 7px 3px 3px; background: linear-gradient(rgb(255 236 200 / 0.55) 0 3px, transparent 3px 14px, rgb(40 18 4 / 0.36) 14px 16px, transparent 16px), url('../art/t-oak.webp') 0 30% / 820px; box-shadow: 0 0 0 2.5px #2f1a08, 0 8px 10px rgb(20 8 2 / 0.36); }
+.whatif h3 { align-self: end; margin-bottom: 9px; padding: 9px 16px 7px; background: url('../art/t-paper.webp') center / 460px; color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 6px 8px rgb(20 8 2 / 0.4); font-size: 2.1rem; rotate: -1.5deg; } .whatif h3::after { content: '…'; }
+.whatif__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.whatif button { position: relative; display: grid; justify-items: center; align-items: end; grid-template-rows: 112px auto; gap: 0; border: 0; background: none; color: var(--ink); padding: 0 0 11px; font: 750 1.12rem/1.05 var(--label); }
+.whatif button img { height: 112px; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 7px 4px rgb(20 8 2 / 0.45)); transition: translate 0.35s var(--swing), filter 0.3s; transform-origin: 50% 100%; } .whatif button [src*='in-man'] { height: 104px; }
+.whatif button span { margin-top: 11px; padding: 7px 12px 5px; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); white-space: nowrap; }
+.whatif button:hover img { translate: 0 -7px; } .whatif button[aria-pressed='true'] span { background: var(--lamp); box-shadow: 0 0 0 2.5px var(--ink); } .whatif button[aria-pressed='true'] img { filter: drop-shadow(0 0 5px rgb(255 226 150)) drop-shadow(0 0 20px rgb(255 206 120 / 0.9)); }
+.whatif__say { align-self: end; margin-bottom: 9px; padding: 12px 16px 11px; background: url('../art/t-paper.webp') center / 460px; color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 6px 8px rgb(20 8 2 / 0.4); font-size: 1.08rem; line-height: 1.32; rotate: 0.8deg; } .whatif__say b { font-weight: 800; }
+/* The day, let into the top of the chest */
+.chest__hours { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; align-items: center; margin: 0 calc(clamp(14px, 1.6vw, 26px) * -1); padding: 14px clamp(14px, 1.6vw, 26px) 9px; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 9px), #16213a; }
+.chest__now { color: #fff; } .chest__now b { display: block; font: 900 2.5rem/0.9 var(--sign); font-variant-numeric: tabular-nums; color: var(--lamp); } .chest__now span { display: block; margin-top: 3px; font: 750 1.14rem/1.1 var(--label); white-space: nowrap; }
+.room__strip { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 9px; }
+.room__strip button { position: relative; border: 0; padding: 0; background: none; color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 6px; min-width: 0; } .room__strip .mw { width: 100%; max-width: 46px; transition: translate 0.25s var(--out); }
+.room__strip button:hover .mw { translate: 0 -3px; } .room__strip button[aria-pressed='true'] .mw { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px var(--lamp); }
+.room__strip span { font: 700 0.98rem/1 var(--label); height: 1em; font-variant-numeric: tabular-nums; }
+/* The drawers */
+.chest__drawers { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1.34fr); gap: 13px; padding-top: 15px; }
+.drawer { position: relative; display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 0 13px; align-items: center; padding: 15px 15px 16px 13px; border-radius: 6px; background: linear-gradient(rgb(255 240 212 / 0.42), rgb(255 226 180 / 0.16) 60%, rgb(60 30 8 / 0.12)), url('../art/t-oak.webp') 0 40% / 640px; box-shadow: 0 0 0 2px #3b2208, inset 0 0 0 2px rgb(255 240 212 / 0.36), inset 0 -5px 7px rgb(60 30 8 / 0.28), 0 4px 0 2px rgb(30 14 4 / 0.36); }
+.drawer__sign img, .drawer__sign svg { display: block; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 4px 3px rgb(40 18 4 / 0.45)); } .drawer__needle { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.7s var(--swing); } [data-facing='east'] .drawer__needle { transform: rotate(90deg); } [data-facing='south'] .drawer__needle { transform: rotate(180deg); } [data-facing='west'] .drawer__needle { transform: rotate(270deg); }
+.drawer .field > span, .drawer .field > legend { font-weight: 800; margin-bottom: 7px; } .drawer .seg span { padding: 2px 6px; } .drawer .pair { gap: 9px; }
+.away3 { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 11px; align-items: end; } .away3 .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .away3 .pair[hidden] { display: grid; visibility: hidden; }
+.drawer--more { grid-column: 1 / -1; display: flex; justify-content: center; padding: 2px 16px; background: none; box-shadow: none; } .drawer--more .check, .chest .more > summary { color: #fff8e8; text-shadow: 0 1px 2px #2a1404, 0 0 5px rgb(42 20 4 / 0.8); }
+.chest .drawer--more { justify-content: flex-start; } .chest .more { border: 0; padding: 0; } .chest .more[open] { display: block; } .chest .more > summary { position: relative; width: max-content; margin: -46px 16px 0 auto; padding: 0 4px; } .chest .more > summary::before { border-color: #fff8e8; }
+.more__in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; align-items: end; margin-top: 8px; padding: 18px 20px 20px; border-radius: 6px; background: url('../art/t-paper.webp') center / 460px; box-shadow: 0 0 0 2px var(--ink), inset 0 6px 9px rgb(60 30 8 / 0.22); }
+
+/* ---- the plan, spread out on the floor ---- */
+.planned { position: relative; margin-top: -1px; padding: 92px 0 clamp(64px, 6vw, 104px); background: linear-gradient(rgb(20 8 2 / 0.5), rgb(38 18 6 / 0.3) 150px, rgb(38 18 6 / 0.34)), url('../art/t-oak.webp') 50% 0 / 980px; }
+.planned::before { content: ''; position: absolute; left: 50%; translate: -50% 0; top: 56px; bottom: 34px; width: min(100% - 60px, var(--wrap) + 150px); border-radius: 26px; background: #1c2f5e; box-shadow: inset 0 0 0 12px #16264e, inset 0 0 0 15px #d9b25c, inset 0 0 0 26px #1c2f5e, inset 0 0 0 28px rgb(217 178 92 / 0.55), 0 12px 22px rgb(20 8 2 / 0.5); }
+.alerts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 38px; } .alerts:empty { display: none; }
+.alert { position: relative; padding: 22px 22px 16px; background: linear-gradient(rgb(255 238 178 / 0.75), rgb(255 238 178 / 0.75)), url('../art/t-paper.webp') center / 460px; color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 12px 16px rgb(8 12 30 / 0.45); } .alert:nth-child(odd) { rotate: -0.5deg; } .alert:nth-child(even) { rotate: 0.6deg; }
+.alert::after { content: ''; position: absolute; left: 50%; top: -13px; width: 96px; height: 28px; translate: -50% 0; background: url('../art/tape.webp') center / 100% 100% no-repeat; }
+.alert--danger { background: #9c2f1c; color: #fff; padding-top: 32px; } .alert--danger::before { content: ''; position: absolute; inset: 0 0 auto; height: 12px; background: repeating-linear-gradient(-45deg, var(--lamp) 0 14px, var(--ink) 14px 28px); }
+.alert p { margin-top: 6px; font-size: 1.08rem; line-height: 1.38; }
+.result { position: relative; display: grid; grid-template-columns: minmax(300px, 0.84fr) minmax(0, 1fr); gap: 44px clamp(24px, 2.6vw, 44px); align-items: start; } .result__plan, .result__chart, .versus { min-width: 0; } .versus { grid-column: 1 / -1; }
+.result__plan, .versus, .floor--flat .chart { position: relative; background: url('../art/t-paper.webp') center / 460px, var(--paper); border-radius: 3px; box-shadow: 0 0 0 2px var(--ink), 0 18px 24px rgb(8 12 30 / 0.5); }
+.result__plan { padding: 26px 24px 22px; rotate: -0.45deg; } .result__plan::before { content: ''; position: absolute; left: 30px; top: -22px; width: 48px; height: 50px; background: url('../art/clip.webp') center / contain no-repeat; rotate: -42deg; }
+.result h3 { font-size: clamp(2rem, 3vw, 2.7rem); } .result__plan h3 { padding-left: 62px; } .result__when { font: 700 1.15rem/1.2 var(--label); display: block; margin-top: 6px; letter-spacing: 0; }
+.steps { margin-top: 16px; border-top: 2px solid var(--ink); } .steps li { border-bottom: 1.5px solid rgb(30 79 163 / 0.3); }
+.steps button { width: 100%; border: 0; background: none; color: inherit; text-align: left; padding: 13px 10px 12px; display: grid; grid-template-columns: 44px 6.1rem 1fr; gap: 16px; align-items: start; transition: background-color 0.2s; } .steps .mw { width: 40px; margin: 2px; }
+.steps button:hover { background: rgb(30 79 163 / 0.08); } .steps button[aria-pressed='true'] { background: linear-gradient(100deg, rgb(255 196 92 / 0.2), rgb(255 196 92 / 0.62) 4% 96%, rgb(255 196 92 / 0.24)); }
+.steps__time { font: 850 1.5rem/1.02 var(--sign); font-variant-numeric: tabular-nums; } .steps__what b { font: 850 1.5rem/1 var(--sign); display: block; } .steps__what span { display: block; margin-top: 5px; font-size: 1.04rem; line-height: 1.36; }
+.aired { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 20px 0 0; padding: 13px 58px 13px 18px; border-radius: 4px; background: #e6eefb; box-shadow: 0 0 0 1.5px var(--ink); } .aired[hidden] { display: none; } .aired > b { font: 850 1.45rem/1 var(--sign); } .aired .done8 svg { color: var(--shutter); }
+.aired__close { position: absolute; right: 7px; top: 7px; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: none; color: var(--ink); } .aired__close:hover { background: rgb(22 33 58 / 0.12); } .aired__close svg { display: block; width: 100%; }
+/* The chart is a sheet with tabs along its top edge */
+.floor--flat .tabs { position: relative; z-index: 1; gap: 5px; padding: 0 14px; margin-bottom: -2px; } .floor--flat .tabs button { border-radius: 9px 9px 0 0; border: 2px solid var(--ink); border-bottom-width: 2px; background: #d9cfb6; color: var(--ink); } .floor--flat .tabs button:hover { background: #efe6cf; } .floor--flat .tabs button[aria-selected='true'] { background: #f8f3e6; border-bottom-color: #f8f3e6; }
+.floor--flat .chart { margin-top: 0; }
+.versus { padding: 24px 26px 16px; rotate: 0.25deg; } .versus table { min-width: 560px; } .versus caption { text-align: left; font: 850 1.9rem/1 var(--sign); padding: 0 0 14px; }
+.versus thead th { vertical-align: bottom; } .versus thead .mw { width: 52px; margin: 2px 0 9px 2px; } .versus td { font: 800 1.6rem/1 var(--sign); vertical-align: middle; } .versus tbody th { vertical-align: middle; } .versus td:nth-child(2), .versus thead th:nth-child(2) { background: rgb(255 196 92 / 0.46); }
+
+/* Not wide enough for portraits next to the window: they hang above it in one row. */
+@media (min-width: 861px) and (max-width: 1500px) {
+  .bedroom__wall { --tall: 900px; } .faces { width: 100%; max-width: none; top: 48px; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; } .faces legend { min-height: 128px; font-size: 1.75rem; padding: 10px 8px; }
+  .room__window { left: 17%; top: 304px; } .room .room__heat { left: 17%; } .room__sun { left: calc(17% - var(--win) * 0.42); } .room__night6 { left: 31%; } .room__bed { left: 38.5%; width: min(56%, 640px); } .room .room__rug { left: 36%; width: 62%; } .room .room__plant { left: 87%; } .room .room__coats { display: none; } .room__clock { left: 31.5%; top: 306px; }
+  .room .room__try--laundry { left: 2%; } .room .room__try--cleaner { left: 25%; } .room__read { left: auto; right: 0; top: 268px; padding: 11px 12px 10px; } .room__read > div { width: 118px; } .dial6 { width: 72px; height: 72px; }
+  [data-size='large'] .room { --win: 262px; }
+  .chest__drawers { grid-template-columns: repeat(6, minmax(0, 1fr)); } .drawer { grid-column: span 2; } .drawer--facing, .drawer--away { grid-column: span 3; } .drawer--more { grid-column: 1 / -1; }
+  .whatif { grid-template-columns: auto minmax(0, 1fr); } .whatif__say { grid-column: 1 / -1; grid-row: 1; justify-self: end; max-width: 60ch; margin-bottom: 14px; } .whatif button span { white-space: normal; min-height: 2.5em; display: grid; place-items: center; }
+  .chest { margin-top: -30px; } .more__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 861px) and (max-width: 1100px) { .chart__tip { top: 98px; } .chest__hours { grid-template-columns: minmax(0, 1fr); gap: 10px; } .chest__now { display: flex; align-items: baseline; gap: 12px; } .room__read > div { width: 104px; } .room__strip { gap: 6px; } }
+@media (max-width: 860px) {
+  .floor--flat { --room: calc(100% - 2 * var(--gutter)); }
+  .bedroom__wall { height: auto; --floor: 84px; --tall: 0px; display: flow-root; padding-bottom: 372px; } .bedroom__in { position: relative; left: auto; translate: none; margin: 0 auto; } .room { --win: 128px; background-size: auto, 260px; } [data-size='small'] .room { --win: 104px; } [data-size='large'] .room { --win: 150px; } .room__floor::before { height: 74px; background: linear-gradient(#fbf4e2 0 3px, #d9c49c 3px 9px, #a98a55 9px 11px, #f1e6cc 11px 60px, #a98a55 60px 61px, #e4d7b9 61px); }
+  .faces { position: static; width: auto; max-width: none; padding-top: 40px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 9px; } .faces legend { min-height: 84px; padding: 6px 4px; font-size: 1.3rem; } .face3__frame { padding: 6px; } .face3__name { font-size: 0.95rem; padding: 3px 4px 2px; }
+  .room__read { position: static; margin-top: 22px; padding: 9px 7px 8px; justify-content: space-between; gap: 5px; } .room__read > div { flex: 1 1 0; width: auto; min-width: 0; } .dial6 { width: 50px; height: 50px; } .room__read dt { font-size: 0.96rem; margin-top: 5px; } .room__read dd { padding: 4px 1px 2px; } .room__read b { font-size: 1.4rem; } .room__read small { display: block; font-size: 0.84rem; margin-top: 1px; }
+  .room__window { left: 22%; top: auto; bottom: 136px; } .room .room__heat { left: 22%; bottom: 66px; width: 128px; } .room__sun { left: 4%; } .room__night6 { left: 39%; bottom: 46px; width: 66px; height: 118px; } .room__lamp { width: 280px; height: 280px; } .room__bed { left: auto; right: -46px; width: 258px; bottom: 34px; } .room .room__rug { left: 34%; width: 280px; height: 52px; } .room .room__plant, .room .room__coats, .room__clock { display: none; }
+  .room .room__try--laundry { left: -3%; bottom: 30px; width: 120px; } .room .room__try--cleaner { left: 34%; bottom: 34px; width: 44px; } .room .room__night6 .room__try--candles { left: -4px; bottom: 54px; width: 28px; }
+  .chest { margin-top: -52px; } .chest__body { padding: 0 12px 10px; } .chest__hours { grid-template-columns: minmax(0, 1fr); gap: 11px; margin: 0 -12px; padding: 12px 10px 9px; } .chest__now { display: flex; align-items: baseline; gap: 10px; } .chest__now b { font-size: 1.9rem; } .room__strip { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 9px 6px; } .room__strip span { font-size: 0.92rem; }
+  .whatif { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(8.2rem, auto) auto; padding: 0 8px; gap: 8px; } .whatif h3 { justify-self: start; font-size: 1.7rem; margin-bottom: 0; } .whatif__say { grid-row: 2; margin-bottom: 4px; } .whatif__row { grid-row: 3; } .whatif__row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .whatif button { grid-template-rows: 66px auto; font-size: 0.98rem; align-items: stretch; padding-bottom: 9px; } .whatif button img, .whatif button [src*='in-man'] { height: 60px; align-self: end; } .whatif button span { white-space: normal; padding: 5px 3px 4px; margin-top: 8px; display: grid; place-items: center; } .whatif::before { height: 78px; left: -6px; right: -6px; }
+  .chest__drawers { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 12px; } .drawer { grid-template-columns: 50px minmax(0, 1fr); padding: 11px 12px 13px 10px; } .drawer__sign img, .drawer__sign svg { width: 50px; height: 50px; } .away3 { grid-template-columns: minmax(0, 1fr); } .away3 .pair[hidden] { display: none; } .drawer--more { padding: 2px 6px; display: block; } .chest .more > summary { margin: 0 6px; } .more__in { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .planned { padding-top: 84px; } .planned::before { width: calc(100% - 12px); top: 62px; bottom: 18px; border-radius: 14px; box-shadow: inset 0 0 0 5px #16264e, inset 0 0 0 7px #d9b25c, 0 8px 14px rgb(20 8 2 / 0.5); }
+  .result { grid-template-columns: minmax(0, 1fr); gap: 34px; } .result__plan { padding: 22px 13px 16px; } .steps button { grid-template-columns: 34px minmax(0, 1fr); gap: 3px 13px; padding-inline: 5px; } .steps .mw { width: 30px; grid-row: span 2; } .aired { padding-left: 14px; }
+  .versus { padding: 18px 12px 10px; } .versus table { min-width: 0; table-layout: fixed; } .versus table :is(th, td) { padding: 9px 5px; font-size: 1rem; hyphens: auto; } .versus thead td { width: 26%; } .versus table tbody td { font-size: 1.35rem; } .versus thead .mw { width: 32px; }
+}

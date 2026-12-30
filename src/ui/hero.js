@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { forgetLink, keptAt, pastDate, SAVED_DAYS, searchPlaces, setHour, showPlace, showSaved, state, subscribe } from '../store.js';
 import { buildCity, buildSky, buildStars, buildStreet } from './city.js';
 import { pic } from './art.js';
-import { buildHouse, drawHouse, LEAVES, lightAt, markHour, pad, PANES, STATE_NAMES, stopTour } from './facade.js';
+import { buildHouse, drawHouse, LEAVES, lightAt, markHour, pad, PANES, STATE_NAMES } from './facade.js';
+import { flowing, holdDay, initFlow, isPaused, pauseDay, releaseDay } from './flow.js';
 import { setSky, skyFor } from './sky.js';
 import { makeSmog } from './smog.js';
 
@@ -20,11 +21,11 @@ export function initHero({ reduced }) {
   buildHouse($('.house'));
   // The ticket at the bottom carries a bigger copy of the chosen window.
   $('.now__win').innerHTML = `<span class="win__hole">${PANES}</span>${LEAVES}${pic('flowers', 'win__flowers', { eager: true })}`;
-  $('.now__bars').addEventListener('click', (event) => { const bar = event.target.closest('i'); if (bar) { stopTour(); setHour([...bar.parentNode.children].indexOf(bar)); } });
+  $('.now__bars').addEventListener('click', (event) => { const bar = event.target.closest('i'); if (bar) { holdDay(); setHour([...bar.parentNode.children].indexOf(bar)); } });
   painted = stage.querySelectorAll('.sky, .sun-path, .city, .haze, .house__roof, .house__shade, .house__base, .street');
   smog = makeSmog($('.smog'), { max: innerWidth < 860 ? 170 : 420, still: reduced });
   sun = $('.sun');
-  initSun();
+  initSun(reduced);
   initBell();
   subscribe((s, change) => {
     if (change === 'loading') { status('Looking out of the window there…'); return; }
@@ -46,16 +47,11 @@ function drawBars() {
 function showHour(instant) {
   const { plan, hour } = state;
   const w = plan.day.hours[hour];
-  setSky(stage, painted, w, { instant });
+  if (!flowing() || innerWidth < 860) setSky(stage, painted, w, { instant });
   smog.set(w, skyFor(w).dark > 0.5);
   markHour(stage);
-  const t = hour / 23;
-  sun.style.setProperty('--p', t.toFixed(4));
-  sun.style.setProperty('--arc', Math.sin(Math.PI * t).toFixed(4));
-  sun.classList.toggle('is-late', t > 0.8);
   sun.setAttribute('aria-valuenow', hour);
   sun.setAttribute('aria-valuetext', `${pad(w.clock)}:00, ${STATE_NAMES[plan.positions[hour]]}`);
-  $('.sun__tag').textContent = `${pad(w.clock)}:00`;
   [...$('.now__bars').children].forEach((bar, i) => bar.classList.toggle('is-now', i === hour));
   const step = state.steps.find((s) => hour >= s.from && hour < s.to);
   $('.now__hour b').textContent = `${pad(w.clock)}:00`;
@@ -86,20 +82,37 @@ function describePlace() {
   document.querySelectorAll('.hero__days button').forEach((b) => b.setAttribute('aria-pressed', String(!live && b.dataset.day === savedId)));
 }
 
-function initSun() {
+function initSun(still) {
   const path = $('.sun-path');
   const follow = (event) => {
     const box = path.getBoundingClientRect();
     setHour(Math.min(23, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * 23))));
   };
-  sun.addEventListener('pointerdown', (event) => { stopTour(); sun.setPointerCapture(event.pointerId); follow(event); });
-  sun.addEventListener('pointermove', (event) => { if (sun.hasPointerCapture(event.pointerId)) follow(event); });
+  sun.addEventListener('pointerdown', (event) => { holdDay(); sun.setPointerCapture(event.pointerId); follow(event); });
+  sun.addEventListener('pointermove', (event) => { if (sun.hasPointerCapture(event.pointerId)) { holdDay(6000); follow(event); } });
   sun.addEventListener('keydown', (event) => {
     const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 6, PageDown: -6 }[event.key];
     const to = event.key === 'Home' ? 0 : event.key === 'End' ? 23 : move ? Math.min(23, Math.max(0, state.hour + move)) : null;
     if (to === null) return;
-    event.preventDefault(); stopTour(); setHour(to);
+    event.preventDefault(); holdDay(14000); setHour(to);
   });
+
+  // The sun slides by itself. Only its place changes from frame to frame, so it costs next to nothing.
+  const rail = $('.sun-ride'); const tag = $('.sun__tag'); let wide = 0; let high = 0; let text = ''; let late = null;
+  const place = (t, shown, running) => {
+    const p = t / 23; const arc = Math.sin(Math.PI * Math.min(1, p));
+    rail.style.transform = `translate3d(${(p * wide).toFixed(2)}px, ${((p * 2.2 - arc * (innerWidth < 860 ? 0.4 : 1.2)) * high).toFixed(2)}px, 0)`; rail.style.opacity = shown < 1 ? shown.toFixed(3) : '';
+    const hours = state.plan.day.hours; const i = Math.min(23, Math.max(0, Math.floor(t + 0.001))); const m = running ? Math.floor((t - i) * 6) * 10 : 0;
+    const now = `${pad(hours[running ? i : state.hour].clock)}:${pad(Math.min(50, Math.max(0, m)))}`; if (now !== text) { text = now; tag.textContent = now; }
+    if (late !== p > 0.8) { late = p > 0.8; sun.classList.toggle('is-late', late); }
+  };
+  let last = [0, 1, false];
+  new ResizeObserver(() => { wide = path.clientWidth; high = innerHeight / 100; if (state.plan) place(...last); }).observe(path);
+  subscribe((_, change) => { if (change === 'day') place(state.hour, 1, false); });
+  const button = $('.now__run'); button.hidden = still;
+  const say = () => { button.setAttribute('aria-label', isPaused() ? 'Let the day run' : 'Stop the day'); button.classList.toggle('is-paused', isPaused()); };
+  button.addEventListener('click', () => pauseDay(!isPaused()));
+  initFlow(stage, { move: (...a) => { last = a; place(...a); }, paint: (w) => setSky(stage, painted, w, { small: true }), changed: say }); say();
 }
 
 /** The doorbell: type a city, or pick one of the saved days. */
@@ -131,7 +144,7 @@ function initBell() {
 
   async function choose(item) {
     clearTimeout(timer); abort?.abort(); forgetLink();
-    stopTour(); close(); input.value = item.saved ? '' : item.name; input.blur(); guessed = false;
+    close(); input.value = item.saved ? '' : item.name; input.blur(); guessed = false;
     try { await (item.saved ? showSaved(item.saved) : showPlace(item)); } catch { status('No answer from the weather service. Check the connection, or pick a day from the archive.'); }
   }
   // Three of the saved days are always in sight, for whoever does not feel like typing.
@@ -156,8 +169,8 @@ function initBell() {
     if (options[0]?.saved && input.value.trim().length > 1) close(); // do not offer the archive to somebody who is typing a city
     clearTimeout(timer); timer = setTimeout(look, 260);
   });
-  input.addEventListener('focus', () => { stopTour(); if (!input.value.trim()) savedDays(); });
-  input.addEventListener('blur', close);
+  input.addEventListener('focus', () => { holdDay(1e9); if (!input.value.trim()) savedDays(); });
+  input.addEventListener('blur', () => { close(); releaseDay(); });
   input.addEventListener('keydown', (event) => {
     if (list.hidden) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

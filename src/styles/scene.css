@@ -51,7 +51,8 @@
 .hero__title span:nth-child(2) { clip-path: inset(0.2em -0.3em -0.3em -0.3em); }
 
 .sun-path { position: absolute; z-index: 2; left: calc(var(--gutter) + var(--t) * 0.512); right: clamp(120px, 10vw, 170px); top: calc(3.5svh + var(--t) * 0.0935); height: 0; }
-.sun { --d: calc(var(--t) * 0.225); position: absolute; left: calc(var(--p, 0) * 100%); top: calc(var(--arc, 0) * -1.2svh + var(--p, 0) * 2.2svh); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); cursor: grab; touch-action: none; border-radius: 50%; }
+.sun-ride { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.sun { --d: calc(var(--t) * 0.225); position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); cursor: grab; touch-action: none; border-radius: 50%; }
 .sun:active { cursor: grabbing; }
 .sun__disc { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 60px 18px rgb(255 214 102 / 0.55); transition: box-shadow 0.6s; }
 .sun__disc::before, .sun__disc::after { content: ''; position: absolute; inset: -2%; background: url('../art/sun.webp') center / contain no-repeat; transition: opacity 0.6s, rotate 0.9s var(--out); }
@@ -67,8 +68,10 @@
 .layer { position: absolute; left: -4%; width: 108%; bottom: var(--sink, 0); }
 .layer img { display: block; width: 100%; height: auto; }
 /* The rows of the town are measured from their tops. They climb towards the house, and in front of the words they sink into the haze. */
-.layer--far { --sink: calc(min(52svh, 26vw) - 23.3vw); } .layer--mid { --sink: calc(min(44svh, 26vw) - 26.8vw); } .layer--near { --sink: calc(min(31svh, 24vw) - 28.4vw); }
-@media (min-width: 861px) { .city { height: 66svh; overflow: clip; mask: linear-gradient(90deg, transparent 25%, #000 43%), linear-gradient(transparent 70%, #000 86%); } }
+.layer--far { --sink: calc(min(70svh, 41vw) - 23.3vw); } .layer--mid { --sink: calc(min(60svh, 36vw) - 26.8vw); }
+/* The nearest houses stand on the pavement from the door to the chimney, twice next to each other. The house hides where the two meet. Elsewhere only the roofs look in. */
+.layer--near { translate: 0 23.1%; } .city .layer--near { --row: calc(min(43svh, 25vw) / 0.3418); left: auto; right: calc(clamp(92px, 8.4vw, 150px) + var(--hw) * 0.55 - var(--row)); width: calc(var(--row) * 2); translate: none; display: flex; } .layer--near span { position: relative; flex: 0 0 50%; }
+@media (min-width: 861px) { .city { height: 80svh; overflow: clip; mask: linear-gradient(90deg, transparent 27%, #000 42%); } }
 .layer__day { filter: brightness(calc(1 - var(--dark) * 0.5)) saturate(calc(1 - var(--dark) * 0.25)); }
 .layer .layer__lit { position: absolute; inset: 0; height: 100%; opacity: calc(var(--dark) * 0.95); }
 .puff { position: absolute; left: var(--l); top: var(--y); width: 26px; height: 26px; margin: -20px 0 0 -13px; background: url('../art/smoke-1.webp') center / contain no-repeat; opacity: 0; animation: puff 7s linear infinite; animation-delay: var(--w); }
@@ -86,7 +89,7 @@
 .house img, .street img { display: block; position: absolute; }
 .house__roof { position: relative; height: calc(var(--u) * 23.4); margin: 0 calc(var(--u) * -3) calc(var(--u) * -1); z-index: 3; pointer-events: none; }
 .house__pic { inset: 0; width: 100%; height: 100%; }
-.house__roof img, .house__base img, .street img { filter: brightness(calc(1 - var(--dark) * 0.55)) saturate(calc(1 - var(--dark) * 0.2)); }
+.house__roof img:not(.is-lit), .house__base img:not(.is-lit), .street img:not(.is-lit) { filter: brightness(calc(1 - var(--dark) * 0.55)) saturate(calc(1 - var(--dark) * 0.2)); }
 .win::before, .win__flowers, .house__decor img { transition: filter 0.6s; }
 .is-night .win::before, .is-night .win__flowers, .is-night .house__decor img { filter: brightness(0.56) saturate(0.85); }
 .roof__cat { left: 34%; top: 1.5%; height: 30%; width: auto; transform-origin: 60% 75%; animation: nod 5s ease-in-out infinite; }
@@ -100,9 +103,9 @@
 @keyframes stand { 0% { opacity: 1; } 40% { opacity: 0; } 47% { opacity: 1; } 53% { opacity: 0; } 61% { opacity: 1; } }
 @keyframes peck { 0% { opacity: 0; } 40% { opacity: 1; } 47% { opacity: 0; } 53% { opacity: 1; } 61% { opacity: 0; } }
 .roof__smoke { position: absolute; inset: 0; }
-.glow { position: absolute; opacity: var(--dark); mix-blend-mode: screen; background: radial-gradient(closest-side, rgb(255 190 90 / 0.95), rgb(255 170 70 / 0.5) 60%, transparent); }
-.glow--attic { left: 46.5%; top: 52%; width: 7%; height: 34%; }
-.glow--shop { left: 7%; top: 32%; width: 31%; height: 60%; } .glow--shop2 { left: 66%; top: 32%; width: 23%; height: 42%; }
+/* The same pictures once more, painted by lamplight: they come up when it gets dark. */
+.is-lit { opacity: calc(var(--dark) * 1.15 - 0.15); }
+.house .roof__lit { left: 45.28%; top: 43.22%; width: 9.58%; height: 50.16%; }
 
 .house__wall { position: relative; padding: calc(var(--u) * 4.8) calc(var(--u) * 6) calc(var(--u) * 6);
   background: linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 30%, rgb(98 56 8 / 0.2)), url('../art/t-plaster.webp') 0 0 / calc(var(--u) * 64), var(--wall); }
@@ -162,8 +165,11 @@
 .ride--van { width: calc(var(--t) * 0.5); bottom: 4%; animation-delay: -36s; } .ride--bike { width: calc(var(--t) * 0.25); bottom: 46%; animation: ride 64s linear infinite -50s; }
 @keyframes ride { 0% { transform: translateX(104vw); } 26%, 100% { transform: translateX(-104%); } }
 .street__lamp { pointer-events: none; position: absolute; bottom: 80%; height: 30svh; aspect-ratio: 169 / 760; left: calc(100vw - var(--hw) - clamp(92px, 8.4vw, 150px) - 74px); }
-.street__lamp img { height: 100%; width: 100%; }
-.street__lamp::after { content: ''; position: absolute; left: 41%; top: 9%; width: 30svh; height: 30svh; translate: -50% -50%; border-radius: 50%; opacity: var(--dark); background: radial-gradient(closest-side, rgb(255 226 150 / 0.95), rgb(255 200 100 / 0.5) 12%, rgb(255 190 90 / 0.18) 45%, transparent); }
+.street__lamp img { height: 100%; width: 100%; } .street .street__lamp .is-lit { left: 0; top: 0; height: 29.63%; }
+/* A small bright heart, a wide weak halo, and pools of light where it falls on the stones. */
+.street__lamp::after { content: ''; position: absolute; left: 31%; top: 16%; width: 44svh; height: 44svh; translate: -50% -50%; border-radius: 50%; opacity: var(--dark); background: radial-gradient(closest-side, rgb(255 224 150 / 0.42), rgb(255 206 120 / 0.2) 16%, rgb(255 190 96 / 0.09) 42%, rgb(255 180 80 / 0.03) 70%, transparent); }
+.street__pool { position: absolute; opacity: var(--dark); translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 206 120 / 0.5), rgb(255 190 96 / 0.24) 45%, transparent); --edge: clamp(92px, 8.4vw, 150px); }
+.street__pool--lamp { left: calc(100vw - var(--hw) - var(--edge) - 62px); top: 16%; width: 42svh; height: 9svh; } .street__pool--shop { left: calc(100vw - var(--edge) - var(--hw) * 0.79); top: 12%; width: calc(var(--hw) * 0.42); height: 7svh; } .street__pool--shop2 { left: calc(100vw - var(--edge) - var(--hw) * 0.215); top: 10%; width: calc(var(--hw) * 0.28); height: 5.5svh; }
 .street .street__tree { bottom: 78%; height: 27svh; width: auto; right: -1vw; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-0.9deg); } 50% { transform: rotate(1.1deg); } }
 @keyframes wash { 0%, 100% { transform: skewX(-4deg); } 50% { transform: skewX(6deg); } }
@@ -214,7 +220,8 @@
 .now__win { --u: 0.43rem; --i: 0; width: calc(var(--u) * 12.6); margin-top: 11px; pointer-events: none; }
 .now__win .win__flowers { position: absolute; }
 .now__hour { font-size: 1.9rem; z-index: 3; }
-.now__text { grid-column: 2 / -1; } .now__title { font-size: 2.1rem; line-height: 0.95; }
+.now__run { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; padding: 5px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); } .now__run:hover { background: rgb(22 33 58 / 0.1); color: var(--ink); } .now__run svg { display: block; width: 100%; } .now__run path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .now__run .is-go { fill: currentColor; } .now__run:not(.is-paused) .is-go, .now__run.is-paused .is-stop { display: none; } .now__run::before { content: ''; position: absolute; inset: -6px; }
+.now__text { grid-column: 2 / -1; padding-right: 26px; } .now__title { font-size: 2.1rem; line-height: 0.95; }
 .now__why { font-size: 1.02rem; line-height: 1.32; margin-top: 5px; min-height: 2.64em; }
 .now__facts { grid-column: 2; display: flex; gap: 20px; margin-top: 9px; }
 .now__facts dt { font: 650 0.95rem/1.1 var(--label); color: var(--ink-2); }
@@ -244,7 +251,6 @@
   .bird { top: 3%; } .bird:nth-child(2) { top: 4.2%; } .bird:nth-child(3) { top: 2.4%; } .sky__clouds img { scale: 0.4; } .sky__clouds { opacity: 0.4; } .smog { opacity: 0.6; }
   .hero__title { position: relative; top: 0; margin-top: 18px; line-height: 0.86; }
   .sun-path { top: calc(18px + var(--t) * 0.0935); right: 46px; }
-  .sun { top: calc(var(--arc, 0) * -4px); }
   .sun__tag { font-size: 0.95rem; padding: 5px 7px 4px; }
   .hero__copy { position: relative; top: 0; width: auto; margin: 22px var(--gutter) 0; left: 0; }
   .bell__row { gap: 9px; padding: 8px; } .bell__row::before { display: none; } .bell input { padding: 0 11px; font-size: 1.1rem; } .bell__button { font-size: 1.1rem; gap: 6px; } .bell__button::after { width: 42px; height: 42px; }
@@ -254,11 +260,11 @@
   .now__facts { grid-column: 2 / -1; justify-content: space-between; gap: 8px; } .now__facts dd { font-size: 1.8rem; }
   .house { position: relative; right: 0; bottom: 0; margin: 34px auto 0; order: 4; }
   .city { height: 200px; bottom: calc(var(--street)); }
-  .layer { width: 760px; left: -160px; } .layer--far { --sink: 90px; } .layer--mid { --sink: 30px; } .layer--near { --sink: -50px; }
-  .street__lamp, .street .street__tree { display: none; }
+  .layer { width: 760px; left: -160px; } .layer--far { --sink: 90px; } .layer--mid { --sink: 30px; } .city .layer--near { --row: 520px; right: -300px; }
+  .street__lamp, .street .street__tree, .street__pool { display: none; }
   .win__plate { font-size: 12px; }
 }
 @media (max-width: 859px) {
   .hero .puff:nth-of-type(even) { display: none; }
-  .hero__stage :is(.air, .sky__stars, .sky__clouds > *, .sky__birds, .haze, .layer__day, .layer__lit, .glow, .house__shade), .hero__stage :is(.house__roof, .house__base, .street) img, .hero__stage .house__base::before, .hero__stage .street::before, .hero__stage .street__lamp::after { transition: opacity 0.45s linear, filter 0.45s linear; }
+  .hero__stage :is(.air, .sky__stars, .sky__clouds > *, .sky__birds, .haze, .layer__day, .layer__lit, .is-lit, .street__pool, .house__shade), .hero__stage :is(.house__roof, .house__base, .street) img, .hero__stage .house__base::before, .hero__stage .street::before, .hero__stage .street__lamp::after { transition: opacity 0.45s linear, filter 0.45s linear; }
 }

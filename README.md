@@ -35,7 +35,7 @@ Every floor is one part of the answer.
 |---|---|
 | ![The game with the window in the evening smog](docs/screens/window.jpg) | **4. Beat Ajar.** Every day one real city and one real day from the archive, the same for everybody, and one try. Next to it five days to practise: smoke in Toronto, a heatwave in Athens, frost in Kraków, smog in Delhi and Sofia. You move the window, the room fills with dust, and at the end you get points and one lesson. |
 | ![Six doors with six neighbours, one of them open](docs/screens/neighbours.jpg) | **3. The neighbours.** One day is not one risk. A child with asthma, a grandmother under the roof, a newborn, a man with a weak heart, a pregnant woman and a student with hay fever get six plans. Put any two side by side and read why they differ. |
-| ![The room with its settings and the what-if buttons](docs/screens/room.jpg) | **2. Your room.** Floor, window, sun, sleeping hours. Then "what if": fry dinner, light candles, dry laundry, invite guests, buy an air cleaner. The whole day is planned again. |
+| ![A bedroom with seven portraits on the wall, four gauges over the bed and a chest of drawers with the questions about the room](docs/screens/room.jpg) | **2. Your room.** Floor, window, sun, sleeping hours. Then "what if": fry dinner, light candles, dry laundry, invite guests, buy an air cleaner. The whole day is planned again. |
 | ![A fridge with the window card and magnets for twelve languages](docs/screens/card.jpg) | **1. The fridge.** The plan as a card: twelve languages, three paper sizes, a code that opens the plan on a phone. Print it, save it as a picture or add it to a calendar. |
 | ![A calendar of replayed days](docs/screens/calendar.jpg) | **G. The proof.** Every replayed day is a square, coloured by how much the plan helped. The days on which a habit did better are there too. Click one and the building plays it again. |
 | ![A machine with three valves and a workbench with a home-made filter](docs/screens/cellar.jpg) | **B. The cellar.** Turn the valves for wind, cold and the window, and watch the gauges. Next to it, build a filter out of a fan and see what it does in your room. |
@@ -61,7 +61,7 @@ Every place has its own page. The way there is a flight over the painted map of 
 
 A plan is only worth something when somebody opens the window. So Ajar remembers, and gives a reason to come back.
 
-- **I did it.** A button at the end of every page. Each airing opens a small window in the calendar on the wall.
+- **I did it.** A button next to the plan of your room, on the board at home and in the hall behind your door. Each airing opens a small window in the calendar on the wall.
 - **A face of your own.** A wardrobe with people of every age, hair, headscarves, hearing aids and glasses. It is put together in the browser out of painted parts, 537,600 ways before the colours, and kept as twelve small numbers, never as a photo. It stands on the map, flies with the pigeon and waits at the tram stop.
 - **Pins** for the first airing, a week in a row, a safe nursery and more.
 - **One real day a day.** The game has a new city every midnight UTC, and a result to share without spoiling it.
@@ -128,7 +128,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 123 tests: physics, planner, data, languages, page, offline, diary, bell
+npm test          # 126 tests: physics, planner, data, languages, page, offline, diary, bell
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/

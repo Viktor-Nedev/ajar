@@ -59,9 +59,9 @@
           <div class="sky__clouds"></div>
         </div>
         <h1 class="hero__title" id="title" aria-label="Ajar"><span aria-hidden="true">A</span><span aria-hidden="true">j</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span></h1>
-        <div class="sun-path">
+        <div class="sun-path"><div class="sun-ride">
           <div class="sun" role="slider" tabindex="0" aria-label="Hour of the day. Drag the sun or use the arrow keys." aria-valuemin="0" aria-valuemax="23" aria-valuenow="0"><i class="sun__disc"></i><span class="sun__tag"></span></div>
-        </div>
+        </div></div>
         <div class="city" aria-hidden="true"></div>
         <div class="haze" aria-hidden="true"></div>
 
@@ -95,6 +95,7 @@
         <aside class="now" aria-label="The chosen hour">
           <i class="now__paper" aria-hidden="true"><i></i></i>
           <div class="now__stub"><span class="win now__win" aria-hidden="true"></span><div class="now__hour plate"><b></b></div></div>
+          <button type="button" class="now__run"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-stop" d="M8 5v14M16 5v14" /><path class="is-go" d="M8 5l11 7-11 7z" /></svg></button>
           <div class="now__text"><h2 class="now__title"></h2><p class="now__why"></p></div>
           <dl class="now__facts">
             <div><dt>Dust outside</dt><dd data-now="out"></dd></div>
@@ -175,22 +176,19 @@
           <p class="lede">A few quick answers are enough. Nothing leaves your browser except the name and position of the city.</p>
         </header>
 
-        <div class="flat">
-          <form class="flat__form" id="room-form" aria-label="About the room"></form>
-          <div class="flat__room">
-            <div class="room" aria-hidden="true"></div>
-            <div class="room__strip" role="group" aria-label="The plan, hour by hour"></div>
-          </div>
-        </div>
+      </div>
 
-        <div class="whatif"></div>
+      <!-- The room itself: whoever sleeps in it hangs on the wall, the questions are the drawers of the chest in front -->
+      <form class="bedroom" id="room-form" aria-label="About the room"></form>
 
+      <div class="planned"><div class="wrap">
         <div class="alerts" aria-live="polite"></div>
 
         <div class="result">
           <div class="result__plan">
             <h3>What to do <span class="result__when"></span></h3>
             <ol class="steps"></ol>
+            <div class="aired" hidden><b>Did you just open a window?</b><div data-done></div><button type="button" class="aired__close" aria-label="Close this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
           </div>
           <div class="result__chart">
             <div class="tabs" role="tablist" aria-label="What to show"></div>
@@ -198,7 +196,7 @@
           </div>
           <div class="versus"></div>
         </div>
-      </div>
+      </div></div>
     </section>
 
     <!-- ================= 1: THE CARD ================= -->

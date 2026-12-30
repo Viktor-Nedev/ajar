@@ -32,6 +32,12 @@ function seen({ dusk, deep, grey, smoke }) {
   });
 }
 
+/** The weather between two hours, so that dusk does not come in steps. */
+export function skyAt(hours, time) {
+  const i = Math.max(0, Math.floor(time)); const a = hours[Math.min(i, hours.length - 1)]; const b = hours[Math.min(i + 1, hours.length - 1)]; const t = time - i;
+  return { ...a, pm25: lerp(a.pm25, b.pm25, t), cloud: lerp(a.cloud, b.cloud, t), sun: { altitude: lerp(a.sun.altitude, b.sun.altitude, t) } };
+}
+
 let current = null;
 let target = null;
 const NUMBERS = ['dark', 'dusk', 'deep', 'cloud', 'grey', 'smoke'];
@@ -45,7 +51,7 @@ export function paintSky(roots, sky) {
 }
 
 /** Slide the sky towards the given hour. Text ink flips at once, whichever reads better. */
-export function setSky(root, parts, hour, { instant = false } = {}) {
+export function setSky(root, parts, hour, { instant = false, small = false } = {}) {
   target = skyFor(hour);
   const [top, middle] = seen(target);
   const worst = (ink) => Math.min(contrast(ink, top) * 1.5, contrast(ink, middle)); // the word on top is huge, so it needs less
@@ -53,6 +59,8 @@ export function setSky(root, parts, hour, { instant = false } = {}) {
   root.classList.toggle('is-night', hour.sun.altitude < -2);
   // On a phone the values jump once an hour and a CSS transition (scene.css) does the sliding, without restyling every frame.
   if (instant || !current || innerWidth < 860) { current = structuredClone(target); paintSky(parts, current); return; }
+  // While the day runs by itself every step is tiny: paint it as it is, and only when somebody could see the difference.
+  if (small && !setSky.running) { if (NUMBERS.some((key) => Math.abs(current[key] - target[key]) > 0.006)) { current = structuredClone(target); paintSky(parts, current); } return; }
   if (!setSky.running) { setSky.running = true; gsap.ticker.add(step); }
   setSky.parts = parts;
 }

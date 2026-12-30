@@ -6,7 +6,6 @@ import { nextOpening } from '../engine/best.js';
 import { state, subscribe } from '../store.js';
 import { connected } from '../account/config.js';
 import { DOOR } from '../account/mine.js';
-import { doneButton } from '../account/done.js';
 import { pic } from '../ui/art.js';
 import { buildStars, layer } from '../ui/city.js';
 import { here, linkTo, PLACES } from './places.js';
@@ -35,7 +34,6 @@ export const lastStop = ({ joined = false } = {}) => `<div class="last${joined ?
       </div>
       ${pic('st-lamp', 'last__lamp')}<i class="last__glow" aria-hidden="true"></i>${pic('st-pile', 'last__pile')}
       <div class="last__pole" aria-hidden="true">${pic('st-pole')}<i>${PLACES.find((p) => p.id === here)?.icon ?? HOUSE}</i></div>
-      <div class="ticket8"><b>Did you just open a window?</b><div data-done></div></div>
       <div class="last__wind">${pic('st-board')}<p></p></div>${pic('st-mole', 'last__mole')}${pic('sq-dog', 'last__dog')}
     </div>
     <div class="last__road" aria-hidden="true">${pic('st-lid', 'last__lid')}${pic('tram', 'last__tram')}</div>
@@ -65,10 +63,9 @@ export function initLastStop() {
 
   root.addEventListener('change', (event) => { if (event.target.name === 'unit6') { setFahrenheit(event.target.value === 'f'); location.reload(); } });
 
-  let next = null; const again = doneButton($('[data-done]'), () => ({ room: 'bedroom', what: next?.position, on: Boolean(state.live && next?.from === 0) }));
   const show = () => {
     if (!state.plan) return;
-    next = nextOpening(state.steps); again(); const h = state.series[state.start]; const now = next?.from === 0;
+    const next = nextOpening(state.steps); const h = state.series[state.start]; const now = next?.from === 0;
     $('.led6__top').textContent = `${state.live ? 'Next air' : 'From the archive'} · ${state.place.name}`;
     $('.led6__big').textContent = !next ? 'Shut' : now && state.live ? 'Now' : next.start;
     $('.led6__say').textContent = next ? `${DO[next.position]}${next.position === 'burst' ? ', then shut' : `, until ${next.end}`}` : 'Keep the window shut today';

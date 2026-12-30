@@ -85,23 +85,39 @@ function initRig() {
 
 /* ---------- The bench: a fan, filters and cardboard ---------- */
 
-const FAN = [148, 162, 196, 213]; // where the fan stands on the table: left, top, width, height
-/** What stands on the table: the parts, a fan with one filter behind it, or the finished box. */
+const FAN = [138, 166, 196, 213]; // where the fan stands on the table: left, top, width, height
+const SLOPE = [0.86, -0.46]; // everything deep goes up and to the right
+/** The top and the right side of something as deep as `to - from`. */
+function sides(from, to, [top, side], line) {
+  const [x, y, w, h] = FAN; const [l, r, t, b] = [x + 9, x + w - 3, y + h * 0.1, y + h * 0.945]; const p = (px, py, d) => `${(px + d * SLOPE[0]).toFixed(1)} ${(py + d * SLOPE[1]).toFixed(1)}`;
+  return `<path d="M${p(l, t, from)}L${p(r, t, from)}L${p(r, t, to)}L${p(l, t, to)}z" fill="${top}"/><path d="M${p(r, t, from)}L${p(r, b, from)}L${p(r, b, to)}L${p(r, t, to)}z" fill="${side}"/><path d="M${p(l, t, from)}L${p(l, t, to)}L${p(r, t, to)}L${p(r, b, to)}L${p(r, b, from)}M${p(r, t, from)}L${p(r, t, to)}" fill="none" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/** Strips of silver tape over the seam between the fan and the filter. */
+function taped(from, to) {
+  const [x, y, w, h] = FAN; const [l, r, t, b] = [x + 9, x + w - 3, y + h * 0.1, y + h * 0.945]; const at = (px, py, d) => `${(px + d * SLOPE[0]).toFixed(1)} ${(py + d * SLOPE[1]).toFixed(1)}`;
+  const strip = (one, two) => `<path d="M${at(...one, from)}L${at(...two, from)}L${at(...two, to)}L${at(...one, to)}z" fill="#c3c8cd" stroke="#7b838c" stroke-width="1.300" stroke-linejoin="round"/>`;
+  return [0.16, 0.72].map((k) => strip([l + (r - l) * k, t], [l + (r - l) * (k + 0.12), t]) + strip([r, t + (b - t) * k], [r, t + (b - t) * (k + 0.12)])).join('');
+}
+/** Dust that comes in dark and does not come out again. */
+const dirt = (list) => list.map(([x, y, dx, dy, r], i) => `<circle class="bench__dirt" cx="${x}" cy="${y}" r="${r}" style="--x:${dx}px;--y:${dy}px;--d:${(i * -0.41).toFixed(2)}s"/>`).join('');
+/** What stands on the table: the parts, a fan with one filter taped to its back, or the finished box. */
 function drawBox({ filters, thick, ring }) {
   const [x, y, w, h] = FAN; const cx = x + w * 0.497; const cy = y + h * 0.532; const r = w * 0.395;
-  const spin = `<g class="bench__blades"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M${cx} ${cy - r * 0.86}A${r * 0.86} ${r * 0.86} 0 0 1 ${cx + r * 0.7} ${cy - r * 0.5}" transform="rotate(${a} ${cx} ${cy})" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>`).join('')}</g>`;
-  const wind = (list) => list.map(([a, b], i) => `<path class="bench__air" style="--d:${i * -0.7}s" d="M${a} ${b}c-18 -30 18 -56 0 -96" fill="none" stroke="#fff6df" stroke-width="5" stroke-linecap="round" pathLength="100"/>`).join('');
-  const loose = (all) => `${piece('be-tape', 396, 318, 68, 66)}${piece('be-scissors', 28, 352, 104, 56)}${piece('be-jar', 462, 286, 62, 94)}${all ? '' : piece('be-ring', 356, 372, 120, 70)}`;
-  if (!filters) return `${piece('be-filter', 326, 208, 158, 164)}${piece('be-fan', 128, y, w, h)}${piece('be-ring', 196, 366, 140, 82)}${piece('be-tape', 60, 306, 72, 72)}${piece('be-scissors', 366, 374, 110, 58)}${piece('be-jar', 474, 286, 62, 94)}`;
-  if (filters > 1) return `${piece('be-box', 142, 124, 252, 255)}${wind([[222, 130], [268, 122], [314, 130]])}${loose(true)}`;
-  const depth = thick > 1 ? 4 : 1; const behind = Array.from({ length: depth }, (_, i) => piece('be-filter', x + 10 + (depth - i) * 13, y - 6 - (depth - i) * 11, w - 6, h - 6)).join('');
-  const card = ring ? `<path fill-rule="evenodd" d="M${x + 12} ${y + 24}h${w - 24}v${h - 38}h-${w - 24}zM${cx} ${cy - r * 0.84}a${r * 0.84} ${r * 0.84} 0 1 0 .1 0z" fill="#c79a5f" stroke="#5a3a1c" stroke-width="3"/><path d="M${x + 12} ${y + 24}l26 26M${x + w - 12} ${y + 24}l-26 26M${x + 12} ${y + h - 14}l26 -26M${x + w - 12} ${y + h - 14}l-26 -26" stroke="#a87a42" stroke-width="3"/>` : '';
-  return `${behind}${piece('be-fan', x, y, w, h)}${spin}${card}${loose(ring)}`;
+  const spin = `<g class="bench__blades"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M${cx} ${cy - r * 0.86}A${r * 0.86} ${r * 0.86} 0 0 1 ${cx + r * 0.7} ${cy - r * 0.5}" transform="rotate(${a} ${cx} ${cy})" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".34"/>`).join('')}</g>`;
+  const loose = (all) => `${piece('be-tape', 404, 318, 68, 66)}${piece('be-scissors', 24, 352, 104, 56)}${piece('be-jar', 468, 286, 62, 94)}${all ? '' : piece('be-ring', 356, 374, 120, 70)}`;
+  if (!filters) return `${piece('be-filter', 326, 208, 158, 164)}${piece('be-fan', 128, y - 4, w, h)}${piece('be-ring', 196, 366, 140, 82)}${piece('be-tape', 60, 306, 72, 72)}${piece('be-scissors', 366, 374, 110, 58)}${piece('be-jar', 474, 286, 62, 94)}`;
+  if (filters > 1) return `${dirt([[24, 236, 104, 26, 5], [44, 300, 88, -8, 4], [10, 270, 122, 6, 6], [500, 228, -104, 30, 5], [522, 262, -126, 14, 6], [484, 300, -86, -10, 4], [60, 210, 76, 44, 4], [470, 196, -76, 52, 4]])}${piece('be-box', 142, 124, 252, 255)}${loose(true)}`;
+  // Fan in front, filter behind it: 22 is the depth of the fan, a thick filter is as deep as four thin ones.
+  const deep = 22; const back = deep + (thick > 1 ? 60 : 17); const [ox, oy] = [deep * SLOPE[0], deep * SLOPE[1]];
+  const pleats = `<g>${sides(deep, back, ['#d9b27c', '#bd9058'], '#5a3a1c')}</g>${piece('be-filter', x + 6 + ox, y + h * 0.08 + oy, w - 10, h * 0.875, '', 'none')}`;
+  const card = ring ? `<path d="M${x + 25} ${y + 27}h${w - 50}q9 0 9 9v${h - 62}q0 9 -9 9h-${w - 50}q-9 0 -9 -9v-${h - 62}q0 -9 9 -9zM${cx} ${cy - r * 0.8}a${r * 0.8} ${r * 0.8} 0 1 0 .1 0z" fill="url(#bench-card)" fill-rule="evenodd" stroke="#5a3a1c" stroke-width="2.500"/><path d="M${x + 24} ${y + 58}h${w * 0.2}M${x + w - 62} ${y + 44}h38M${x + 24} ${y + h - 44}h34M${x + w - 58} ${y + h - 56}h34" stroke="#a87a42" stroke-width="1.500" opacity=".7"/><circle cx="${cx}" cy="${cy}" r="${r * 0.8 - 2.5}" fill="none" stroke="#3b2208" stroke-width="5" opacity=".28"/>${[[x + 19, y + 32, -45], [x + w - 19, y + 32, 45], [x + 19, y + h - 24, 45], [x + w - 19, y + h - 24, -45]].map(([tx, ty, a]) => `<rect x="-17" y="-7" width="34" height="14" rx="1.500" transform="translate(${tx} ${ty}) rotate(${a})" fill="#c3c8cd" stroke="#7b838c" stroke-width="1.300"/>`).join('')}` : '';
+  const far = x + w + back * SLOPE[0];
+  return `${dirt([[far + 150, 176, -118, 52, 5], [far + 176, 236, -146, 12, 6], [far + 132, 268, -104, -16, 4], [far + 160, 206, -128, 34, 4], [far + 120, 150, -96, 76, 4], [far + 184, 290, -150, -34, 5]])}${pleats}<g>${sides(0, deep, ['#e8ebee', '#b4bcc6'], '#4a5564')}</g>${taped(deep * 0.35, deep + (back - deep) * (thick > 1 ? 0.42 : 0.9))}${piece('be-fan', x, y, w, h)}${spin}${card}${loose(ring)}`;
 }
 
 function initBench() {
   const root = document.querySelector('.bench'); let chosen = 4; let results = []; let plan = null;
-  root.innerHTML = `<div class="bench__top"><svg viewBox="0 0 560 640" role="img" aria-label="">${eager(piece('be-tools', 24, 8, 250, 198) + piece('be-funnel', 420, 22, 84, 96) + piece('be-table', 8, 340, 544, 283))}<ellipse cx="268" cy="380" rx="170" ry="17" fill="#3b1f08" opacity=".3"/><g class="bench__box"></g></svg></div>
+  root.innerHTML = `<div class="bench__top"><svg viewBox="0 0 560 640" role="img" aria-label="">${eager(piece('be-tools', 24, 8, 250, 198) + piece('be-funnel', 420, 22, 84, 96) + piece('be-table', 8, 340, 544, 283))}<defs><linearGradient id="bench-card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ab70"/><stop offset=".5" stop-color="#c99a5c"/><stop offset="1" stop-color="#b98848"/></linearGradient></defs><ellipse cx="268" cy="380" rx="170" ry="17" fill="#3b1f08" opacity=".3"/><g class="bench__box"></g></svg></div>
     <div class="bench__paper"><h3>Build a filter for smoky days</h3><p>On the worst days no window helps, and a good air cleaner costs a lot. A box fan and furnace filters do the same job. These four were measured by the US EPA with wildfire smoke.</p>
       <div class="bench__list" role="group" aria-label="What to build">${BOXES.map((b, i) => `<button type="button" data-box="${i}"><span>${b.name}</span><i><u></u></i><b></b></button>`).join('')}</div>
       <p class="bench__say" role="status"></p>
@@ -120,6 +136,7 @@ function initBench() {
     say.textContent = `It cleans ${b.clean} m³ of air an hour. In your room the dust ${state.live ? 'today' : 'on this day'} goes from ${Math.round(none)} to ${Math.round(here)} µg/m³ with the window used the same way.${fresher(b)}`;
   };
   const work = () => {
+    if (!state.series) return; // the air is still on its way, "day" draws it
     // The window stays as in the plan without a box, so that only the box makes the difference.
     plan = planFor({ ...state.settings, cleaner: 0 });
     results = BOXES.map((b) => { const { room, household } = specOf({ ...state.settings, cleaner: b.clean }); const day = makeDay(state.series, state.start, room, household); return summarize(day, play(day, plan.positions)).pm25; }); const most = Math.max(...results, 1);

@@ -7,6 +7,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/scene.css';
 import '../styles/sections.css';
+import '../styles/bedroom.css';
 import '../styles/lower.css';
 import '../styles/town.css';
 import '../styles/trip.css';

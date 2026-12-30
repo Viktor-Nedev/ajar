@@ -6,7 +6,7 @@ import { begin, freshen, pastDate, state, subscribe } from './store.js';
 import { holdScroll, initReveals, initScroll, initStillness, openShutters, reduced } from './ui/motion.js';
 import { unpack } from './ui/art.js';
 import { initHero, setGuessed } from './ui/hero.js';
-import { startTour } from './ui/facade.js';
+import { startDay } from './ui/flow.js';
 import { initSeams } from './ui/seams.js';
 import { initLift } from './ui/lift.js';
 import { initSash } from './ui/sash.js';
@@ -48,7 +48,7 @@ openShutters(firstPlan, flown).then(() => {
   initReveals();
   initStillness();
   ScrollTrigger.refresh();
-  if (!reduced && scrollY < 80) startTour();
+  if (!reduced) startDay();
 });
 
 started.then(({ guessed, offline }) => {
