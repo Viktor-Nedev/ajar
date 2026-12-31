@@ -42,9 +42,9 @@ function pack(to, href) {
 }
 
 let flying = false;
-async function fly(to, href, fromMap) {
+async function fly(to, href, fromMap, walked) { // `walked`: the visitor stands in front of the door already
   flying = true; holdScroll(true); pack(to, href);
-  const [ax, ay] = SPOTS[START].door; const [bx, by] = SPOTS[to].door; const far = Math.hypot(bx - ax, by - ay);
+  const [bx, by] = SPOTS[to].door; const [ax, ay] = walked ? [bx, by] : SPOTS[START].door; const view = fromMap && document.querySelector('dialog.town').view; const far = Math.hypot(bx - ax, by - ay);
   const box = Object.assign(document.createElement('div'), { className: 'trip' }); box.setAttribute('aria-hidden', 'true');
   const [cx, cy] = [(ax + bx) / 2, Math.min(ay, by) - 90 - far * 0.16]; // the pigeon flies in a bow
   const on = (t) => [(1 - t) ** 2 * ax + 2 * t * (1 - t) * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by];
@@ -52,7 +52,7 @@ async function fly(to, href, fromMap) {
   box.innerHTML = `<div class="trip__map"><img src="${art('bg-town-map')}" alt="" decoding="sync" />
       <svg viewBox="0 0 ${MAP.w} ${MAP.h}">${dots.map((t) => { const [x, y] = on(t); return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.500" opacity="0"/>`; }).join('')}<ellipse class="trip__shade" rx="15" ry="6"/></svg>
       <div class="trip__bird"><img src="${art('fly-up')}" alt="" /><img src="${art('fly-down')}" alt="" />${me.face ? `<i class="mini">${drawFace(me.face)}</i>` : ''}</div></div>
-    ${['cloud-3', 'cloud-2', 'cloud-1'].map((n, i) => `<img class="trip__cloud trip__cloud--${i}" src="${art(n)}" alt="" />`).join('')}${cover(to)}`;
+    ${(walked ? [] : ['cloud-3', 'cloud-2', 'cloud-1']).map((n, i) => `<img class="trip__cloud trip__cloud--${i}" src="${art(n)}" alt="" />`).join('')}${cover(to)}`;
   const map = box.querySelector('.trip__map'); const bird = box.querySelector('.trip__bird'); const shade = box.querySelector('.trip__shade');
   const circles = [...box.querySelectorAll('circle')]; const [up, down] = bird.children; const front = box.querySelector('.cover');
   const fit = Math.max(innerWidth / MAP.w, innerHeight / MAP.h); const close = Math.max(1.9, 1.5 / fit);
@@ -64,14 +64,14 @@ async function fly(to, href, fromMap) {
   const now = { u: 0, zoom: 0 };
   const draw = () => {
     const { u, zoom } = now; const t = Math.min(1, u * 1.12);
-    const start = fromMap ? 1 : close; const dip = Math.sin(Math.PI * u) * Math.min(0.55, far / 1500);
+    const start = view ? view.z : close; const dip = Math.sin(Math.PI * u) * Math.min(0.55, far / 1500);
     const z = Math.max(1, Math.exp(mix(Math.log(start), Math.log(close), u)) * (1 - dip)) * 14 ** (zoom * 0.62);
-    const from = fromMap ? [MAP.w / 2, MAP.h / 2] : [ax, ay];
+    const from = view ? [view.x, view.y] : [ax, ay];
     look(mix(from[0], bx, u), mix(from[1], by, u), z); const [dx, dy] = seen(bx, by);
     const [x, y] = on(t); const flap = Math.floor(u * 15) % 2;
-    bird.style.transform = `translate(${x - 38}px, ${y - 40}px) scaleX(${bx > ax ? -1 : 1}) rotate(${mix(9, -9, t)}deg)`; bird.style.opacity = u > 0.97 ? 0 : 1;
+    bird.style.transform = `translate(${x - 38}px, ${y - 40}px) scaleX(${bx > ax ? -1 : 1}) rotate(${mix(9, -9, t)}deg)`; bird.style.opacity = walked || u > 0.97 ? 0 : 1;
     up.style.opacity = flap; down.style.opacity = 1 - flap;
-    shade.setAttribute('cx', mix(ax, bx, t)); shade.setAttribute('cy', mix(ay, by, t));
+    shade.style.opacity = walked ? 0 : ''; shade.setAttribute('cx', mix(ax, bx, t)); shade.setAttribute('cy', mix(ay, by, t));
     circles.forEach((c, i) => c.setAttribute('opacity', dots[i] < t - 0.02 ? 0.95 : 0));
     // The front grows out of its own little door on the map.
     const size = Math.exp(mix(Math.log(0.075), 0, zoom)); const cut = (1 - zoom) ** 1.5;
@@ -91,7 +91,7 @@ async function fly(to, href, fromMap) {
     try { sessionStorage.setItem(NOTE, JSON.stringify({ to, at: Date.now(), html: to === 'building' ? '' : front.outerHTML, fonts: performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /-latin-wght.*woff2$/.test(n)) })); } catch { /* the door is simply not there */ }
     location.href = href;
   };
-  const long = mix(0.85, 1.2, Math.min(1, far / 1200)); let trips = 1; try { trips = Number(sessionStorage.getItem(`${NOTE}s`)) + 1; sessionStorage.setItem(`${NOTE}s`, trips); } catch { /* every flight is the first one */ }
+  const long = walked ? 0.6 : mix(0.85, 1.2, Math.min(1, far / 1200)); let trips = 1; try { trips = Number(sessionStorage.getItem(`${NOTE}s`)) + 1; sessionStorage.setItem(`${NOTE}s`, trips); } catch { /* every flight is the first one */ }
   const flight = gsap.timeline({ onUpdate: draw, onComplete: go })
     .to(now, { u: 1, duration: long, ease: 'power2.inOut' }, fromMap ? 0.05 : 0.16)
     .to(now, { zoom: 1, duration: 0.55, ease: 'power2.inOut' }, '-=0.24')
@@ -110,7 +110,7 @@ export function initTrips() {
     const to = placeOf(link);
     if (!to || reduced || navigator.connection?.saveData) return;
     event.preventDefault();
-    if (!flying) fly(to, link.href, Boolean(link.closest('dialog.town')) && innerWidth > 860);
+    if (!flying) fly(to, link.href, Boolean(link.closest('dialog.town')), Boolean(link.dataset.walked));
   });
   const near = (event) => { const link = event.target.closest?.('a[href]'); const to = link && !reduced && placeOf(link); if (to) pack(to, link.href); };
   ['pointerover', 'focusin', 'touchstart'].forEach((kind) => document.addEventListener(kind, near, { passive: true }));

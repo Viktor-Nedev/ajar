@@ -17,7 +17,7 @@ import { initBoiler } from './ui/boiler.js';
 import { initProof } from './ui/proof.js';
 import { initIntercom } from './ui/intercom.js';
 import { initFinale } from './ui/finale.js';
-import { openTown } from './shell/town.js';
+import { initTown } from './shell/town.js';
 import { initMine } from './account/mine.js';
 import { arrive, arriving, initTrips } from './shell/trip.js';
 
@@ -35,7 +35,7 @@ initBoiler();
 initIntercom();
 initFinale();
 initMine();
-document.addEventListener('click', (event) => { if (event.target.closest('[data-town]')) openTown(); });
+initTown();
 initTrips();
 
 const firstPlan = new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); done(); } }); });

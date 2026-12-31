@@ -50,3 +50,12 @@ export function drawSitting(list) {
   const hand = `<path d="M44 294C50 282 80 282 86 294C88 306 70 312 56 308C44 306 40 300 44 294Z" fill="${skin}" ${EDGE}/>`;
   return frame('240 400', `${bare ? both(arm) : ''}${person(face)}<g transform="matrix(1.17 0 0 1 -20.4 0)">${both(leg)}</g>${both(hand)}`);
 }
+
+/** The same person on their feet, for the walk through the town: two legs that can swing under a body that can sway. On 240 by 430. */
+export function drawWalking(list) {
+  const face = cleanFace(list); const EDGE = 'stroke="#33241f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'; const legs = face[5] === 7 ? '#7a5638' : '#3a4668'; const skin = SKIN[face[1]]; const bare = [0, 2, 5].includes(face[4]);
+  const leg = (side) => `<g class="walker__leg walker__leg--${side}"><path d="${side === 'l' ? 'M66 282H121L118 344L115 400H76Z' : 'M174 282H119L122 344L125 400H164Z'}" fill="${side === 'l' ? legs : shade(legs, 0.84)}" ${EDGE}/><path d="${side === 'l' ? 'M74 396H117V424H58C55 408 62 400 74 396Z' : 'M166 396H123V424H182C185 408 178 400 166 396Z'}" fill="#8a4a2c" ${EDGE}/></g>`;
+  const both = (one) => one + `<g transform="matrix(-1 0 0 1 240 0)">${one}</g>`;
+  const arm = `<path d="M32 232C26 258 30 282 42 300L72 294C64 276 64 258 70 238Z" fill="${skin}" ${EDGE}/>`; const hand = `<path d="M38 292C44 282 72 282 76 293C78 308 66 316 54 314C42 312 36 302 38 292Z" fill="${skin}" ${EDGE}/>`;
+  return frame('240 430', `${leg('r')}${leg('l')}<g class="walker__body">${bare ? both(arm) : ''}${person(face)}${both(hand)}</g>`).replace('face6', 'face6 walker__pic');
+}

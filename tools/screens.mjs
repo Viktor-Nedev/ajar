@@ -25,7 +25,7 @@ const all = [
   () => shot('cellar', '#day=toronto', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
   ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=toronto`, wide)),
   () => shot('door', 'door/#day=toronto', wide, async (p) => { await p.evaluate(() => { localStorage.setItem('ajar:me:v1', JSON.stringify({ name: 'Maya', nick: [0, 0, 42], face: [2, 4, 5, 0, 1, 3, 0, 0, 0, 2, 0, 5], since: '2026-12-20' })); }); await p.reload(); await p.waitForTimeout(3600); }),
-  () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(2600); }),
+  () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(1800); await p.click('.town [data-street=out]'); await p.waitForTimeout(2600); }),
   () => shot('phone', '#day=toronto', [390, 844]),
 ];
 // Two at a time, so that the animations keep their pace.

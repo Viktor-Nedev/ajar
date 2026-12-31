@@ -48,7 +48,7 @@ Every place has its own page. The way there is a flight over the painted map of 
 
 | | |
 |---|---|
-| ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The last button in the lift opens it on every page. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
+| ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The last button in the lift opens it on every page. Drag it, zoom it, or step out and walk through the streets as the face you have drawn, with eight things about the air to find on the way. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
 | ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
 | ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A card for the first week at home. |
 | ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. A logbook in which the class notes every airing and the reading of its CO₂ meter. |
@@ -128,7 +128,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 126 tests: physics, planner, data, languages, page, offline, diary, bell
+npm test          # 130 tests: physics, planner, data, languages, page, offline, diary, bell, streets
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
@@ -165,7 +165,7 @@ Only for people who move in:
 
 - **It stores** a first name, a painted face (twelve numbers), the airings and the points of the day. An email only if somebody wants to open the door from another device.
 - **Health answers never leave the browser** unless somebody presses "Carry my home to my other devices".
-- **Strangers** see a face and a nickname made of two ready words and a number. There is no free text between strangers, only six ready greetings.
+- **Strangers** see a face, a nickname made of two ready words and a number, and where that face walks on the map, but only after you step out into the street. There is no free text between strangers, only six ready greetings.
 - **The bell** sends the hour and the room to the database, never the reason, and the message is encrypted for that one device.
 - **"Delete everything"** on the doormat removes all of it at once. Every row is protected by [rules in the database](supabase/schema.sql).
 
