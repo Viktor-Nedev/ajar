@@ -11,5 +11,6 @@ import '../styles/bedroom.css';
 import '../styles/lower.css';
 import '../styles/town.css';
 import '../styles/trip.css';
+import '../styles/guide.css';
 import '../styles/print.css';
 import './offline.js';

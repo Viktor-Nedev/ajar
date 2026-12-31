@@ -14,6 +14,7 @@ import { initLastStop, lastStop } from './footer.js';
 import { tabsBar } from './tabs.js';
 import { initWhere } from './where.js';
 import { initMine } from '../account/mine.js';
+import { greet, initGuide } from './guide.js';
 
 const stop = (p) => `<a href="${linkTo(p.id)}"${p.id === here ? ' aria-current="page"' : ''}><b>${p.icon}</b><span>${p.name}</span></a>`;
 
@@ -29,11 +30,13 @@ export async function openPlace(build) {
   initWhere(document.querySelector('.where'));
   build();
   initMine();
+  initGuide();
   unpack();
   holdScroll(false);
   initReveals();
   initStillness();
-  arrive(new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); requestAnimationFrame(() => requestAnimationFrame(done)); } }); }));
+  const landed = arrive(new Promise((done) => { const off = subscribe((_, change) => { if (change === 'day') { off(); requestAnimationFrame(() => requestAnimationFrame(done)); } }); }));
+  landed.then(() => greet());
   try { await begin(); } catch { /* the saved day stays */ }
   ScrollTrigger.refresh();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });

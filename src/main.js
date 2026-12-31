@@ -20,6 +20,7 @@ import { initFinale } from './ui/finale.js';
 import { initTown } from './shell/town.js';
 import { initMine } from './account/mine.js';
 import { arrive, arriving, initTrips } from './shell/trip.js';
+import { greet, initGuide } from './shell/guide.js';
 
 history.scrollRestoration = 'manual';
 initScroll();
@@ -35,6 +36,7 @@ initBoiler();
 initIntercom();
 initFinale();
 initMine();
+initGuide();
 initTown();
 initTrips();
 
@@ -49,6 +51,7 @@ openShutters(firstPlan, flown).then(() => {
   initStillness();
   ScrollTrigger.refresh();
   if (!reduced) startDay();
+  greet(3200);
 });
 
 started.then(({ guessed, offline }) => {

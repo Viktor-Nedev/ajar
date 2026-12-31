@@ -85,6 +85,7 @@ const jobs = sizes.flatMap((size) => pages.map((page) => ({ size, page }))); let
 async function work({ size, page: name }) {
   const [width, height] = size.split('x').map(Number); const phone = width < 700;
   const page = await browser.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}')); // Mr Petrov asks nobody here
   const lines = new Map(); page.on('pageerror', (e) => lines.set(`error ${e.message}`, 1));
   const reply = await page.goto(`${site}${name === 'building' ? '' : `${name}/`}#day=${day}`); if (reply.status() >= 400) { await page.close(); return; }
   await page.waitForTimeout(2600);

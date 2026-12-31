@@ -8,6 +8,7 @@ const says = (page, text) => page.waitForFunction((x) => document.body.innerText
 const toMap = (page) => page.evaluate(() => document.querySelector('.ending .townmap').scrollIntoView({ block: 'center', behavior: 'instant' }));
 async function person(path, face, size = { width: 1440, height: 900 }) {
   const page = await (await browser.newContext({ viewport: size })).newPage(); page.setDefaultTimeout(6000); page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}'));
   if (face) await page.addInitScript((f) => { if (!localStorage.getItem('ajar:me:v1')) localStorage.setItem('ajar:me:v1', JSON.stringify({ nick: f.slice(0, 3), face: f })); }, face);
   await page.goto(SITE + (face ? 'door/' : path), { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(900);
   if (face) { await page.click('.plate7 [type=submit]'); await says(page, 'This is your door now.'); await page.goto(SITE + path, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(900); }

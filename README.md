@@ -27,6 +27,14 @@ Three minutes, five clicks:
 
 Then the honest part: [does it work, and where does it fail](#does-it-work).
 
+## Mr Petrov shows you around
+
+![An old man with a flat cap stands on a card and explains the house with 24 windows, which is lit up while the rest of the page is dark. A pigeon sits on the frame](docs/screens/guide.jpg)
+
+Nobody has to work this town out alone. On the first visit Mr Petrov from the ground floor asks once whether he may show it. He walks through the page one thing at a time and says what it is and what it is for, the pigeon lands on it, and everything can be tried while he talks. At the end he asks what brings you here and comes along to the right house.
+
+He knows all seven pages, 52 stops in all. He waits in the lift, and at the bottom of a phone, and begins with whatever is on the screen. He can read aloud, he works with the keyboard and a screen reader, and he stands still for people who asked their computer for less motion.
+
 ## The building
 
 Every floor is one part of the answer.
@@ -48,7 +56,7 @@ Every place has its own page. The way there is a flight over the painted map of 
 
 | | |
 |---|---|
-| ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The last button in the lift opens it on every page. Drag it, zoom it, or step out and walk through the streets as the face you have drawn, with eight things about the air to find on the way. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
+| ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The folded map in the lift opens it on every page. Drag it, zoom it, or step out and walk through the streets as the face you have drawn, with eight things about the air to find on the way. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
 | ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
 | ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A card for the first week at home. |
 | ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. A logbook in which the class notes every airing and the reading of its CO₂ meter. |
@@ -128,7 +136,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 130 tests: physics, planner, data, languages, page, offline, diary, bell, streets
+npm test          # 138 tests: physics, planner, data, languages, page, offline, diary, bell, streets, guide
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
@@ -144,7 +152,7 @@ src/places/   home, nursery, school, pharmacy, square, door
 src/account/  diary of airings, pins, families and classes, the bell, the live town
 src/avatar/   the wardrobe, the rules of what lies over what, and the faces
 supabase/     tables, access rules, and the function that rings the bell
-src/shell/    the lift, the map of the town, the flights between the pages, the city field
+src/shell/    the lift, the guide, the map of the town, the flights between the pages, the city field
 tools/        backtest, comparison with real homes, plans for 66 cities, the day of the game, screenshots,
               a search for layout faults on every page and screen size
 tests/        node --test

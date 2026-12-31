@@ -10,6 +10,7 @@ function check(what, ok, more = '') { console.log(`${ok ? 'ok  ' : 'FAIL'} ${wha
 const errors = [];
 async function person(path = 'door/', size = { width: 1440, height: 900 }) {
   const page = await (await browser.newContext({ viewport: size, permissions: ['clipboard-read', 'clipboard-write'] })).newPage(); page.setDefaultTimeout(6000);
+  await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}'));
   page.on('pageerror', (e) => errors.push(e.message)); await page.goto(SITE + path, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('.lift__me', { state: 'attached' }); await page.waitForTimeout(700); return page;
 }
 const shot = async (page, name, selector) => { if (!SHOTS) return; if (selector) await page.locator(selector).first().evaluate((x) => x.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(900); await page.screenshot({ path: `${SHOTS}/${name}.png` }); };

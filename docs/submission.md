@@ -54,6 +54,9 @@ Around the building stands a small town:
 Families share a door with a code: everybody sees at once who has aired which room, and can ring the bell at grandmother's. A class keeps one
 logbook. The bell rings at the right hour, even with Ajar closed. And whoever steps out walks through the painted streets of the town with their own face, and meets the others who are out.
 
+Nobody has to find all this alone. Mr Petrov from the ground floor shows every page to a new visitor, one thing at a time, says what it is for, and
+knows which house fits a pregnant woman, a teacher or a pharmacist.
+
 It works for any city in the world. An account is never needed, and there is nothing to buy.
 
 ## How we built it
@@ -134,5 +137,5 @@ classroom. We show our own failures in the same place as our successes.
 | Health impact | Named people at risk, alerts for heat, smog and carbon monoxide, [the nursery](https://viktor-nedev.github.io/ajar/nursery/), cards for those without a phone |
 | Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md). Free to run, works today in any city |
 | Originality | The room instead of the street, a full-day plan instead of a yes or no, a game, a fridge and a calendar of open windows instead of a dashboard |
-| Execution | Live site with seven pages, 130 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
+| Execution | Live site with seven pages, 138 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
 | Communication | One picture: 24 windows are 24 hours |

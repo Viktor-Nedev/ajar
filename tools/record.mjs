@@ -34,6 +34,7 @@ const SHELL = (css) => `<!doctype html><meta charset="utf-8"><link rel="styleshe
 /** A stage with one page on it, and helpers that act like a calm person with a mouse. */
 async function makeStage(browser, name) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
+  await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}'));
   page.setDefaultTimeout(15000);
   page.on('pageerror', (e) => console.log(name, 'page error:', e.message));
   const html = await (await fetch(SITE)).text();

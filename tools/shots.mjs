@@ -14,6 +14,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 await Promise.all(sizes.map(async (size) => {
   const [width, height] = size.split('x').map(Number);
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, deviceScaleFactor: 1, reducedMotion: args.includes('--calm') ? 'reduce' : 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}'));
   const problems = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.stack));

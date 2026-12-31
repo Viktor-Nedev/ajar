@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
+await page.addInitScript(() => localStorage.setItem('ajar:guide:v1', '{"said":"no"}')); // Mr Petrov asks nobody here
 await page.goto(`${process.argv[2] ?? 'http://localhost:4173/'}#day=athens`);
 await page.waitForTimeout(1500);
 await page.addStyleTag({ content: `.lift, .bell, .now, .hero__days, .hero__status, .sun__tag, .hero__sub { display: none !important; }
