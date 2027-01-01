@@ -7,16 +7,28 @@ const sd = (list) => { const m = mean(list); return Math.sqrt(mean(list.map((x) 
 const pct = (a, b) => Math.round((1 - a / b) * 100);
 const f1 = (x) => x.toFixed(1);
 
-export async function report(rows) {
+export const readRows = async (name) => { try { return JSON.parse(await readFile(new URL(`../.cache/${name}.json`, import.meta.url), 'utf8')); } catch { return []; } };
+const DUSTY = (r) => r.ajar.pm25 > 25; const HOT = (r) => r.closed.night > 27;
+
+export async function report(rows, family = []) {
   const avg = (list, who, key) => mean(list.map((r) => r[who][key]).filter(Number.isFinite));
   const names = [['plan', 'Ajar plan'], ['spoiled', 'Ajar plan, wrong forecast'], ['routine', 'Morning and evening airing'], ['ajar', 'Always ajar'], ['closed', 'Always shut']];
   const table = (list) => ['| | PM2.5 indoors, µg/m³ | Hours in stale air | Hottest at night, °C | Burden |', '|---|---:|---:|---:|---:|',
     ...names.map(([k, label]) => `| ${label} | ${f1(avg(list, k, 'pm25'))} | ${f1(avg(list, k, 'stale'))} | ${f1(avg(list, k, 'night'))} | ${f1(avg(list, k, 'cost'))} |`)].join('\n');
 
-  const dusty = rows.filter((r) => r.ajar.pm25 > 25);
-  const hot = rows.filter((r) => r.closed.night > 27);
+  const dusty = rows.filter(DUSTY);
+  const hot = rows.filter(HOT);
   const clean = rows.filter((r) => r.ajar.pm25 <= 10 && r.closed.night <= 25);
   const share = (list, test) => Math.round((100 * list.filter(test).length) / list.length);
+  // Who is better off, person by person: dust on dusty days, the hottest hour of the night on hot ones.
+  const person = (all, home) => {
+    const list = all.filter((r) => r.home === home); const d = list.filter(DUSTY); const h = list.filter(HOT); const habits = ['plan', 'routine', 'ajar', 'closed'];
+    return { n: list.length, atStake: share(list, (r) => DUSTY(r) || HOT(r)), dustyDays: d.length, hotDays: h.length,
+      dust: Object.fromEntries(habits.map((k) => [k, +f1(avg(d, k, 'pm25'))])), stale: Object.fromEntries(habits.map((k) => [k, +f1(avg(d, k, 'stale'))])), night: Object.fromEntries(habits.map((k) => [k, +f1(avg(h, k, 'night'))])),
+      vsAjar: pct(avg(d, 'plan', 'pm25'), avg(d, 'ajar', 'pm25')), cooler: +(avg(h, 'closed', 'night') - avg(h, 'plan', 'night')).toFixed(1), moreDustThanRoutine: share(d, (r) => r.plan.pm25 > r.routine.pm25 * 1.05) };
+  };
+  const people = { asthma: person(rows, 'asthma'), older: person(rows, 'older'), ...(family.length ? { baby: person(family, 'baby'), pregnant: person(family, 'pregnant') } : {}) };
+  const called = { asthma: 'A child with asthma', older: 'An older person under the roof', baby: 'A newborn', pregnant: 'Somebody expecting a baby' };
   const cities = [...new Set(rows.map((r) => r.city))];
   const byCity = cities.map((city) => {
     const d = dusty.filter((r) => r.city === city); const h = hot.filter((r) => r.city === city);
@@ -34,7 +46,7 @@ export async function report(rows) {
     burden: Object.fromEntries(names.map(([k]) => [k, +f1(avg(rows, k, 'cost'))])),
     clean: { n: clean.length, plan: +f1(avg(clean, 'plan', 'cost')), ajar: +f1(avg(clean, 'ajar', 'cost')), routine: +f1(avg(clean, 'routine', 'cost')) },
     spoiledWorseThanBestHabit: share(rows, (r) => r.spoiled.cost > Math.min(r.ajar.cost, r.closed.cost, r.routine.cost)),
-    actions: +f1(avg(rows, 'plan', 'actions')), byCity,
+    actions: +f1(avg(rows, 'plan', 'actions')), byCity, people,
   };
   await writeFile(new URL('../src/data/backtest.json', import.meta.url), `${JSON.stringify(out, null, 2)}\n`);
   // Every day on its own, for the board on the ground floor: one line per city and season.
@@ -94,11 +106,21 @@ The plan asks for ${out.actions} moves a day on average.
 |---|---:|---:|---:|---:|
 ${byCity.map((c) => `| ${c.city} | ${c.dusty} | ${c.dustSaved === null ? 'too few days' : `${c.dustSaved}%`} | ${c.hot} | ${c.cooler === null ? 'too few days' : `${c.cooler} °C`} |`).join('\n')}
 
+## Person by person
+
+The newborn and the pregnancy were added later, on the same days and cities, and are **not** part of the ${rows.length} above. They are at home
+all day, in an ordinary bedroom, the newborn together with both parents.
+
+| | Days | With dust or heat | Dusty days: plan / morning and evening / always ajar / shut, µg/m³ | Hot nights: plan / always shut, °C |
+|---|---:|---:|---:|---:|
+${Object.entries(people).map(([k, p]) => `| ${called[k]} | ${p.n} | ${p.atStake}% | ${p.dust.plan} / ${p.dust.routine} / ${p.dust.ajar} / ${p.dust.closed} | ${p.night.plan} / ${p.night.closed} |`).join('\n')}
+${people.baby ? `
+For a newborn the plan takes ${people.baby.vsAjar}% of the dust away against a window left ajar, and makes the hottest hour of a hot night ${people.baby.cooler} °C cooler than a shut
+window. Against airing in the morning and in the evening it is ${people.baby.dust.plan > people.baby.dust.routine ? 'worse' : 'better'} on dust (${people.baby.dust.plan} against ${people.baby.dust.routine} µg/m³), and ${people.baby.stale.plan > people.baby.stale.routine ? 'worse' : 'better'} on stale air (${people.baby.stale.plan} against ${people.baby.stale.routine} hours on dusty days).
+` : ''}
 Spread between days is large. On dusty days the saving against always ajar has a standard deviation of ${Math.round(sd(dusty.map((r) => 100 * (1 - r.plan.pm25 / r.ajar.pm25))))} percentage points.
 `);
   console.log(JSON.stringify(out, null, 1));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await report(JSON.parse(await readFile(new URL('../.cache/rows.json', import.meta.url), 'utf8')));
-}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await report(await readRows('rows'), await readRows('rows-family'));

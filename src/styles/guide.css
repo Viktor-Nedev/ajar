@@ -8,7 +8,8 @@
 .guide__card h2 { font: 850 2.25rem/1.02 var(--sign); letter-spacing: 0; margin: 0; text-wrap: balance; }
 .guide__say { margin-top: 9px; font-size: 1.32rem; line-height: 1.4; } .guide__todo { margin-top: 8px; font: 750 1.28rem/1.3 var(--label); color: var(--enamel); } .guide__todo:empty { display: none; }
 .guide__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 18px; } .guide__do .btn[disabled] { visibility: hidden; }
-.hail .guide__do { justify-content: flex-start; } .hail { --him: 138px; width: 540px; padding-top: 24px; animation: hail 0.7s var(--swing) both; } @keyframes hail { from { transform: translateY(60px); opacity: 0; } }
+.hail .guide__do { justify-content: flex-start; } /* He always asks from the same corner: at the bottom, beside the lift. */
+.hail { --him: 138px; width: 540px; left: auto; top: auto; right: 104px; bottom: 16px; padding-top: 24px; animation: hail 0.7s var(--swing) both; } @keyframes hail { from { transform: translateY(60px); opacity: 0; } }
 
 .guide__top { display: flex; align-items: center; gap: 4px; margin: -6px -10px 6px 0; } .guide__n { margin-right: auto; font: 700 1.15rem/1 var(--label); color: var(--ink-2); } .guide__n b { font-weight: 850; color: var(--ink); }
 .guide__top button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: none; color: var(--ink); padding: 0; } .guide__top svg { width: 25px; height: 25px; } .guide__top button:hover { background: rgb(22 33 58 / 0.1); } .guide__top button:is([aria-expanded='true'], [aria-pressed='true']) { background: var(--ink); color: var(--lamp); }

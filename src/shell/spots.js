@@ -6,14 +6,14 @@ const around = (b, by) => [b[0] - by, b[1] - by, b[2] + by, b[3] + by];
 export const hull = (boxes) => boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 
 const STEP = 20; // how far a card would rather move than cover one row of pixels
-/** The best place for a card of `size` inside `room`: near its home at the bottom left, away from everything in `keep`. `shy` makes it go further for that. */
-export function place(size, room, keep, home = [room[0], room[3] - size[1]], shy = 1) {
+/** The best place for a card of `size` inside `room`: near its home at the bottom left, away from everything in `keep`. */
+export function place(size, room, keep, home = [room[0], room[3] - size[1]]) {
   const [w, h] = size; let best = null;
   const [endX, endY] = [Math.max(room[0], room[2] - w), Math.max(room[1], room[3] - h)];
   const steps = (from, to) => Array.from({ length: Math.ceil((to - from) / STEP) + 1 }, (_, i) => Math.max(from, to - i * STEP));
   for (const y of steps(room[1], endY)) for (const x of steps(room[0], endX)) {
     const over = keep.reduce((sum, k) => sum + lap([x, y, x + w, y + h], around(k, 12)), 0);
-    const cost = over * shy + STEP * Math.hypot(x - home[0], y - home[1]); if (!best || cost < best.cost - 0.01) best = { x, y, cost, over };
+    const cost = over + STEP * Math.hypot(x - home[0], y - home[1]); if (!best || cost < best.cost - 0.01) best = { x, y, cost, over };
   }
   return best;
 }

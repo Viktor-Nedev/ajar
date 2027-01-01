@@ -77,4 +77,19 @@ The plan asks for 2.3 moves a day on average.
 | Delhi | 119 | 33% | 63 | 1.3 °C |
 | Santiago | 58 | 47% | 8 | 2.8 °C |
 
+## Person by person
+
+The newborn and the pregnancy were added later, on the same days and cities, and are **not** part of the 1488 above. They are at home
+all day, in an ordinary bedroom, the newborn together with both parents.
+
+| | Days | With dust or heat | Dusty days: plan / morning and evening / always ajar / shut, µg/m³ | Hot nights: plan / always shut, °C |
+|---|---:|---:|---:|---:|
+| A child with asthma | 744 | 50% | 30.5 / 34.6 / 54.5 / 27.8 | 29.3 / 31.2 |
+| An older person under the roof | 744 | 46% | 31.4 / 32.8 / 51.8 / 26.9 | 29.1 / 31 |
+| A newborn | 744 | 57% | 39.4 / 32.6 / 52.1 / 26.7 | 28.3 / 31.7 |
+| Somebody expecting a baby | 744 | 51% | 34.2 / 32.8 / 52.1 / 26.8 | 28.7 / 31.3 |
+
+For a newborn the plan takes 24% of the dust away against a window left ajar, and makes the hottest hour of a hot night 3.4 °C cooler than a shut
+window. Against airing in the morning and in the evening it is worse on dust (39.4 against 32.6 µg/m³), and better on stale air (13.7 against 21.3 hours on dusty days).
+
 Spread between days is large. On dusty days the saving against always ajar has a standard deviation of 17 percentage points.

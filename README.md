@@ -2,18 +2,24 @@
 
 # Ajar
 
-**The right hour to open a window.** Live at **[viktor-nedev.github.io/ajar](https://viktor-nedev.github.io/ajar/)**
-
-HackTheCure 2026, track: Environmental Development.
+**The right hour to open a window.** Live at **[viktor-nedev.github.io/ajar](https://viktor-nedev.github.io/ajar/)**, no account, nothing to buy, any city.
 
 On 18 July 2026 smoke from forest fires lay over Toronto: 101 µg/m³ of fine dust at eight in the morning, 9 at four in the
 afternoon. Same street, same window, ten times the dust. Air quality apps show the street. People sleep in rooms.
 
 Ajar works out what happens **inside one room** over the next 24 hours: dust, traffic fumes, ozone, pollen, heat, cold,
 damp and stale air. Then it says when to open the window, when to leave it ajar, when to air for ten minutes and when to
-shut it. The plan fits on a card for the fridge, in twelve languages, for people who do not use apps.
+shut it, and why. The plan fits on a card for the fridge, in twelve languages, for people who do not use apps.
 
-No account needed, nothing to buy, any city.
+HackTheCure 2026. Built between 27 December and 2 January.
+
+## Three tracks, three houses
+
+| [![The game with the window in the morning smoke](docs/screens/window.jpg)](https://viktor-nedev.github.io/ajar/) | [![A nursery with nine numbered things to check](docs/screens/nursery.jpg)](https://viktor-nedev.github.io/ajar/nursery/) | [![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg)](https://viktor-nedev.github.io/ajar/school/) |
+|---|---|---|
+| **Environmental Development**<br>[The building](https://viktor-nedev.github.io/ajar/) | **Maternal, Child & Reproductive Health**<br>[The nursery](https://viktor-nedev.github.io/ajar/nursery/) | **Health Education & Misinformation**<br>[The school](https://viktor-nedev.github.io/ajar/school/) |
+| Smoke, dust and heat are forecast for the street. People meet them in the bedroom, and nobody tells them when to open the window. | Heat and dirty air weigh most before birth and in the first weeks. Official advice gives a temperature. It cannot know this room, or today's weather. | "Plants clean the air." "You catch a cold from cold air." Much of what people believe about air is wrong, and the right answer is hard to find. |
+| **Ajar** turns a public forecast into an hourly plan for one room and the person in it. It is [checked](#does-it-work) on 1,488 real room-days in 12 cities, and the days on which it fails are shown too. | **Ajar** makes a plan for pregnancy, for a newborn and for a child with asthma. It finds nine dangers in the room, with official advice for each, the best hour for the pram, and prints one page for the first week at home. | **Ajar** answers sixteen such claims in plain words, each with its source. It brings a lesson of 45 minutes with four experiments, and a timetable for the windows of a class. |
 
 ## Start here
 
@@ -22,18 +28,90 @@ Three minutes, five clicks:
 1. **[Hold the window yourself](https://viktor-nedev.github.io/ajar/#window)** through one real evening of smog, and try to beat the plan.
 2. **[Ask what happens if you fry dinner](https://viktor-nedev.github.io/ajar/#flat)** in a room like yours.
 3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for nine things that are not right.
-4. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
-5. **[Move in](https://viktor-nedev.github.io/ajar/door/)**, make a face, and press "I did it" after the next airing.
+4. **[Vote: myth or fact?](https://viktor-nedev.github.io/ajar/school/#myths)** on what people say about air.
+5. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
 
-Then the honest part: [does it work, and where does it fail](#does-it-work).
+Or let Mr Petrov from the ground floor show you around. He asks once, at the bottom right of the first page.
 
-## Mr Petrov shows you around
+## Who is better off, and by how much
 
-![An old man with a flat cap stands on a card and explains the house with 24 windows, which is lit up while the rest of the page is dark. A pigeon sits on the frame](docs/screens/guide.jpg)
+People whose bodies cope badly with dust and heat, and who spend most of the day at home. On about half of the replayed days there was
+dust or heat to do something about. All numbers are results of our model on real past weather, not measurements in homes.
 
-Nobody has to work this town out alone. On the first visit Mr Petrov from the ground floor asks once whether he may show it. He walks through the page one thing at a time and says what it is and what it is for, the pigeon lands on it, and everything can be tried while he talks. At the end he asks what brings you here and comes along to the right house.
+| | On dusty days, dust indoors with the window always ajar | With the plan | On hot nights, compared with a shut window |
+|---|---:|---:|---:|
+| A child with asthma | 54.5 µg/m³ | **30.5** | **1.9 °C cooler** |
+| An older person under the roof | 51.8 µg/m³ | **31.4** | **1.9 °C cooler** |
+| Somebody expecting a baby | 52.1 µg/m³ | **34.2** | **2.6 °C cooler** |
+| A newborn | 52.1 µg/m³ | **39.4** | **3.4 °C cooler** |
 
-He knows all seven pages, 52 stops in all. He waits in the lift, and at the bottom of a phone, and begins with whatever is on the screen. He can read aloud, he works with the keyboard and a screen reader, and he stands still for people who asked their computer for less motion.
+A newborn shares the room with two parents, all day. There the plan trades some dust for fresh and cooler air: on dusty days, airing
+only in the morning and in the evening let in less dust (32.6) but left the family in stale air for almost eight hours longer. Every row, with every
+habit next to it: [docs/backtest.md](docs/backtest.md#person-by-person).
+
+## How it reaches people
+
+Those who need the plan most are the least likely to install anything. So it is made to travel through people they
+already trust, and to end on paper.
+
+| Who hands it over | What the person gets | Why it is easy |
+|---|---|---|
+| **A pharmacist**, with the medicine | The window card in big letters, in their language | [The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/) prints a sheet for the whole street in one go. A poster for the door carries a code that opens the plan for one's own room |
+| **A midwife**, before going home | The page for the first week, for the door of the baby's room | One sheet, with the hours to air and nine things to check |
+| **A teacher** | A timetable for the windows, a quiz and a lesson | Ready to print, and no meter is needed |
+| **A town hall or a clinic** | A small window for its own website, and a calendar that renews itself | One line to copy, and no tracking |
+| **A daughter in another city** | A shared door: who has aired today, and a bell to ring at grandmother's | One code, no email |
+
+## What is different
+
+| | Looks at | Tells you |
+|---|---|---|
+| An air quality index, such as [AirNow](https://www.airnow.gov/) | The air outside, area by area | How clean it is |
+| A window app, such as [Open Your Windows](https://openyourwindows.app/) | Weather, air and pollen outside | Open, maybe or keep closed, right now |
+| A CO₂ meter | The room, this minute | That the air has gone stale |
+| **Ajar** | What comes into one room, stays there and builds up over 24 hours | Which hours to open, how far and why, for the person who sleeps there. On a screen or on paper |
+
+We did not find another tool that plans the air inside a room for a whole day and prints it for somebody without a phone. Others think about
+windows too and we learned from them, also from Breeze In and Coolhouse.
+
+## Does it work?
+
+We replayed **1,488 room-days** of real weather in 12 cities and let the plan compete with ordinary habits.
+These are results of our model, not measurements in real homes.
+
+| | Dusty days: PM2.5 indoors | Hours in stale air | Hot days: hottest at night |
+|---|---:|---:|---:|
+| **Ajar plan** | **30.9 µg/m³** | 13.4 | **29.2 °C** |
+| Airing morning and evening | 33.7 | 12.1 | 30.6 |
+| Always ajar | 53.2 | 0.3 | 30.7 |
+| Always shut | 27.4 | 16.4 | 31.1 |
+
+And where it does not help:
+
+- On clean, mild days there is little to gain. Open the window and enjoy it.
+- In a heatwave no window is enough. On 98% of hot days the room still passed the 24 °C that WHO advises for the night.
+- With a badly wrong forecast, one of the three habits did better on 24% of days.
+
+The whole table, city by city: [docs/backtest.md](docs/backtest.md).
+
+**Against real sensors.** We also held the model against 1,741 night hours measured in two London homes by other
+researchers. Measured inside: 4.0 µg/m³. Our model: 4.8. It follows single hours only weakly, and it showed that our window left ajar moved
+too much air. We halved it, and our own headline number fell from 48% to 42%: [docs/validation.md](docs/validation.md).
+
+## Can it keep going?
+
+- **Cost.** The site is plain files, and everything is worked out in the browser. Forecasts are free and open. The part with accounts fits into a
+  free plan and can be left out. One scheduled job refreshes 66 cities four times a day without anybody touching it.
+- **Upkeep.** 138 tests and a search for layout faults on every page guard each change. The code is open, under the MIT licence.
+- **Next.** Cheap sensors in thirty bedrooms for one winter, to measure how far off the model is. Nobody has yet tested timed window opening alone in a
+  trial, so Ajar promises no fewer asthma attacks.
+
+| What stands in the way | What we do about it |
+|---|---|
+| Forecasts are wrong, and too coarse for a street | The plan was also tested with a spoiled forecast. Sensors on nearby balconies can correct it, and the site says how sure it is |
+| Every room is different | Two readings of a CO₂ meter tell the plan how leaky this one is |
+| A translation with a mistake does harm | We ask that a native speaker reads a language once before anybody hands out cards in it |
+| Somebody trusts the window too much | Every card names the point where a window is not enough, and when to call a doctor |
 
 ## The building
 
@@ -85,38 +163,13 @@ try has to fail. How to set up your own, with the bell on the phone and a stand-
 It all works on a phone, with a keyboard and with a screen reader. It can be added to the home screen, and without a connection it
 opens the places you have seen with the last forecast, and says how old that is.
 
-## Who it is for
+## Mr Petrov shows you around
 
-- **People at risk from bad air and heat at home.** Older people under the roof, children with asthma, weak hearts. They
-  get a plan for their room instead of a number for their city.
-- **Parents.** Pregnancy, the first weeks and small children, with official advice only and a clear line where the
-  doctor takes over.
-- **Teachers, pharmacists and neighbours.** People others already trust. They get a timetable, a poster, a lesson and
-  cards to hand out, and myths answered with sources.
+![An old man with a flat cap stands on a card and explains the house with 24 windows, which is lit up while the rest of the page is dark. A pigeon sits on the frame](docs/screens/guide.jpg)
 
-## Does it work?
+Nobody has to work this town out alone. On the first visit Mr Petrov asks once whether he may show it. He walks through the page one thing at a time and says what it is and what it is for, the pigeon lands on it, and everything can be tried while he talks. At the end he asks what brings you here and comes along to the right house.
 
-We replayed **1,488 room-days** of real weather in 12 cities and let the plan compete with ordinary habits.
-These are results of our model, not measurements in real homes.
-
-| | Dusty days: PM2.5 indoors | Hours in stale air | Hot days: hottest at night |
-|---|---:|---:|---:|
-| **Ajar plan** | **30.9 µg/m³** | 13.4 | **29.2 °C** |
-| Airing morning and evening | 33.7 | 12.1 | 30.6 |
-| Always ajar | 53.2 | 0.3 | 30.7 |
-| Always shut | 27.4 | 16.4 | 31.1 |
-
-And where it does not help:
-
-- On clean, mild days there is little to gain. Open the window and enjoy it.
-- In a heatwave no window is enough. On 98% of hot days the room still passed the 24 °C that WHO advises for the night.
-- With a badly wrong forecast, one of the three habits did better on 24% of days.
-
-The whole table, city by city: [docs/backtest.md](docs/backtest.md).
-
-**Against real sensors.** We also held the model against 1,741 night hours measured in two London homes by other
-researchers. Measured inside: 4.0 µg/m³. Our model: 4.8. It follows single hours only weakly, and it showed that our window left ajar moved
-too much air. We halved it, and our own headline number fell from 48% to 42%: [docs/validation.md](docs/validation.md).
+He knows all seven pages. Later he waits in the lift, and at the bottom of a phone. He can read aloud, and he works with the keyboard and a screen reader.
 
 ## How it works
 
@@ -141,6 +194,7 @@ node tools/check-base.mjs   # tries to break into the real database, and cleans 
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
 npm run backtest  # repeat the study (downloads past weather once)
+node tools/backtest.mjs family   # the same days for a newborn and a pregnancy
 ```
 
 ```
@@ -189,8 +243,6 @@ Before a clinic or a pharmacy hands out cards in a language, a native speaker sh
 - Weather, air and pollen: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Air quality: CAMS ENSEMBLE data provider, Copernicus.
 - Street sensors: the volunteers of [Sensor.Community](https://sensor.community/). Coastlines and borders: Natural Earth, public domain.
 - Measured homes: Van Rooyen et al., [doi:10.17632/47gjkbm29h.2](https://doi.org/10.17632/47gjkbm29h.2), CC BY 4.0.
-- Others think about windows too, and we learned from them: Breeze In, Open Your Windows and Coolhouse. By their own
-  descriptions they tell you when the air outside is good, or use sensors at home. Ajar follows the room for a whole day.
 - Fonts: Sofia Sans and Caveat, SIL Open Font License.
 
 Code: [MIT](LICENSE).

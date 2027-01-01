@@ -11,7 +11,6 @@ const way = (what) => ({ at: ['.lift, .tabs5'], name: 'How to get around', say: 
 export const TOUR = {
   building: {
     name: 'the building', hello: 'Good day! First time here?', shall: 'I am Mr Petrov. I can show you what everything here is for.',
-    off: ['.now', '.house', '.bell', '.hero__days', '.hero__sub', '.hero__tagline', '.hero__title'],
     stops: [
       { at: ['.bell'], top: true, off: ['.hero__days'], name: 'Your city', say: 'Start here. Type your city, and Ajar fetches its weather and its air for the next 24 hours. No account, nothing to install.', todo: 'No idea? Take one of the real days from the archive.' },
       { at: ['.house'], top: true, off: ['.now'], name: 'A window for every hour', say: 'This house is one day, and every window is one hour of it. Where a window stands open in the picture, open yours too. Where it is shut, keep yours shut.', todo: 'Press any window.' },
@@ -29,7 +28,6 @@ export const TOUR = {
   },
   home: {
     name: 'your home', hello: 'Welcome home!', shall: 'All your rooms, four days ahead. Shall I show you around?',
-    off: ['.next', '.ifs', '.tag5', '.clock5', '.scene h1', '.where'],
     stops: [
       { at: ['.house5'], top: true, name: 'Your whole house', say: 'Every room has its own plan, because a kitchen is not a nursery. The labels say how each window should stand, and how much dust is in the room.', todo: 'Press the label of a room.' },
       { at: ['.next'], top: true, name: 'The next window', say: 'The first thing to do at home: at what time, in which room and for how long. Below it stands what comes after that.' },
@@ -44,7 +42,6 @@ export const TOUR = {
   },
   nursery: {
     name: 'the nursery', hello: 'Is a baby on the way?', shall: 'Here you get the room ready. Shall I show you how?',
-    off: ['.check5', '.spot', '.scene h1'],
     stops: [
       { at: ['.kid__box'], top: true, off: ['.check5', '.spot', '.scene h1'], name: 'Nine things to put right', say: 'This room is not ready for a baby yet. Every number is something to change, from the catch on the window to the paint on the floor.', todo: 'Press a number, read why, then press “Fix it”.' },
       { at: ['.trio__tabs', '.trio__panel'], name: 'Who is this air for?', say: 'Before the birth, after it, or with a child who has asthma: the same weather gives three different days. The ring shows all 24 hours of the window.' },
@@ -55,7 +52,6 @@ export const TOUR = {
   },
   school: {
     name: 'the school', hello: 'Do you teach?', shall: 'Here you see when a class needs fresh air. Shall I show you?',
-    off: ['.board5', '.class__teacher', '.meter5', '.class__clock'],
     stops: [
       { at: ['.board5'], top: true, name: 'One day in class', say: 'The orange line is the air when the windows stay shut all day. The blue one is the same class with short breaks for fresh air. Above the dashed line the air is too stale.', todo: 'Pull the slider through the day.' },
       { at: ['.rota__form'], name: 'Your class', say: 'How many pupils, how many windows, when the bell rings. Ajar turns that and the forecast into a timetable for the windows.' },
@@ -68,7 +64,6 @@ export const TOUR = {
   },
   pharmacy: {
     name: 'the pharmacy', hello: 'Good day! Come in.', shall: 'This is for people who look after others. Shall I show you?',
-    off: ['.shop__card', '.shop__till', '.shop__rosa', '.shop__sign', '.drawer'],
     stops: [
       { at: ['.shop__card'], top: true, name: 'A card without an app', say: 'The plan for one day on paper, in big letters, for somebody who has no phone. Every drawer below holds another language, twelve in all.', todo: 'Open a drawer.' },
       { at: ['.shop__till'], top: true, name: 'Who is it for?', say: 'Pick who gets the card and under which roof they live. The hours on it change. Then print it.' },
@@ -81,7 +76,6 @@ export const TOUR = {
   },
   square: {
     name: 'the square', hello: 'Look at that board!', shall: 'The air of cities all over the world. Shall I show you?',
-    off: ['.station__case', '.station__clock', '.pillar'],
     stops: [
       { at: ['.station__case'], top: true, right: true, name: 'The big board', say: 'Like at a railway station: every city with its time, the best hour to air today and what kind of day it is.', todo: 'Press a part of the world at the bottom.' },
       { at: ['.atlas'], name: 'Two days on a map', say: 'The same cities on a map. Pull the hour and watch the dust, the warmth or the open windows change from place to place.' },
@@ -92,7 +86,6 @@ export const TOUR = {
   },
   door: {
     name: 'your own door', hello: 'So you are moving in?', shall: 'Behind this door everything is yours. Shall I show you?',
-    off: ['.mirror7', '.right7', '.plate7'],
     stops: [
       { at: ['.mirror7__glass', '.plate7', '.ward7'], top: true, name: 'Your face', say: 'Put yourself together: face, hair, clothes, even the colour of the door. That is how you walk through the town and sit in your own window.' },
       { at: ['.plate7'], top: true, name: 'Your name', say: 'One press and you have moved in. No email and no password. Your family sees this name, strangers only see a made-up one.' },

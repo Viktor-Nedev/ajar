@@ -11,10 +11,10 @@ const PAGES = ['building', 'home', 'nursery', 'school', 'pharmacy', 'square', 'd
 
 test('there is a walk for every page, and every page can be the next one', () => {
   assert.deepEqual(Object.keys(TOUR), PAGES); assert.deepEqual(NEEDS.map(([id]) => id).sort(), [...PAGES].sort());
-  for (const t of Object.values(TOUR)) { assert.ok(t.hello && t.shall && t.off.length); assert.ok(t.stops.length >= 5 && t.stops.length <= 12); assert.ok(t.stops.at(-1).fixed, 'the last stop is the way around'); }
+  for (const t of Object.values(TOUR)) { assert.ok(t.hello && t.shall); assert.ok(t.stops.length >= 5 && t.stops.length <= 12); assert.ok(t.stops.at(-1).fixed, 'the last stop is the way around'); }
 });
 test('every stop points at something that the pages really have', () => {
-  for (const [page, t] of Object.entries(TOUR)) for (const selector of [...t.stops.flatMap((s) => [...s.at, ...(s.off ?? [])]), ...t.off]) for (const name of selector.match(/[.#][\w-]+/g)) {
+  for (const [page, t] of Object.entries(TOUR)) for (const selector of [...t.stops.flatMap((s) => [...s.at, ...(s.off ?? [])])]) for (const name of selector.match(/[.#][\w-]+/g)) {
     assert.match(code, new RegExp(name[0] === '#' ? `id="${name.slice(1)}"` : `["' .]${name.slice(1)}(?![\\w-])`), `${page}: ${selector}`);
   }
 });

@@ -5,11 +5,11 @@
 **Tagline (under 200 characters):**
 The right hour to open a window. Ajar models the air inside your room for the next 24 hours and prints a simple plan for the fridge, in twelve languages.
 
-**Track:** Environmental Development
+**Tracks:** Environmental Development, Maternal, Child & Reproductive Health, Health Education & Misinformation
 
 **Links:** https://viktor-nedev.github.io/ajar/ and https://github.com/Viktor-Nedev/ajar
 
-**Pictures for the gallery:** `docs/screens/`, in this order: `night`, `window`, `room`, `door`, `nursery`, `school`, `card`, `calendar`, `square`, `town`.
+**Pictures for the gallery:** `docs/screens/`, in this order: `night`, `window`, `nursery`, `school`, `card`, `calendar`, `guide`, `room`, `home`, `square`, `town`, `door`.
 
 **Video:** see [video-script.md](video-script.md).
 
@@ -28,6 +28,22 @@ counts there is what came in, what stayed, how hot it got and how stale the air 
 
 WHO puts 4.5 million early deaths in 2023 down to outdoor air pollution, and 99% of people live where its guidelines are not met.
 In one summer, 2024, heat killed about 62,775 people in Europe alone.
+
+## Three tracks
+
+**Environmental Development.** Smoke, dust and heat are forecast for the street, but people meet them in the bedroom. Ajar turns public forecasts into the one
+decision everybody can make at home for free: when to open the window. It models dust, NO₂, ozone, pollen, heat, cold, damp and stale air in a
+room, plans the day, and shows on 1,488 replayed room-days what that changes and when it does not help.
+
+**Maternal, Child & Reproductive Health.** Studies link fine dust, ozone and heat in pregnancy with early birth and low birth weight, and a newborn is home all
+day and cannot say that it is too hot. [The nursery](https://viktor-nedev.github.io/ajar/nursery/) plans the air for pregnancy, the first weeks and a child with asthma, checks the room
+for nine dangers with NHS and CPSC advice, finds the best hour for the pram and prints a page for the first week at home. It always names the doctor or
+midwife, and promises no outcomes.
+
+**Health Education & Misinformation.** "House plants clean the air." "Cold air gives you a cold." "If it smells of nothing, it is clean." [The school](https://viktor-nedev.github.io/ajar/school/)
+answers sixteen such claims with a source each, gives teachers a lesson of 45 minutes with four experiments, and lets anybody try a claim in a model
+instead of believing it. The answers leave the screen: a card in twelve languages, a poster for the pharmacy door, a timetable for the classroom.
+We show our own failures in the same place as our successes.
 
 ## What it does
 
@@ -58,6 +74,28 @@ Nobody has to find all this alone. Mr Petrov from the ground floor shows every p
 knows which house fits a pregnant woman, a teacher or a pharmacist.
 
 It works for any city in the world. An account is never needed, and there is nothing to buy.
+
+## Who is better off, and by how much
+
+In our model, on real past weather in 12 cities:
+
+- **A child with asthma** breathes 30.5 µg/m³ of fine dust at home on a dusty day instead of 54.5 with the window always ajar.
+- **An older person under the roof** sleeps in a room that is 1.9 °C cooler on hot nights than with the window shut.
+- **A newborn** sleeps 3.4 °C cooler on hot nights. On dusty days the plan gives the family fresh air for almost eight more hours than airing in the
+  morning and in the evening, and lets in somewhat more dust for it. We say both.
+
+On about half of the replayed days there was dust or heat to do something about.
+
+## How it reaches people
+
+Those who need the plan most are the least likely to install anything. So it is made to travel through people they already trust, and to end on paper:
+a card from the pharmacist, in big letters and twelve languages; a page for the first week from the midwife; a timetable and a quiz from the teacher; a
+small window on the website of a town hall; a shared door for a family, with a bell to ring at grandmother's.
+
+## What is different
+
+An air quality index looks at the street. A window app says open or closed, right now. A CO₂ meter tells you that the air has already gone stale. Ajar
+follows what comes into one room, stays there and builds up over a whole day, and plans the window for the person who sleeps there.
 
 ## How we built it
 
@@ -104,29 +142,7 @@ model has to be held against a real room before anybody believes it, its authors
 ## What's next
 
 Cheap sensors in thirty real bedrooms for one winter, to measure how far off the model is. No trial has yet tested timed
-window opening alone, so we do not promise fewer asthma attacks. After that, one pharmacy and one school that hand out the cards
-for a season, with a native speaker for every language.
-
----
-
-## One paragraph for each track
-
-Use the first one. The other two are for the case that the organisers confirm in writing that a project may enter more than one track.
-
-**Environmental Development.** Outdoor air pollution costs 4.5 million lives a year and heat waves tens of thousands more, and most people
-meet both indoors. Ajar turns public forecasts into the one decision everybody can make at home for free: when to open the
-window. It models dust, NO₂, ozone, pollen, heat, cold, damp and stale air in a room, plans the day, and shows on 1,488 replayed
-room-days what that changes and when it does not help.
-
-**Maternal, Child and Reproductive Health.** Studies link fine dust, ozone and heat in pregnancy with early birth and low
-birth weight, and a newborn is home all day and cannot say that it is too hot. The nursery plans the air for pregnancy, the first weeks and a
-child with asthma, checks the room for nine dangers with NHS and CPSC advice, finds the best hour for the pram and prints a card for the first week at home.
-The school does the same for a class. It shares official advice, always names the doctor or midwife, and promises no outcomes.
-
-**Health Education and Misinformation.** "House plants clean the air." "Cold air gives you a cold." "If it smells of nothing, it is clean."
-Ajar answers sixteen such claims with a source each, gives teachers a lesson of 45 minutes with four experiments, and lets anybody try a claim in a
-model instead of believing it. The answers leave the screen: a window card in twelve languages, a poster for the pharmacy door and a timetable for the
-classroom. We show our own failures in the same place as our successes.
+window opening alone, so we do not promise fewer asthma attacks. And a native speaker for every language of the card.
 
 ---
 
@@ -134,8 +150,9 @@ classroom. We show our own failures in the same place as our successes.
 
 | Criterion | Where to look |
 |---|---|
-| Health impact | Named people at risk, alerts for heat, smog and carbon monoxide, [the nursery](https://viktor-nedev.github.io/ajar/nursery/), cards for those without a phone |
-| Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md). Free to run, works today in any city |
-| Originality | The room instead of the street, a full-day plan instead of a yes or no, a game, a fridge and a calendar of open windows instead of a dashboard |
+| Health impact | [Who is better off, and by how much](../README.md#who-is-better-off-and-by-how-much), [how it reaches people](../README.md#how-it-reaches-people), alerts for heat, smog and carbon monoxide |
+| Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md), [can it keep going?](../README.md#can-it-keep-going) |
+| Originality | [What is different](../README.md#what-is-different): the room instead of the street, a whole day instead of a yes or no, and a house you can play with instead of a dashboard |
 | Execution | Live site with seven pages, 138 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
-| Communication | One picture: 24 windows are 24 hours |
+| Communication | One picture: 24 windows are 24 hours. Mr Petrov shows every page to a new visitor |
+| Track fit | [Three tracks, three houses](../README.md#three-tracks-three-houses) |

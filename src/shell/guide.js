@@ -3,7 +3,6 @@
 import { TOUR } from '../data/tour.js';
 import { art } from '../ui/art.js';
 import { here } from './places.js';
-import { place } from './spots.js';
 
 const KEY = 'ajar:guide:v1'; const ON = 'ajar-tour';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
@@ -37,22 +36,17 @@ export function hint() { const b = document.querySelector('.lift__guide'); const
 
 let card = null;
 function hush(told = false) {
-  if (!card) return; const old = card; card = null; removeEventListener('scroll', drift); removeEventListener('resize', settleDown);
+  if (!card) return; const old = card; card = null; removeEventListener('scroll', drift);
   old.classList.add('is-gone'); old.inert = true; setTimeout(() => old.remove(), 420); if (told) hint();
 }
 const drift = () => { if (scrollY > innerHeight * 0.9) hush(true); }; // whoever is reading already does not need the question
-function settleDown() {
-  if (!card) return; const view = freeView(24); if (view[3] < innerHeight - 40) { card.style.left = ''; card.style.top = ''; return; }
-  const off = TOUR[here].off.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown).map(boxOf);
-  const size = [card.offsetWidth, card.offsetHeight]; const at = place(size, [view[0], 42, view[2], view[3]], off, [view[0], view[3] - size[1]], 5); card.style.left = `${Math.round(at.x)}px`; card.style.top = `${Math.round(at.y)}px`;
-}
 function hail() {
   const { hello, shall } = TOUR[here]; document.querySelector('.hail')?.remove();
   document.body.insertAdjacentHTML('beforeend', `<aside class="guide__card hail" aria-labelledby="hail-h">${PORTRAIT(true)}<div class="guide__words"><h2 id="hail-h">${hello}</h2><p class="guide__say">${shall}</p></div>
     <div class="guide__do"><button type="button" class="btn btn--lamp" data-yes>Show me around</button><button type="button" class="btn btn--line" data-no>No, thanks</button></div></aside>`);
-  card = document.querySelector('.hail'); settleDown();
+  card = document.querySelector('.hail');
   card.addEventListener('click', (event) => { if (event.target.closest('[data-yes]')) startTour(0); else if (event.target.closest('[data-no]')) { remember({ said: 'no' }); hush(true); } });
-  addEventListener('scroll', drift, { passive: true }); addEventListener('resize', settleDown);
+  addEventListener('scroll', drift, { passive: true });
 }
 
 /** Puts his face into the lift and listens to every button that calls him. */

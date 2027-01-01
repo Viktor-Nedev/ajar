@@ -1,5 +1,6 @@
 // How much would the plan have helped on real past days?
-// Usage: node tools/backtest.mjs   (about 100 requests to Open-Meteo, cached in .cache/)
+// Usage: node tools/backtest.mjs          the study of 1,488 room-days (about 100 requests to Open-Meteo, cached in .cache/)
+//        node tools/backtest.mjs family   the same days again for a newborn and for somebody expecting a baby
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
@@ -18,6 +19,13 @@ const HOMES = {
   asthma: { household: { profile: 'asthma', people: 2, out: [8, 16] }, room: {} },
   older: { household: { profile: 'older', people: 1 }, room: { topFloor: true } },
 };
+
+// The same rooms and habits as in the nursery. Counted on their own, so that the first study stays what it was.
+const FAMILY = {
+  baby: { household: { profile: 'baby', people: 3 }, room: {} },
+  pregnant: { household: { profile: 'pregnant', people: 2 }, room: {} },
+};
+const family = (workerData?.family ?? process.argv[2] === 'family');
 
 const pick = (s) => ({
   pm25: s.pm25, stale: s.staleHours, co2: s.co2Night, night: s.nightMax, max: s.tempMax, min: s.tempMin, actions: s.actions, cost: s.cost,
@@ -79,7 +87,7 @@ async function runCity([name, lat, lon], season) {
   for (let i = 24; i + 30 < series.length; i++) {
     if (series[i].clock !== 7) continue;
     if (day++ % EVERY) continue;
-    for (const [home, spec] of Object.entries(HOMES)) {
+    for (const [home, spec] of Object.entries(family ? FAMILY : HOMES)) {
       const room = makeRoom(spec.room); const household = makeHousehold(spec.household);
       const plan = makePlan(series, i, room, household);
       const wrong = makePlan(spoil(series, random), i, room, household);
@@ -107,13 +115,13 @@ if (!isMainThread) {
   const rows = [];
   const size = Math.max(2, Math.min(8, availableParallelism() - 2));
   await Promise.all(Array.from({ length: size }, () => new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData });
+    const worker = new Worker(new URL(import.meta.url), { workerData: { family } });
     const next = () => { const job = jobs.shift(); if (job) worker.postMessage(job); else { worker.terminate(); resolve(); } };
     worker.on('message', (part) => { rows.push(...part); next(); });
     worker.on('error', reject);
     next();
   })));
-  await writeFile(new URL('../.cache/rows.json', import.meta.url), JSON.stringify(rows));
-  const { report } = await import('./report.mjs');
-  await report(rows);
+  await writeFile(new URL(`../.cache/rows${family ? '-family' : ''}.json`, import.meta.url), JSON.stringify(rows));
+  const { report, readRows } = await import('./report.mjs');
+  await report(await readRows('rows'), await readRows('rows-family'));
 }

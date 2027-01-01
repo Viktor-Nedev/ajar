@@ -124,5 +124,115 @@
       "hot": 8,
       "cooler": 2.8
     }
-  ]
+  ],
+  "people": {
+    "asthma": {
+      "n": 744,
+      "atStake": 50,
+      "dustyDays": 201,
+      "hotDays": 203,
+      "dust": {
+        "plan": 30.5,
+        "routine": 34.6,
+        "ajar": 54.5,
+        "closed": 27.8
+      },
+      "stale": {
+        "plan": 13.2,
+        "routine": 12.4,
+        "ajar": 0.6,
+        "closed": 15
+      },
+      "night": {
+        "plan": 29.3,
+        "routine": 30.7,
+        "ajar": 30.8,
+        "closed": 31.2
+      },
+      "vsAjar": 44,
+      "cooler": 1.9,
+      "moreDustThanRoutine": 7
+    },
+    "older": {
+      "n": 744,
+      "atStake": 46,
+      "dustyDays": 180,
+      "hotDays": 191,
+      "dust": {
+        "plan": 31.4,
+        "routine": 32.8,
+        "ajar": 51.8,
+        "closed": 26.9
+      },
+      "stale": {
+        "plan": 13.6,
+        "routine": 11.7,
+        "ajar": 0,
+        "closed": 18
+      },
+      "night": {
+        "plan": 29.1,
+        "routine": 30.5,
+        "ajar": 30.7,
+        "closed": 31
+      },
+      "vsAjar": 40,
+      "cooler": 1.9,
+      "moreDustThanRoutine": 13
+    },
+    "baby": {
+      "n": 744,
+      "atStake": 57,
+      "dustyDays": 183,
+      "hotDays": 274,
+      "dust": {
+        "plan": 39.4,
+        "routine": 32.6,
+        "ajar": 52.1,
+        "closed": 26.7
+      },
+      "stale": {
+        "plan": 13.7,
+        "routine": 21.3,
+        "ajar": 8,
+        "closed": 24
+      },
+      "night": {
+        "plan": 28.3,
+        "routine": 31,
+        "ajar": 31,
+        "closed": 31.7
+      },
+      "vsAjar": 24,
+      "cooler": 3.4,
+      "moreDustThanRoutine": 74
+    },
+    "pregnant": {
+      "n": 744,
+      "atStake": 51,
+      "dustyDays": 181,
+      "hotDays": 229,
+      "dust": {
+        "plan": 34.2,
+        "routine": 32.8,
+        "ajar": 52.1,
+        "closed": 26.8
+      },
+      "stale": {
+        "plan": 16.9,
+        "routine": 21,
+        "ajar": 1,
+        "closed": 24
+      },
+      "night": {
+        "plan": 28.7,
+        "routine": 30.8,
+        "ajar": 30.8,
+        "closed": 31.3
+      },
+      "vsAjar": 34,
+      "cooler": 2.6,
+      "moreDustThanRoutine": 36
+    }
+  }
 }
