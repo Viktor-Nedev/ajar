@@ -3,6 +3,7 @@ import { makeRoom } from './engine/room.js';
 import { makeHousehold, makePlan, PLAN_HOURS } from './engine/planner.js';
 import { makeSteps } from './engine/explain.js';
 import { makeAlerts } from './engine/alerts.js';
+import { planRooms } from './planner-desk.js';
 import { cleanSettings, decodeLink, DEFAULTS, encodeLink, WINDOWS } from './settings.js';
 import { hourIndex, loadForecast, loadPast, searchPlaces, toSeries } from './data/openmeteo.js';
 
@@ -50,14 +51,21 @@ export function specOf(s) {
 const made = new WeakMap(); // series -> plans by start and settings
 
 /** A plan for the current weather and any settings, without touching the page. Nobody may change what it returns. */
+const shelf = (series) => { if (!made.has(series)) made.set(series, new Map()); return made.get(series); };
+const nameOf = (s, start) => `${start} ${JSON.stringify(Object.entries(s).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
 export function planFor(s, { series, start } = state) {
-  if (!made.has(series)) made.set(series, new Map());
-  const plans = made.get(series); const key = `${start} ${JSON.stringify(Object.entries(s).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
+  const plans = shelf(series); const key = nameOf(s, start);
   if (!plans.has(key)) {
     if (plans.size > 60) plans.clear();
     const { room, household } = specOf(s); plans.set(key, makePlan(series, start, room, household));
   }
   return plans.get(key);
+}
+/** The same plans, worked out next to the page: whoever scrolls past feels nothing of it. Afterwards planFor has them at once. */
+export async function planAhead(list) {
+  const { series, start } = state; const plans = shelf(series); const jobs = list.map((s) => ({ key: nameOf(s, start), days: 1, ...specOf(s) })).filter((job) => !plans.has(job.key));
+  const late = new Promise((done) => { setTimeout(done, 8000); }); // a browser without workers works it out itself
+  try { if (jobs.length) await Promise.race([planRooms('ahead', { series, start }, jobs, (key, [plan]) => { plans.set(key, plan); }), late]); } catch { /* planFor does it */ }
 }
 
 function compute() {

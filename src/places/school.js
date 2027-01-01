@@ -13,6 +13,7 @@ import { startState, stepper } from '../engine/room.js';
 import { MYTHS } from '../data/myths.js';
 import { pic, piece } from '../ui/art.js';
 import { slab } from '../ui/seams.js';
+import { CLAIM, initClaim } from './claim.js';
 import { $, $$, eager, el, keep, paintScene, printSheet, recall, seg, select } from '../shell/tools.js';
 
 const KEY = 'ajar:school:v1';
@@ -261,7 +262,7 @@ function lessonSheet() {
 openPlace(() => {
   $('.scene').insertAdjacentHTML('beforeend', SCENE);
   $('.board5__title').append($('.scene h1'));
-  $('#main').insertAdjacentHTML('beforeend', TABLE + LOGBOOK + GAME + LAB);
+  $('#main').insertAdjacentHTML('beforeend', TABLE + LOGBOOK + CLAIM + GAME + LAB);
   drawPupils(); drawGame(); startBook();
 
   $('.scene').addEventListener('change', (e) => { if (e.target.name === 'mode') { view.mode = e.target.value; $('.scene').dataset.mode = view.mode; drawMoment(); } });
@@ -282,6 +283,7 @@ openPlace(() => {
     if (name === 'start') view.minute = 0; save(); if (state.series) work();
   });
   $('[data-poster]').addEventListener('click', () => { const p = $('.sheet5').cloneNode(true); p.classList.add('sheet5--print'); printSheet(p); });
+  initClaim();
   $('[data-quiz]').addEventListener('click', () => printSheet(quizSheet())); $('[data-lesson]').addEventListener('click', () => printSheet(lessonSheet()));
   $('.climb__form').addEventListener('input', () => view.result && drawClimb(view.result.group, state.series[view.days[view.day].midnight + 10])); $('.climb__form').addEventListener('submit', (e) => e.preventDefault());
 

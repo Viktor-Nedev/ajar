@@ -37,11 +37,12 @@ room, plans the day, and shows on 1,488 replayed room-days what that changes and
 
 **Maternal, Child & Reproductive Health.** Studies link fine dust, ozone and heat in pregnancy with early birth and low birth weight, and a newborn is home all
 day and cannot say that it is too hot. [The nursery](https://viktor-nedev.github.io/ajar/nursery/) plans the air for pregnancy, the first weeks and a child with asthma, checks the room
-for nine dangers with NHS and CPSC advice, finds the best hour for the pram and prints a page for the first week at home. It always names the doctor or
+for nine dangers with NHS and CPSC advice, finds the best hour for the pram and prints a page for the first week at home in five languages, one at a time or thirty for a ward. It always names the doctor or
 midwife, and promises no outcomes.
 
 **Health Education & Misinformation.** "House plants clean the air." "Cold air gives you a cold." "If it smells of nothing, it is clean." [The school](https://viktor-nedev.github.io/ajar/school/)
-answers sixteen such claims with a source each, gives teachers a lesson of 45 minutes with four experiments, and lets anybody try a claim in a model
+answers twenty such claims with a source each. Type what somebody sent you, get the nearest claim we have checked in plain words and five languages, and send the
+answer back into the family chat as a picture. What we have not checked, we say so, and give three questions to check it yourself. The school also gives teachers a lesson of 45 minutes with four experiments, and lets anybody try a claim in a model
 instead of believing it. The answers leave the screen: a card in twelve languages, a poster for the pharmacy door, a timetable for the classroom.
 We show our own failures in the same place as our successes.
 
@@ -61,7 +62,7 @@ Around the building stands a small town:
 
 - **My home** plans every room for four days, and keeps a sleep and cough diary for the doctor.
 - **The nursery** checks a room for nine dangers and plans for pregnancy, a newborn and a child with asthma.
-- **The school** gives every lesson its airing, and answers sixteen myths about air.
+- **The school** gives every lesson its airing, and answers what people send each other about air: twenty claims, five languages, a source for each.
 - **The pharmacy** prints cards for a whole street and says who to call on a hot day.
 - **The square** shows the best hour in 66 cities, and lets the dust sensors on nearby balconies correct the forecast.
 - **My door** remembers. Press "I did it" after airing and a small window opens in your calendar. Make a face from the wardrobe, and
@@ -89,7 +90,7 @@ On about half of the replayed days there was dust or heat to do something about.
 ## How it reaches people
 
 Those who need the plan most are the least likely to install anything. So it is made to travel through people they already trust, and to end on paper:
-a card from the pharmacist, in big letters and twelve languages; a page for the first week from the midwife; a timetable and a quiz from the teacher; a
+a card from the pharmacist, in big letters and twelve languages; a page for the first week from the midwife; an answer with its source, back into the chat where the rumour came from; a timetable and a quiz from the teacher; a
 small window on the website of a town hall; a shared door for a family, with a bell to ring at grandmother's.
 
 ## What is different
@@ -153,6 +154,6 @@ window opening alone, so we do not promise fewer asthma attacks. And a native sp
 | Health impact | [Who is better off, and by how much](../README.md#who-is-better-off-and-by-how-much), [how it reaches people](../README.md#how-it-reaches-people), alerts for heat, smog and carbon monoxide |
 | Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md), [can it keep going?](../README.md#can-it-keep-going) |
 | Originality | [What is different](../README.md#what-is-different): the room instead of the street, a whole day instead of a yes or no, and a house you can play with instead of a dashboard |
-| Execution | Live site with seven pages, 138 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
+| Execution | Live site with seven pages, 146 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
 | Communication | One picture: 24 windows are 24 hours. Mr Petrov shows every page to a new visitor |
 | Track fit | [Three tracks, three houses](../README.md#three-tracks-three-houses) |

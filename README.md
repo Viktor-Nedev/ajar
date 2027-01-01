@@ -15,11 +15,11 @@ HackTheCure 2026. Built between 27 December and 2 January.
 
 ## Three tracks, three houses
 
-| [![The game with the window in the morning smoke](docs/screens/window.jpg)](https://viktor-nedev.github.io/ajar/) | [![A nursery with nine numbered things to check](docs/screens/nursery.jpg)](https://viktor-nedev.github.io/ajar/nursery/) | [![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg)](https://viktor-nedev.github.io/ajar/school/) |
+| [![The game with the window in the morning smoke](docs/screens/window.jpg)](https://viktor-nedev.github.io/ajar/) | [![A nursery with nine numbered things to check](docs/screens/nursery.jpg)](https://viktor-nedev.github.io/ajar/nursery/) | [![A family chat with a claim about the pram, and the answer beside it: not true, and who says so](docs/screens/claim.jpg)](https://viktor-nedev.github.io/ajar/school/#claim) |
 |---|---|---|
 | **Environmental Development**<br>[The building](https://viktor-nedev.github.io/ajar/) | **Maternal, Child & Reproductive Health**<br>[The nursery](https://viktor-nedev.github.io/ajar/nursery/) | **Health Education & Misinformation**<br>[The school](https://viktor-nedev.github.io/ajar/school/) |
 | Smoke, dust and heat are forecast for the street. People meet them in the bedroom, and nobody tells them when to open the window. | Heat and dirty air weigh most before birth and in the first weeks. Official advice gives a temperature. It cannot know this room, or today's weather. | "Plants clean the air." "You catch a cold from cold air." Much of what people believe about air is wrong, and the right answer is hard to find. |
-| **Ajar** turns a public forecast into an hourly plan for one room and the person in it. It is [checked](#does-it-work) on 1,488 real room-days in 12 cities, and the days on which it fails are shown too. | **Ajar** makes a plan for pregnancy, for a newborn and for a child with asthma. It finds nine dangers in the room, with official advice for each, the best hour for the pram, and prints one page for the first week at home. | **Ajar** answers sixteen such claims in plain words, each with its source. It brings a lesson of 45 minutes with four experiments, and a timetable for the windows of a class. |
+| **Ajar** turns a public forecast into an hourly plan for one room and the person in it. It is [checked](#does-it-work) on 1,488 real room-days in 12 cities, and the days on which it fails are shown too. | **Ajar** makes a plan for pregnancy, for a newborn and for a child with asthma. It finds nine dangers in the room, with official advice for each, the best hour for the pram, and prints one page for the first week at home, in five languages. | Type what somebody sent you, and **Ajar** finds the nearest of twenty claims it has checked: true or not, why, and who says so. The answer goes back into the family chat as a picture, in five languages. For a class there is a lesson of 45 minutes with four experiments, and a timetable for the windows of a class. |
 
 ## Start here
 
@@ -28,7 +28,7 @@ Three minutes, five clicks:
 1. **[Hold the window yourself](https://viktor-nedev.github.io/ajar/#window)** through one real evening of smog, and try to beat the plan.
 2. **[Ask what happens if you fry dinner](https://viktor-nedev.github.io/ajar/#flat)** in a room like yours.
 3. **[Check the nursery](https://viktor-nedev.github.io/ajar/nursery/)** for nine things that are not right.
-4. **[Vote: myth or fact?](https://viktor-nedev.github.io/ajar/school/#myths)** on what people say about air.
+4. **[Type what somebody sent you](https://viktor-nedev.github.io/ajar/school/#claim)** about air, and send the answer back.
 5. **[Print a card](https://viktor-nedev.github.io/ajar/pharmacy/)** for somebody who has no smartphone.
 
 Or let Mr Petrov from the ground floor show you around. He asks once, at the bottom right of the first page.
@@ -57,10 +57,15 @@ already trust, and to end on paper.
 | Who hands it over | What the person gets | Why it is easy |
 |---|---|---|
 | **A pharmacist**, with the medicine | The window card in big letters, in their language | [The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/) prints a sheet for the whole street in one go. A poster for the door carries a code that opens the plan for one's own room |
-| **A midwife**, before going home | The page for the first week, for the door of the baby's room | One sheet, with the hours to air and nine things to check |
+| **A midwife**, before going home | The page for the first week, for the door of the baby's room | One sheet in five languages, with the hours to air and nine things to check. The midwife prints ten or thirty at once: they leave a line for the name and carry a code for the hours of the day |
 | **A teacher** | A timetable for the windows, a quiz and a lesson | Ready to print, and no meter is needed |
 | **A town hall or a clinic** | A small window for its own website, and a calendar that renews itself | One line to copy, and no tracking |
+| **Whoever gets a rumour in the family chat** | [An answer with its source](https://viktor-nedev.github.io/ajar/school/#claim), as a picture | It goes back the same way the rumour came, in the language of the family |
 | **A daughter in another city** | A shared door: who has aired today, and a bell to ring at grandmother's | One code, no email |
+
+| The page for the first week, here in Spanish | The window card for the fridge, in twelve languages |
+|---|---|
+| ![A page with the hours to air, nine checks for the room and the emergency numbers](docs/screens/week.jpg) | ![A fridge with the window card and magnets for twelve languages](docs/screens/card.jpg) |
 
 ## What is different
 
@@ -102,7 +107,7 @@ too much air. We halved it, and our own headline number fell from 48% to 42%: [d
 
 - **Cost.** The site is plain files, and everything is worked out in the browser. Forecasts are free and open. The part with accounts fits into a
   free plan and can be left out. One scheduled job refreshes 66 cities four times a day without anybody touching it.
-- **Upkeep.** 138 tests and a search for layout faults on every page guard each change. The code is open, under the MIT licence.
+- **Upkeep.** 146 tests and a search for layout faults on every page guard each change. The code is open, under the MIT licence.
 - **Next.** Cheap sensors in thirty bedrooms for one winter, to measure how far off the model is. Nobody has yet tested timed window opening alone in a
   trial, so Ajar promises no fewer asthma attacks.
 
@@ -136,8 +141,8 @@ Every place has its own page. The way there is a flight over the painted map of 
 |---|---|
 | ![A painted map of the town seen from above, with six houses that can be opened](docs/screens/town.jpg) | **The map.** The folded map in the lift opens it on every page. Drag it, zoom it, or step out and walk through the streets as the face you have drawn, with eight things about the air to find on the way. It works with the keyboard, any key or click skips the flight, and with reduced motion the pages change at once. |
 | ![A house cut open, with four rooms and a plan for each](docs/screens/home.jpg) | **[My home](https://viktor-nedev.github.io/ajar/home/).** Up to five rooms and four days ahead. A second address, for a grandmother in another city. A sleep and cough diary to print for the doctor. Two readings of a CO₂ meter tell the plan how leaky your room is. |
-| ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A card for the first week at home. |
-| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. Sixteen claims about air, true or false, each with a source. A lesson of 45 minutes with four experiments. A logbook in which the class notes every airing and the reading of its CO₂ meter. |
+| ![A nursery with nine numbered things to check](docs/screens/nursery.jpg) | **[The nursery](https://viktor-nedev.github.io/ajar/nursery/).** Plans for pregnancy, a newborn and a child with asthma. A room check with nine dangers. The best hour for the pram. A page for the first week at home, in five languages. |
+| ![A classroom with a chart of stale air on the blackboard](docs/screens/school.jpg) | **[The school](https://viktor-nedev.github.io/ajar/school/).** When to open the windows in every lesson and break, with the pupils on duty. "Somebody sent me this": type a claim, get the answer and its source in five languages. A game with the same twenty claims. A lesson of 45 minutes with four experiments. A logbook in which the class notes every airing and the reading of its CO₂ meter. |
 | ![A pharmacy with a drawer for every language](docs/screens/pharmacy.jpg) | **[The pharmacy](https://viktor-nedev.github.io/ajar/pharmacy/).** Many cards on one sheet, a poster for the door, a list of who to call on a hot or smoggy day, a calendar that renews itself, and a small window for any website. |
 | ![A station board with cities and their best hour](docs/screens/square.jpg) | **[The square](https://viktor-nedev.github.io/ajar/square/).** A station board and a map of 66 cities with the best hour in each. Dust sensors on nearby balconies correct the forecast for your streets. |
 
@@ -189,7 +194,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 138 tests: physics, planner, data, languages, page, offline, diary, bell, streets, guide
+npm test          # 146 tests: physics, planner, data, languages, page, offline, diary, bell, streets, guide
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/

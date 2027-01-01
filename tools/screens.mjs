@@ -25,6 +25,8 @@ const all = [
   () => shot('calendar', '#day=toronto', wide, async (p) => { await to(p, '.alma', 60); await p.waitForTimeout(900); }),
   () => shot('cellar', '#day=toronto', wide, async (p) => { await to(p, '.rig', 60); await p.waitForTimeout(1200); await p.click('[data-moment="1"]'); }),
   ...['home', 'nursery', 'school', 'pharmacy', 'square'].map((name) => () => shot(name, `${name}/#day=toronto`, wide)),
+  () => shot('claim', 'school/#day=toronto', wide, async (p) => { await to(p, '.claim__grid', 60); await p.fill('[name=said]', 'Put a blanket over the pram, it keeps the sun away'); await p.press('[name=said]', 'Enter'); }),
+  () => shot('week', 'nursery/#day=toronto', wide, async (p) => { await to(p, '.week5__grid', 60); await p.click('.week5 [data-tongue=es]'); }),
   () => shot('door', 'door/#day=toronto', wide, async (p) => { await p.evaluate(() => { localStorage.setItem('ajar:me:v1', JSON.stringify({ name: 'Maya', nick: [0, 0, 42], face: [2, 4, 5, 0, 1, 3, 0, 0, 0, 2, 0, 5], since: '2026-12-20' })); }); await p.reload(); await p.waitForTimeout(3600); }),
   () => shot('town', 'home/#day=athens', wide, async (p) => { await p.click('.lift__town'); await p.waitForTimeout(1800); await p.click('.town [data-street=out]'); await p.waitForTimeout(2600); }),
   () => shot('guide', '#day=toronto', wide, async (p) => { await p.click('.lift__guide'); await p.waitForTimeout(1500); await p.click('[data-g-next]'); await p.waitForTimeout(1500); }),

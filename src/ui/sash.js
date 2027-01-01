@@ -171,9 +171,9 @@ export async function initSash() {
   // Specks of dust, in scene coordinates.
   const N = 300;
   const specks = Array.from({ length: N }, () => ({ tx: 690 + Math.random() * 535, ty: 74 + Math.random() * 410, x: 0, y: 0, vx: 0, vy: 0, r: 1.5 + Math.random() * 2.6, in: false, on: false, a: 0, p: Math.random() * 7 }));
-  let view = VIEW.wide; let scale = 1;
+  let view = VIEW.wide; let scale = 1; let size = [1, 1]; // measured once: asking the page on every frame makes it stop and count
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage;
+    const { clientWidth: w, clientHeight: h } = stage; size = [w, h];
     view = w / h < 1.5 ? VIEW.tall : VIEW.wide;
     svg.setAttribute('viewBox', view.join(' '));
     scale = Math.max(w / view[2], h / view[3]);
@@ -184,7 +184,7 @@ export async function initSash() {
     outside.style.cssText = `left:${left}px;top:${top}px;width:${664 * scale}px;height:${560 * scale}px`;
     placeGrab();
   };
-  const toScreen = (x, y) => [stage.clientWidth / 2 + (x - view[0] - view[2] / 2) * scale, stage.clientHeight / 2 + (y - view[1] - view[3] / 2) * scale];
+  const toScreen = (x, y) => [size[0] / 2 + (x - view[0] - view[2] / 2) * scale, size[1] / 2 + (y - view[1] - view[3] / 2) * scale];
   function placeGrab() {
     const a = (angle * Math.PI) / 180;
     const [x, y] = toScreen(HINGE[0] + Math.sin(a) * SASH, HINGE[1] - Math.cos(a) * SASH);
@@ -229,8 +229,10 @@ export async function initSash() {
     ctx.globalAlpha = 1;
   }
 
+  let was = scrollY;
   function frame(_, delta) {
     if (!visible) return;
+    const rush = Math.abs(scrollY - was); was = scrollY; if (rush > 24) return; // nobody reads a clock from a moving lift
     const dt = Math.min(delta, 130);
     if (!paused && !over) time += dt / HOUR_MS;
     const h = Math.min(23, Math.floor(time)); const part = Math.min(1, time - h);

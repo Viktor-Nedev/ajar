@@ -62,6 +62,8 @@ Official advice only. The site sends people to a midwife or a doctor, and does n
 | A baby sleeps on the back, on a firm flat mattress, with no pillow and no loose blanket | [NHS, safe sleep advice for babies](https://www.nhs.uk/best-start-in-life/baby/baby-basics/newborn-and-baby-sleeping-advice-for-parents/safe-sleep-advice-for-babies/) | |
 | Windows of small children open less than 6.5 cm, blind cords tied up | [NHS, baby and toddler safety](https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/baby-and-toddler-safety/) | A screen does not hold a child: [US CPSC, 2026](https://www.cpsc.gov/Newsroom/News-Releases/2026/CPSC-Urges-Families-to-Protect-Children-During-National-Window-Safety-Week) |
 | Babies in a pram breathe up to 44% more pollution than their parents, a cover cuts small particles by up to 39% | [Sharma and Kumar 2020](https://doi.org/10.1016/j.envint.2020.105671), University of Surrey | 89 trips in one English town. |
+| Smoke stays in the air for hours, even with a window open, and spreads through the home | [NHS, passive smoking](https://www.nhs.uk/live-well/quit-smoking/passive-smoking-protect-your-family-and-friends/) | |
+| Some pollutants are often two to five times higher indoors than outdoors | [US EPA, indoor air quality](https://www.epa.gov/report-environment/indoor-air-quality) | |
 | No direct sun before six months, never a blanket over the pram | [NHS, safety in the sun](https://www.nhs.uk/conditions/baby/first-aid-and-safety/safety/safety-in-the-sun/) | |
 
 ## School
@@ -71,8 +73,10 @@ Official advice only. The site sends people to a midwife or a doctor, and does n
 | Air every 20 minutes for about five, with all windows wide open, and in every break | German Environment Agency (UBA) | Written during the COVID years, against germs. |
 | Pupils worked 12% faster in fresher air | [Wargocki et al. 2020](https://doi.org/10.1016/j.buildenv.2020.106749) | For CO₂ falling from 2,100 to 900 ppm, pooled from several studies. |
 
-The sixteen claims of "Myth or fact" carry their source next to each answer, in [`myths.js`](../src/data/myths.js). The twenty answers
-of the intercom are in [`answers.js`](../src/data/answers.js).
+The twenty claims of "Somebody sent me this" and "Myth or fact" carry their source next to each answer, in [`myths.js`](../src/data/myths.js). The other four
+languages are in [`i18n/myths.js`](../src/i18n/myths.js): our own translations, not read by a native speaker of each, so the English text leads. The
+three questions for a claim we have not checked follow [MedlinePlus, evaluating health information](https://medlineplus.gov/evaluatinghealthinformation.html).
+The twenty answers of the intercom are in [`answers.js`](../src/data/answers.js).
 
 ## Weather and air
 

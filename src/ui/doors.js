@@ -1,7 +1,7 @@
 // Six neighbours, one weather. Each door shows how that person's day would look, whoever opens says why,
 // and any two of them can be laid side by side.
 import { deg } from '../data/units.js';
-import { DEFAULTS, planFor, setSettings, state, subscribe } from '../store.js';
+import { DEFAULTS, planAhead, planFor, setSettings, state, subscribe } from '../store.js';
 import { art, pic } from './art.js';
 import { onceVisible } from './motion.js';
 import { makeSteps } from '../engine/explain.js';
@@ -73,20 +73,15 @@ export function initDoors() {
   box.addEventListener('click', (event) => { const door = event.target.closest('.door'); if (door) ring(doors.indexOf(door)); });
   doors.forEach((door) => door.addEventListener('pointerleave', () => door.classList.remove('is-shut')));
 
-  // Six extra plans are worth a moment of work, so wait until somebody looks.
+  // Six extra plans are worth a moment of work, so wait until somebody comes near, and do it next to the page.
   let run = 0;
   const work = async () => {
-    const mine = ++run;
-    for (const [i, n] of NEIGHBOURS.entries()) {
-      await new Promise((next) => { setTimeout(next, 30); });
-      if (mine !== run) return;
-      const plan = planFor({ ...DEFAULTS, ...n.set });
-      doors[i].querySelector('.door__plan').textContent = inShort(plan.positions, plan.day.hours);
-      [...doors[i].querySelector('.door__strip').children].forEach((el, h) => { el.dataset.state = plan.positions[h]; });
-    }
+    const mine = ++run; const sets = NEIGHBOURS.map((n) => ({ ...DEFAULTS, ...n.set })); await planAhead(sets); if (mine !== run) return;
+    sets.forEach((set, i) => { const plan = planFor(set); doors[i].querySelector('.door__plan').textContent = inShort(plan.positions, plan.day.hours); [...doors[i].querySelector('.door__strip').children].forEach((el, h) => { el.dataset.state = plan.positions[h]; }); });
+    duo();
   };
   const duo = initDuo();
-  onceVisible(box, () => { if (state.series) { work(); duo(); } subscribe((_, change) => { if (change === 'day') { work(); duo(); } else if (change === 'plan') duo('you'); }); }, '300px 0px');
+  onceVisible(box, () => { if (state.series) work(); subscribe((_, change) => { if (change === 'day') work(); else if (change === 'plan') duo('you'); }); }, '300px 0px');
   subscribe((_, change) => { if (change === 'plan' || change === 'day') mark(); });
   if (state.plan) mark();
 }

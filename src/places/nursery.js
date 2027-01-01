@@ -1,10 +1,15 @@
 // The nursery: a room to check, three plans, the best hour for the pram and a card for the first week.
-import { deg } from '../data/units.js';
+import { deg, gap } from '../data/units.js';
+import study from '../data/backtest.json';
+import { AROUND, TONGUES } from '../i18n/myths.js';
+import { DATES, WEEK_WORDS } from '../i18n/week.js';
 import '../styles/nursery.css';
 import { openPlace } from '../shell/place.js';
 import { specOf, state, subscribe } from '../store.js';
 import { planRooms } from '../planner-desk.js';
-import { cleanSettings } from '../settings.js';
+import { cleanSettings, encodeLink } from '../settings.js';
+import { ownTongue } from '../data/claims.js';
+import { qrSvg } from '../ui/qr.js';
 import { nextMoves } from '../engine/week.js';
 import { makeSteps } from '../engine/explain.js';
 import { walkDay } from '../engine/walk.js';
@@ -13,11 +18,11 @@ import { pic, piece } from '../ui/art.js';
 import { pad, STATE_NAMES } from '../ui/facade.js';
 import { slab } from '../ui/seams.js';
 import { reduced } from '../ui/motion.js';
-import { $, $$, DO, eager, el, keep, paintScene, printSheet, recall, showRoad, SKY } from '../shell/tools.js';
+import { $, $$, DO, eager, el, keep, paintScene, printSheet, recall, select, showRoad, SKY } from '../shell/tools.js';
 
 const KEY = 'ajar:nursery:v1';
 const kept = recall(KEY) ?? {};
-const mine = { fixed: Array.isArray(kept.fixed) ? kept.fixed.filter((id) => CHECKS.some((c) => c.id === id)) : [], name: String(kept.name ?? '').slice(0, 24) };
+const mine = { fixed: Array.isArray(kept.fixed) ? kept.fixed.filter((id) => CHECKS.some((c) => c.id === id)) : [], name: String(kept.name ?? '').slice(0, 24), tongue: TONGUES.includes(kept.tongue) ? kept.tongue : ownTongue(navigator.languages) };
 const save = () => { keep(KEY, mine); dispatchEvent(new Event('ajar-pins')); };
 
 /* ---------- The room ---------- */
@@ -91,7 +96,9 @@ const WALK = `<section class="floor walk" id="walk">${slab('stone')}
 
 const WEEK = `<section class="floor week5" id="week">${slab('beams')}<div class="wrap week5__grid">
   <header class="head5"><h2>The first week at home</h2><p>One page for the door of the baby’s room. The hours come from the newborn’s plan, the list from the check at the top.</p>
-    <label class="field week5__name"><span>Name on the card, if you like</span><input maxlength="24" autocomplete="off" placeholder="Our baby" /></label><button type="button" class="btn" data-week>Print the page</button><p class="week5__local">The name stays in this browser.</p></header><div class="week5__iva" aria-hidden="true">${pic('iva-2')}</div>
+    <div class="week5__tongues" role="group" aria-label="Language of the page">${TONGUES.map((t) => `<button type="button" lang="${t}" data-tongue="${t}">${AROUND[t].name}</button>`).join('')}</div>
+    <label class="field week5__name"><span>Name on the card, if you like</span><input name="baby" maxlength="24" autocomplete="off" placeholder="Our baby" /></label>
+    <div class="week5__print"><button type="button" class="btn btn--lamp" data-week>Print the page</button>${select('copies', 'Copies', [[1, 'One, for us'], [10, '10 for a midwife'], [30, '30 for a ward']])}</div><p class="week5__local">The name stays in this browser. Copies for others leave a line for the name, and a code instead of today’s hours.</p></header><div class="week5__iva" aria-hidden="true">${pic('iva-2')}</div>
   <article class="weekcard" aria-label="Preview of the page"></article>
 </div></section>`;
 
@@ -132,25 +139,41 @@ function ring(plan) {
     <ul class="ring__key"><li style="--c:#9fb0cf">Shut</li><li style="--c:#6fae93">Ajar</li><li style="--c:#2f6b57">Wide open</li><li style="--c:#d98a14">10 minutes</li><li style="--c:#24304c">Asleep</li></ul>`;
 }
 
+/** What our study says for this person, also where a simple habit does better. */
+const studied = (id) => {
+  const p = study.people[id]; const best = p.dust.plan > p.dust.routine;
+  return `<b>In our model, in ${study.cities} cities:</b> on hot nights the room was ${gap(p.cooler)} cooler than behind a shut window. On dusty days it let in ${p.vsAjar}% less dust than a window left ajar${best ? ', but airing only in the morning and evening let in less still' : ''}. <a href="https://github.com/Viktor-Nedev/ajar/blob/main/docs/backtest.md">The study</a>`;
+};
 function drawTrio() {
   const w = WHO.find((x) => x.id === view.who); const plan = view.plans[w.id];
   $$('[data-who]').forEach((b) => { const on = b.dataset.who === w.id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   $('.trio__panel').setAttribute('aria-labelledby', `t-${w.id}`);
   $('.trio__why').textContent = w.why;
-  $('.trio__facts').innerHTML = `${w.facts.map(([big, text, name, url]) => `<p><b>${big}</b> ${text} <a href="${url}">${name}</a></p>`).join('')}<p class="note5 note5--care"><b>More than air</b> ${w.ask}</p>`;
+  $('.trio__facts').innerHTML = `${w.facts.map(([big, text, name, url]) => `<p><b>${big}</b> ${text} <a href="${url}">${name}</a></p>`).join('')}<p class="trio__study">${studied(w.id)}</p><p class="note5 note5--care"><b>More than air</b> ${w.ask}</p>`;
   if (!plan) return;
   $('.ring').innerHTML = ring(plan);
   $('.trio__steps ol').replaceChildren(...makeSteps(plan).map((x) => { const li = el('li'); li.dataset.state = x.position; const text = el('span'); text.append(el('strong', '', STATE_NAMES[x.position]), ` ${x.text}`); li.append(el('b', '', x.hours === 24 ? 'All day' : x.position === 'burst' ? x.start : `${x.start} to ${x.end}`), text); return li; }));
 }
 
+/** The code on the page leads to this page with the same town, so that tomorrow's hours are one look away. */
+const weekLink = () => `https://viktor-nedev.github.io/ajar/nursery/#${encodeLink({ live: true, place: state.place, settings: cleanSettings(WHO.find((w) => w.id === 'baby').room) })}`;
 function drawWeek() {
-  const plan = view.plans.baby; const box = $('.weekcard'); if (!box) return;
+  const plan = view.plans.baby; const box = $('.weekcard'); if (!box) return; const t = mine.tongue; const words = WEEK_WORDS[t]; box.lang = t;
   const moves = plan ? nextMoves([{ room: null, plans: [plan] }], 0) : [];
   const seen = new Set(); const hours = moves.filter((m) => { const k = `${m.clock}${m.position}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
-  const list = el('ul', 'weekcard__list'); list.append(...CHECKS.map((c) => { const li = el('li', mine.fixed.includes(c.id) ? 'is-ok' : ''); li.append(el('i'), el('span', '', c.card)); return li; }));
-  const air = el('ol', 'weekcard__air'); air.append(...(hours.length ? hours.map((m) => { const li = el('li'); li.append(el('b', '', `${pad(m.clock)}:00`), el('span', '', DO[m.position])); return li; }) : [el('li', '', plan ? 'Keep the window as it is today.' : 'Working out the hours…')]));
-  const when = plan ? new Intl.DateTimeFormat('en-GB', { timeZone: state.zone, weekday: 'long', day: 'numeric', month: 'long' }).format(plan.day.hours[0].t * 1000) : '';
-  box.replaceChildren(el('p', 'weekcard__hi', 'Welcome home'), el('h3', '', mine.name || 'Our baby'), el('p', 'weekcard__when', plan ? `${state.place.name}, ${when}` : ''), el('h4', '', 'Air the room'), air, el('p', 'weekcard__small', 'The hours change with the weather. Look again tomorrow.'), el('h4', '', 'Every day'), list, el('p', 'weekcard__sos', 'Blue lips, pauses in breathing, or a baby that cannot be woken: call 112 or your local emergency number.'));
+  const list = el('ul', 'weekcard__list'); list.append(...CHECKS.map((c) => { const li = el('li', mine.fixed.includes(c.id) ? 'is-ok' : ''); li.append(el('i'), el('span', '', words.list[c.id])); return li; }));
+  const air = el('ol', 'weekcard__air'); air.append(...(hours.length ? hours.map((m) => { const li = el('li'); li.append(el('b', '', `${pad(m.clock)}:00`), el('span', '', words.act[m.position])); return li; }) : [el('li', '', plan ? words.same : words.wait)]));
+  const when = plan ? new Intl.DateTimeFormat(DATES[t], { timeZone: state.zone, weekday: 'long', day: 'numeric', month: 'long' }).format(plan.day.hours[0].t * 1000) : '';
+  const code = el('div', 'weekcard__code'); if (plan) code.innerHTML = qrSvg(weekLink(), { level: 'L' }); const scan = el('div', 'weekcard__scan'); scan.append(code, el('p', 'weekcard__small', words.small));
+  box.replaceChildren(el('p', 'weekcard__hi', words.hi), el('h3', '', mine.name || words.baby), el('p', 'weekcard__when', plan ? `${state.place.name}, ${when}` : ''), el('h4', '', words.air), air, scan, el('h4', '', words.daily), list, el('p', 'weekcard__sos', words.sos));
+  if (AROUND[t].lead) box.append(el('p', 'weekcard__lead', AROUND[t].lead));
+  $$('.week5 [data-tongue]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tongue === t))); $('[name=baby]').placeholder = words.baby;
+}
+/** One page for this family, or a pile for a ward: then nobody's name and ticks are on it, and no hours of a day that will be over. */
+function printWeek() {
+  const many = Number($('[name=copies]').value); const sheet = $('.weekcard').cloneNode(true); sheet.classList.add('weekcard--print');
+  if (many > 1) { $('h3', sheet).replaceChildren(el('i', 'weekcard__line')); $$('.is-ok', sheet).forEach((li) => li.classList.remove('is-ok')); $('.weekcard__air', sheet).remove(); $('.weekcard__when', sheet).textContent = state.place.name; sheet.classList.add('weekcard--many'); }
+  printSheet(Array.from({ length: many }, () => sheet.cloneNode(true)));
 }
 
 /* ---------- The walk ---------- */
@@ -209,7 +232,8 @@ openPlace(() => {
 
   const name = $('.week5__name input'); name.value = mine.name;
   name.addEventListener('input', () => { mine.name = name.value.trim().slice(0, 24); save(); drawWeek(); });
-  $('[data-week]').addEventListener('click', () => { const sheet = $('.weekcard').cloneNode(true); sheet.classList.add('weekcard--print'); printSheet(sheet); });
+  $('[data-week]').addEventListener('click', printWeek);
+  $('.week5__tongues').addEventListener('click', (e) => { const t = e.target.closest('[data-tongue]')?.dataset.tongue; if (!t) return; mine.tongue = t; save(); drawWeek(); });
 
   drawCheck(); drawTrio();
   subscribe((_, change) => { if (change === 'day') newWeather(); });

@@ -1,0 +1,29 @@
+/* ---------- Somebody sent me this ---------- */
+.claim { background: linear-gradient(rgb(255 246 222 / 0.5), rgb(214 178 118 / 0.34)), url('../art/t-plaster.webp') 0 0 / 620px, #ecd9ae; color: var(--ink); }
+.claim__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 26px clamp(28px, 4.4vw, 84px); }
+.claim__head h2 { font-size: clamp(2.7rem, 4.9vw, 4.7rem); } .claim__head p { font-size: 1.28rem; line-height: 1.42; margin-top: 12px; max-width: 34em; }
+
+.chat { align-self: start; border-radius: 26px; background: var(--ink); padding: 14px; box-shadow: 0 0 0 3px #0c1428, 0 24px 34px rgb(70 40 10 / 0.42); }
+.chat__top { display: flex; align-items: center; gap: 14px; color: #fff; font: 750 1.3rem/1 var(--label); padding: 4px 8px 14px; } .chat__faces { display: flex; } .chat__faces .mini { width: 42px; height: 42px; position: relative; overflow: hidden; border-radius: 50%; background: #e9b75f; box-shadow: 0 0 0 3px var(--ink); } .chat__faces .mini + .mini { margin-left: -10px; background: #a9cfe4; } .chat__faces .mini img { position: absolute; left: -7%; top: 3%; width: 114%; max-width: none; height: auto; }
+.chat__talk { display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 250px; padding: 22px 18px; background: linear-gradient(#f4ead0, #ecdfbf); border-radius: 14px 14px 0 0; }
+.chat__in, .chat__out { max-width: 84%; padding: 13px 18px 14px; border-radius: 16px; font-size: 1.28rem; line-height: 1.34; overflow-wrap: anywhere; box-shadow: 0 2px 0 rgb(22 33 58 / 0.16); } .chat__in { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; } .chat__in small { display: block; font: italic 600 1rem/1 var(--body); color: var(--ink-2); margin-bottom: 7px; }
+.chat__out { align-self: flex-end; background: #d4e6c7; border-bottom-right-radius: 4px; } .chat__out q { display: block; margin-bottom: 7px; } .chat__out q[hidden] { display: none; } .chat__out b { display: block; font: 850 1.5rem/1.1 var(--sign); }
+.chat__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; background: #e2d4b0; border-radius: 0 0 14px 14px; padding: 12px; } .chat__form input { width: 100%; height: 54px; border: 2px solid var(--ink); border-radius: 27px; background: #fff; padding: 0 20px; font: 600 1.2rem/1 var(--body); color: var(--ink); }
+
+.claim__side { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; } .claim__tongues { display: flex; gap: 5px; padding: 0 16px; }
+.claim__tongues button { flex: 1 1 auto; min-height: 46px; border: 3px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; background: #dfc68e; font: 750 1.14rem/1 var(--label); color: var(--ink); cursor: pointer; padding: 8px 8px 9px; } .claim__tongues [aria-pressed='true'] { background: #fffdf6; padding-bottom: 13px; margin-bottom: -3px; position: relative; z-index: 1; }
+.verdict { flex: 1 1 auto; min-height: 430px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; background: linear-gradient(#fffdf6, var(--paper)); border: 3px solid var(--ink); border-radius: 8px; padding: 34px 42px 30px; box-shadow: 0 22px 30px rgb(70 40 10 / 0.36); }
+.verdict__near { font: 650 1.12rem/1.2 var(--label); color: var(--ink-2); margin-bottom: 10px; } .verdict__say { font-size: clamp(2rem, 2.9vw, 2.9rem); line-height: 1.06; text-wrap: balance; }
+.verdict__stamp { margin: 22px 0 20px -4px; padding: 9px 22px 11px; border: 5px solid currentColor; border-radius: 12px; rotate: -2deg; font: 900 2.7rem/1 var(--sign); color: #a8331c; } .verdict[data-true='true'] .verdict__stamp { color: #1f6b4f; } .verdict.is-new .verdict__stamp { animation: stamped 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; } @keyframes stamped { from { scale: 1.7; opacity: 0; } }
+.verdict__why { font-size: 1.32rem; line-height: 1.46; max-width: 36em; } .verdict__say + .verdict__why { margin-top: 16px; } .verdict__who { margin-top: 18px; font: 650 1.16rem/1.35 var(--label); } .verdict__lead { margin-top: 10px; font: 600 1.04rem/1.3 var(--label); color: var(--ink-2); } .verdict__ask { margin: 14px 0 0; padding-left: 1.3em; display: grid; gap: 9px; font-size: 1.24rem; line-height: 1.4; list-style: decimal; }
+.claim__do { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; } .claim__do[hidden] { display: none; } .claim__said { min-height: 1.4em; margin-top: 10px; font: 650 1.12rem/1.3 var(--label); }
+
+.claim__round { grid-column: 1 / -1; } .claim__round h3 { font-size: 1.7rem; margin-bottom: 14px; } .claim__chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.chip5 { text-align: left; border: 2px solid var(--ink); border-radius: 14px 14px 14px 4px; background: #fffaf0; color: var(--ink); font: 600 1.16rem/1.3 var(--body); padding: 13px 18px 14px; cursor: pointer; }
+
+@media (max-width: 860px) {
+  .claim__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .claim__side { grid-column: 1; grid-row: auto; } .claim__tongues { padding: 0 6px; gap: 3px; } .claim__tongues button { font-size: 0.94rem; padding: 6px 2px 7px; border-width: 2px; border-bottom: 0; }
+  .chat__talk { min-height: 190px; padding: 16px 12px; } .chat__in, .chat__out { font-size: 1.1rem; max-width: 92%; } .chat__form { grid-template-columns: minmax(0, 1fr); } .chat__form input { height: 50px; font-size: 1.06rem; }
+  .verdict { min-height: 380px; padding: 24px 20px; border-width: 2px; } .verdict__why { font-size: 1.14rem; } .verdict__stamp { font-size: 2.1rem; } .verdict__ask { font-size: 1.1rem; } .claim__do .btn { flex: 1 1 auto; } .claim__chips { grid-template-columns: minmax(0, 1fr); gap: 9px; } .chip5 { font-size: 1.06rem; } .chip5:nth-child(n + 5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .verdict.is-new .verdict__stamp { animation: none; } }
