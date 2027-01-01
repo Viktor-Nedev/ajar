@@ -154,6 +154,6 @@ window opening alone, so we do not promise fewer asthma attacks. And a native sp
 | Health impact | [Who is better off, and by how much](../README.md#who-is-better-off-and-by-how-much), [how it reaches people](../README.md#how-it-reaches-people), alerts for heat, smog and carbon monoxide |
 | Evidence and feasibility | [evidence.md](evidence.md), [backtest.md](backtest.md), [validation.md](validation.md), [can it keep going?](../README.md#can-it-keep-going) |
 | Originality | [What is different](../README.md#what-is-different): the room instead of the street, a whole day instead of a yes or no, and a house you can play with instead of a dashboard |
-| Execution | Live site with seven pages, 146 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
+| Execution | Live site with seven pages, 148 tests, every page checked for layout faults at eight screen sizes, plans for 66 cities refreshed four times a day, phone, keyboard and screen reader, installs as an app and opens without a connection |
 | Communication | One picture: 24 windows are 24 hours. Mr Petrov shows every page to a new visitor |
 | Track fit | [Three tracks, three houses](../README.md#three-tracks-three-houses) |

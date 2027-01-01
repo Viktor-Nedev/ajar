@@ -1,22 +1,28 @@
-// Records the demo video from the running site: real clicks, real data, captions under the picture.
+// Records the demo video from the running site: real clicks and real data, with the words of docs/video-script.md under the picture.
 //   npm run build && npm run preview
-//   CHROME_PATH=/path/to/chrome node tools/record.mjs            all scenes, then the film
-//   CHROME_PATH=/path/to/chrome node tools/record.mjs room card  only these scenes again
+//   CHROME_PATH=/path/to/chrome node tools/record.mjs              all scenes, then the film
+//   CHROME_PATH=/path/to/chrome node tools/record.mjs claim reach  only these scenes again
+//   node tools/record.mjs join                                    the recorded scenes and voices, nothing new recorded
+// A voice goes to video/voice/<scene>.m4a, or any other sound a phone makes. The scene is then as long as the voice, and every line starts where the
+// speaker takes a breath. Without a voice each line stays as long as somebody needs to say it, and the film has only its words.
 // Needs ffmpeg. Frames go to .cache/film and are deleted once a scene is encoded.
-import { spawn } from 'node:child_process';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { execFile, spawn } from 'node:child_process';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
 import { cpus } from 'node:os';
+import { promisify } from 'node:util';
 import { chromium } from 'playwright';
+import { SCRIPT } from './film-words.mjs';
 
 const SITE = process.env.SITE ?? 'http://localhost:4173/';
-const DIR = '.cache/film';
+const DIR = '.cache/film'; const VOICE = 'video/voice';
 const [W, H, PAGE] = [1600, 900, 784]; // the frame, and the part of it that shows the site
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+const run = promisify(execFile);
 
 const SHELL = (css) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="${css}"><style>
   html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #16213a; }
-  iframe { position: absolute; inset: 0 0 auto; width: ${W}px; height: ${PAGE}px; border: 0; }
+  iframe { position: absolute; inset: 0 0 auto; width: ${W}px; height: ${PAGE}px; border: 0; } iframe.on { z-index: 1; } iframe { transform-origin: 0 0; transition: transform 1.1s cubic-bezier(.45, 0, .2, 1); } .leaf { z-index: 2; } .strip { z-index: 3; }
   .strip { position: absolute; inset: ${PAGE}px 0 0; background: #16213a; border-top: 5px solid #c9a24a; display: grid; place-items: center; }
   .strip p { margin: 0; padding: 0 60px; color: #fbf3df; font: 800 41px/1.08 'Sofia Sans Condensed Variable'; text-align: center; text-wrap: balance; transition: opacity .28s, translate .28s; }
   .strip p.off { opacity: 0; translate: 0 12px; } .strip b { color: #ffc45c; font-weight: 850; }
@@ -27,7 +33,7 @@ const SHELL = (css) => `<!doctype html><meta charset="utf-8"><link rel="styleshe
   .hand { position: absolute; left: 0; top: 0; width: 34px; height: 42px; z-index: 4; filter: drop-shadow(0 3px 4px #0006); transition: opacity .3s; } .hand.off { opacity: 0; }
   .hand i { position: absolute; left: -17px; top: -17px; width: 38px; height: 38px; border-radius: 50%; border: 4px solid #ffc45c; opacity: 0; } .hand.tap i { animation: tap .45s; }
   @keyframes tap { 0% { opacity: 1; scale: .3; } 100% { opacity: 0; scale: 1.5; } }
-</style><iframe></iframe><div class="leaf l"></div><div class="leaf r"></div>
+</style><div class="leaf l"></div><div class="leaf r"></div>
 <div class="hand off"><i></i><svg viewBox="0 0 34 42" width="34" height="42"><path d="M3 2v30l8-7 5 13 6-3-5-12h11z" fill="#fff" stroke="#16213a" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
 <div class="strip"><p class="off"></p></div>`;
 
@@ -55,14 +61,17 @@ async function makeStage(browser, name) {
     writes.push(writeFile(`${DIR}/${name}/${file}`, Buffer.from(data, 'base64')));
   });
   let [mx, my] = [W * 0.6, PAGE * 0.7];
-  const frame = () => page.frames().find((f) => f.parentFrame());
+  let on = 0; const frame = () => page.frames().find((f) => f.name() === `f${on}`);
   const place = (x, y) => page.evaluate(([a, b]) => { document.querySelector('.hand').style.transform = `translate(${a}px, ${b}px)`; }, [x, y]);
   const s = {
     page, wait, frame,
-    async open(hash, ready = 2600) {
-      await page.evaluate((src) => { document.querySelector('iframe').src = src; }, SITE + hash);
-      await wait(500); await frame().waitForSelector('.house .win'); await wait(ready);
+    /** All the pages of a scene are opened before the camera rolls, one behind the other. */
+    async open(paths, prepare = []) {
+      await page.evaluate(([list, root]) => { list.forEach((path, i) => { const f = Object.assign(document.createElement('iframe'), { name: `f${i}`, className: i ? '' : 'on' }); f.src = root + path; document.body.prepend(f); }); }, [[paths].flat(), SITE]);
+      await wait(4200); for (const [i, ready] of prepare.entries()) { on = i; await ready?.(s); } on = 0; await wait(900);
     },
+    /** The shutters close and open again, and another page stands behind them. */
+    async go(i) { on = i; await page.evaluate((n) => { const b = document.body; document.querySelector('.hand').classList.add('off'); b.classList.remove('open'); setTimeout(() => { document.querySelectorAll('iframe').forEach((f) => f.classList.toggle('on', f.name === `f${n}`)); b.classList.add('open'); }, 560); }, i); await wait(900); },
     /** Put the page somewhere before the camera rolls. */
     async at(selector, dy = 0) { await frame().evaluate(([q, d]) => { scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY + d, behavior: 'instant' }); }, [selector, dy]); await wait(900); },
     async roll() { await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W, maxHeight: H }); rolling = true; from = Date.now(); await wait(120); await page.evaluate(() => document.body.classList.add('open')); },
@@ -82,6 +91,13 @@ async function makeStage(browser, name) {
     async to(selector, part, ms, n) { await s.move(...await s.spot(selector, part, n), ms); },
     async click(selector, { part, ms = 800, n } = {}) { await s.to(selector, part, ms, n); await page.evaluate(() => { const h = document.querySelector('.hand'); h.classList.remove('tap'); void h.offsetWidth; h.classList.add('tap'); }); await page.mouse.down(); await wait(70); await page.mouse.up(); },
     async scroll(dy, ms) { await frame().evaluate(([d, t]) => new Promise((done) => { const y0 = scrollY; const t0 = performance.now(); const go = (now) => { const p = Math.min(1, Math.max(0, (now - t0) / t)); scrollTo(0, y0 + d * (p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2)); if (p < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go); }), [dy, ms]); },
+    /** The camera goes closer to a part of the page, or back again. */
+    async zoom(selector, scale = 1, [fx, fy] = [0.5, 0.5]) {
+      if (!selector) { await page.evaluate((n) => { document.querySelector(`iframe[name=f${n}]`).style.transform = ''; }, on); return; }
+      const r = await frame().evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }, selector);
+      const [x, y] = [W / 2 - (r[0] + r[2] * fx) * scale, PAGE / 2 - (r[1] + r[3] * fy) * scale].map((v, i) => Math.min(0, Math.max((i ? PAGE : W) * (1 - scale), v)));
+      await page.evaluate(([n, t]) => { document.querySelector(`iframe[name=f${n}]`).style.transform = t; }, [on, `translate(${x}px, ${y}px) scale(${scale})`]);
+    },
     hide: () => page.evaluate(() => document.querySelector('.hand').classList.add('off')),
     async encode() {
       await Promise.all(writes);
@@ -114,106 +130,135 @@ function ffmpeg(args) {
   });
 }
 
+/** What is done while a line is spoken. `s.left()` says how many milliseconds of the line remain. */
 const SCENES = {
-  async opening(s) {
-    await s.open('#day=sofia', 0); await s.roll();
-    await s.say('<b>Ajar</b> works out the right hour to open a window.', 4300);
-    await s.say('24 windows, one for every hour of the next day.', 4200);
-    await s.to('.house .win', [0.5, 0.5], 700, 7); await s.hide(); await s.say('<b>Sofia, 30 January 2026.</b> At 14:00 the air holds 10 µg/m³ of fine dust.', 4300);
-    for (const i of [8, 9, 10, 11, 12, 13, 14, 15]) { await s.to('.house .win', [0.5, 0.5], 230, i); }
-    await s.hide(); await s.say('At 22:00 it holds <b>107</b>. Same street, same window, ten times the dust.', 4600);
+  smoke: {
+    open: (s) => s.open('#day=toronto&away=0'), ready: (s) => s.frame().locator('.house .win').nth(0).click(), // the day runs by itself until somebody picks an hour
+    acts: [
+      (s) => s.move(980, 420, 1500),
+      async (s) => { await s.click('.house .win', { n: 1, ms: 700 }); await s.zoom('.now', 1.9); },
+      async (s) => { await s.zoom(); const step = Math.max(110, s.left() / 13); for (const i of [2, 3, 4, 5, 6, 7, 8]) await s.to('.house .win', [0.5, 0.5], step, i); await s.click('.house .win', { n: 9, ms: step }); await s.zoom('.now', 1.9); },
+      (s) => s.hide(),
+      (s) => s.zoom(),
+    ], after: 900,
   },
-  async window(s) {
-    await s.open('#day=sofia', 3200); await s.frame().evaluate(() => document.querySelectorAll('.house .win')[15].click()); await s.roll();
-    await s.say('Air apps describe the street. But Americans spend about <b>90%</b> of their time indoors.');
-    await wait(900); await s.scroll(1010, 4600); await wait(250);
-    const toy = await s.spot('.toy__stage', [0.5, 0.5]); await s.scroll(toy[1] - PAGE * 0.45, 1300);
-    await s.say('So we model the room. Here you hold the window yourself.');
-    await s.click('[data-hold="ajar"]', { ms: 500 }); await s.click('[data-hold="you"]', { ms: 300 });
-    await wait(2500);
-    await s.to('.toy__grab', [0.5, 0.5], 600); await s.page.mouse.down();
-    const [x, y] = await s.spot('.toy__grab'); await s.move(x + 120, y + 70, 900);
-    await s.say('Leave it open in the evening, and the street comes in.', 7600);
-    await s.page.mouse.up();
-    await s.say('Ajar airs the room before the smog arrives, and then shuts the window.');
-    await s.click('[data-hold="ajar"]', { ms: 700 }); await wait(9000);
+  room: {
+    open: (s) => s.open('#day=toronto&away=0', [async (t) => { await t.frame().locator('.house .win').nth(6).click(); await t.at('.toy__stage', -108); await t.frame().locator('[data-hold="you"]').click(); await t.frame().locator('.toy [data-get="pause"], .toy button:has-text("Pause")').first().click(); await t.frame().evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }]),
+    acts: [
+      null,
+      async (s) => { const b = await s.spot('.toy__stage', [0.5, 0]); await s.scroll(b[1] - 108, Math.min(2400, s.left() - 1000)); await s.zoom('.toy__stage', 1.2, [0.5, 0.62]); await wait(1150); },
+      async (s) => { const [x, y] = await s.spot('.toy__grab'); await s.move(x, y, 700); await s.page.mouse.down(); await s.move(x + 130, y + 80, 900); await wait(s.left() - 200); await s.page.mouse.up(); },
+      async (s) => { await s.click('[data-hold="ajar"]', { ms: 600 }); await s.hide(); },
+    ], after: 4200,
   },
-  async facts(s) {
-    await s.open('#day=sofia', 3200); await s.at('.facts', -PAGE * 0.62); await s.roll();
-    await s.say('<b>222,000</b> early deaths a year in the EU from fine dust. <b>62,775</b> from heat in one European summer.');
-    await s.scroll(120, 1200); await wait(5200);
+  nursery: {
+    open: (s) => s.open(['nursery/#day=toronto', 'nursery/#day=toronto', 'nursery/#day=toronto'], [null, async (t) => { await t.at('.trio__tabs', -40); await t.zoom('.trio__panel', 1.3, [0.5, 0.35]); }, async (t) => { await t.at('.week5__grid', -50); await t.zoom('.week5__grid', 1.34, [0.5, 0.3]); }]),
+    acts: [
+      (s) => s.move(900, 560, 1400),
+      async (s) => { await s.zoom('.check5', 1.42, [1.35, 0.4]); await wait(1150); await s.click('[data-check="cord"]', { ms: 500 }); await wait(s.left() * 0.35); await s.click('[data-fix]', { ms: 500 }); },
+      async (s) => { await s.go(1); await s.click('.trio__tabs button', { n: 0, ms: 300 }); await wait(Math.max(0, s.left() - 900)); await s.click('.trio__tabs button', { n: 1, ms: 400 }); },
+      async (s) => { await s.go(2); for (const t of ['es', 'de', 'en']) { await s.click(`.week5 [data-tongue=${t}]`, { ms: 380 }); await wait(Math.max(120, s.left() / 6)); } },
+    ],
   },
-  async city(s) {
-    await s.open('#day=sofia', 3600); await s.frame().evaluate(() => document.querySelectorAll('.house .win')[4].click()); await s.roll();
-    await s.say('It works for any city, live. No account, no app, no sensor.');
-    await s.click('#place', { part: [0.3, 0.5] }); await wait(400);
-    await s.frame().locator('#place').pressSequentially('Toronto', { delay: 110 }); await wait(1100);
-    await s.click('#place-0', { part: [0.2, 0.5], ms: 450 });
-    await s.frame().waitForFunction(() => document.querySelector('.hero__status').textContent.startsWith('Toronto')); await wait(500);
-    await s.say('This is the plan for the next 24 hours, from today’s Copernicus forecast.');
-    for (const i of [1, 4, 8, 10, 14, 17, 20]) { await s.to('.house .win', [0.5, 0.5], 420, i); await wait(260); }
-    await wait(900);
+  claim: {
+    open: (s) => s.open('school/#day=toronto', [async (t) => { await t.at('.claim__grid', -50); await t.zoom('.claim__grid', 1.36, [0.5, 0.3]); }]),
+    acts: [
+      (s) => s.move(900, 700, 1200),
+      async (s) => { await s.click('[name=said]', { part: [0.3, 0.5], ms: 500 }); await s.frame().locator('[name=said]').pressSequentially('Put a blanket over the pram', { delay: Math.min(60, Math.max(20, (s.left() - 300) / 30)) }); },
+      async (s) => { await s.click('.chat__form button', { ms: 400 }); await wait(s.left() * 0.35); await s.to('.verdict__who a', [0.5, 0.5], 700); },
+      async (s) => { for (const t of ['es', 'de', 'fr', 'en']) { await s.click(`.claim [data-tongue=${t}]`, { ms: 300 }); await wait(Math.max(60, s.left() / 8)); } await s.click('[data-send]', { ms: 450 }); },
+    ],
   },
-  async neighbours(s) {
-    await s.open('#day=athens', 3400); await s.at('.doors', -150); await wait(2300); await s.roll();
-    await s.say('One heatwave in Athens. Four neighbours, <b>four different plans</b>.', 3000);
-    await s.click('.door', { n: 1, part: [0.5, 0.3] }); await s.say('Grandma Elena lives under the roof. Her window opens earlier and stays open longer.', 3500);
-    await s.click('.door', { n: 2, part: [0.5, 0.3] }); await s.say('A newborn is home all day, so the room needs fresh air during the day too.', 3500);
-    await s.click('.door', { n: 3, part: [0.5, 0.3] }); await s.say('Mr Petrov sleeps on the ground floor: at night his window is only ajar.', 3500);
+  reach: {
+    open: (s) => s.open(['pharmacy/#day=athens', 'pharmacy/#day=athens', 'nursery/#day=toronto', 'school/#day=toronto'], [null, async (t) => { await t.at('.sheets .wrap', -40); await t.zoom('.sheets .wrap', 1.22, [0.5, 0.45]); }, async (t) => { await t.at('.week5__grid', -50); await t.zoom('.week5__grid', 1.34, [0.5, 0.3]); await t.frame().locator('[name=copies]').selectOption('30'); }, async (t) => { await t.at('.rota__form', -46); await t.zoom('.rota__grid', 1.2, [0.5, 0.45]); }]),
+    acts: [
+      async (s) => { await wait(s.left() * 0.3); await s.click('[data-drawer="es"]', { ms: 900 }); await wait(300); await s.zoom('.shop__card', 1.7, [0.5, 0.5]); },
+      async (s) => { await s.go(1); for (const n of [7, 9, 5]) { const b = s.frame().locator('.sheets button:has-text("+")'); await s.click('.sheets button:has-text("+")', { n: Math.min(n, (await b.count()) - 1), ms: 380 }); await wait(Math.max(60, s.left() / 8)); } },
+      async (s) => { await s.go(2); await s.to('[name=copies]', [0.5, 0.5], 500); await s.to('[data-week]', [0.5, 0.5], 500); },
+      async (s) => { await s.go(3); await s.to('.sheet5', [0.4, 0.3], 600); },
+    ],
   },
-  async room(s) {
-    await s.open('#day=athens&profile=older&level=top&away=0', 3400); await s.at('.flat', -26); await s.roll();
-    await s.say('Tell it about your room: the floor, the window, the sun, who sleeps there.');
-    await s.click('[name="window"][value="large"] + span', { ms: 900 }); await wait(700);
-    await s.click('[name="facing"][value="west"] + span', { ms: 500 }); await wait(900);
-    for (const i of [2, 6, 9, 13, 16, 20]) { await s.to('.room__strip button', [0.5, 0.6], 300, i); await s.page.mouse.down(); await s.page.mouse.up(); await wait(330); }
-    const box = await s.spot('.result', [0.5, 0]); await s.scroll(box[1] - 22, 1500);
-    await s.say('Every step says <b>why</b>, and what would happen if you did the opposite.', 600);
-    await s.to('.steps button', [0.6, 0.5], 700, 0); await wait(1500); await s.to('.steps button', [0.6, 0.5], 600, 1); await wait(2200);
-    await s.click('#tab-temp', { ms: 700 }); await wait(300);
-    await s.to('.chart__svg', [0.12, 0.5], 500); await s.to('.chart__svg', [0.8, 0.45], 2600); await wait(700);
+  proof: {
+    open: (s) => s.open(['#day=toronto', '#day=toronto', '#day=toronto'], [async (t) => { await t.at('.alma', -40); await t.at('.alma', -40); await t.zoom('.alma', 1.3, [0.5, 0.42]); }, async (t) => { await t.at('.board', -60); await t.at('.board', -60); await t.zoom('.board', 1.3, [0.5, 0.3]); }, async (t) => { await t.at('.intercom', -40); await t.at('.intercom', -40); await t.frame().locator('.intercom button:has-text("Has this been tested on people?")').first().evaluate((b) => b.click()); await t.zoom('.ask', 1.16, [0.5, 0.42]); }]),
+    acts: [
+      async (s) => { const d = s.frame().locator('.alma__months button'); for (const n of [3, 12, 17]) { await s.click('.alma__months button', { n: Math.min(n, (await d.count()) - 1), ms: 420 }); await wait(Math.max(80, s.left() / 6)); } },
+      async (s) => { await s.go(1); await s.to('[data-bars="dust"] h3', [0.5, 0.5], 800); },
+      async (s) => { await s.scroll(250, 900); await s.to('.pin:has-text("When it does not help")', [0.5, 0.85], 600); },
+      (s) => s.go(2),
+    ],
   },
-  async card(s) {
-    await s.open('#day=athens&profile=older&level=top&away=0', 3400); await s.at('#card', 0); await s.roll();
-    await s.say('The person who needs it most often has no app. So the plan <b>prints as a card</b>.', 4900);
-    await s.click('[data-lang="bg"]', { ms: 800 });
-    await s.say('Big letters, in English or Bulgarian. Also a picture, a link or calendar reminders.');
-    await wait(700); const box = await s.spot('.post__box', [0.5, 0]); await s.scroll(box[1] - 16, 1200); await wait(3600);
-  },
-  async proof(s) {
-    await s.open('#day=sofia', 3400); await s.at('#proof', 60); await s.roll();
-    await s.say('We replayed <b>1,488 room-days</b> of real weather in 12 cities, in our model.', 3300);
-    await s.scroll(230, 1200); await s.say('Dusty days: <b>49% less dust</b> than with the window ajar. Hot nights: <b>1.9° cooler</b> than with it shut.', 4300);
-    await s.scroll(230, 1200); await s.say('It also says when it does not help. It has not been tested in real homes yet.', 4300);
-  },
-  async science(s) {
-    await s.open('#day=sofia', 3400); await s.at('#boiler', 0); await s.roll();
-    await s.say('Published physics, open code, and a source for every number.', 2000); await s.scroll(110, 1000); await wait(500);
-    await s.click('.sources summary', { part: [0.1, 0.5], ms: 700 }); await wait(500); await s.hide(); await s.scroll(330, 1500); await wait(900);
-  },
-  async finale(s) {
-    await s.open('#day=sofia', 3400); await s.at('.night', -PAGE * 0.55); await s.roll();
-    await s.say('Air moves. So should your window.'); await s.scroll(2000, 2600); await wait(1700);
-    await s.say('<b>viktor-nedev.github.io/ajar</b> &nbsp; An estimate from a model, not medical advice.', 4600);
+  finale: {
+    open: (s) => s.open(['square/#at=43.70,-79.42&name=Toronto', '#day=athens', '#day=toronto'], [null, async (t) => { await t.at('.doors', -150); await wait(1800); await t.at('.doors', -110); await t.zoom('.doors', 1.32, [0.5, 0.4]); }, async (t) => { await t.at('.night', -PAGE * 0.2); }]),
+    ready: async (s) => { await s.frame().waitForFunction(() => [...document.querySelectorAll('.line5')].filter((x) => !x.disabled).length > 5, null, { timeout: 60000 }); await wait(4500); }, // sixty-six cities, and the letters have to stop turning
+    acts: [
+      (s) => s.move(1000, 520, 1200),
+      async (s) => { await s.go(1); for (const n of [1, 2]) { await s.click('.door', { n, part: [0.5, 0.3], ms: 500 }); await wait(Math.max(200, s.left() / 3)); } },
+      async (s) => { await s.go(2); },
+      async (s) => { await s.scroll(PAGE * 0.2, 1200); },
+    ], after: 3800, end: '<b>viktor-nedev.github.io/ajar</b>',
   },
 };
 
-const chosen = process.argv.slice(2).filter((n) => SCENES[n]);
+/* ---------- The voice ---------- */
+
+const voiceOf = (name) => { const f = existsSync(VOICE) && readdirSync(VOICE).find((x) => x.replace(/\.\w+$/, '').trim().toLowerCase() === name); return f ? `${VOICE}/${f}` : null; };
+/** Where the speaker begins, ends and takes a breath, in seconds. */
+async function listen(file) {
+  const { stderr } = await run('ffmpeg', ['-hide_banner', '-i', file, '-af', 'highpass=f=80,silencedetect=noise=-34dB:d=0.22', '-f', 'null', '-']);
+  const length = (([, h, m, sec]) => h * 3600 + m * 60 + Number(sec))(stderr.match(/Duration: (\d+):(\d+):([\d.]+)/)); const starts = [...stderr.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Math.max(0, Number(m[1]))); const ends = [...stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1])); while (ends.length < starts.length) ends.push(length);
+  const pauses = starts.map((a, i) => [a, ends[i]]); const from = pauses[0]?.[0] < 0.06 ? Math.max(0, pauses[0][1] - 0.08) : 0; const to = pauses.at(-1)?.[1] > length - 0.06 ? Math.min(length, pauses.at(-1)[0] + 0.15) : length;
+  return { from, to, pauses: pauses.filter(([a, b]) => a > from + 0.2 && b < to - 0.2) };
+}
+/** How long every line stays, in seconds: as long as it takes to say, or as long as the speaker took for it. */
+async function timing(name) {
+  const lines = SCRIPT[name]; const weight = lines.map((t) => t.replace(/[^\p{L}\p{N}]/gu, '').length + 7 * (t.match(/[.,:?]/g)?.length ?? 0) + (t.includes('%') ? 12 : 0)); const file = voiceOf(name);
+  if (!file) return { lines: weight.map((w) => w * 0.071 + 0.35), voice: null };
+  const { from, to, pauses } = await listen(file); const sum = weight.reduce((a, b) => a + b); let at = 0; const marks = [0];
+  for (const w of weight.slice(0, -1)) { at += (w / sum) * (to - from); const near = pauses.map(([a, b]) => [(a + b) / 2 - from, b - a]).filter(([m]) => Math.abs(m - at) < 2.2 && m > marks.at(-1) + 0.6).sort((a, b) => (Math.abs(a[0] - at) - a[1] * 1.6) - (Math.abs(b[0] - at) - b[1] * 1.6))[0]; marks.push(near ? near[0] : at); }
+  marks.push(to - from); return { lines: marks.slice(1).map((m, i) => m - marks[i]), voice: { file, from, to } };
+}
+
+/* ---------- The film ---------- */
+
+const LEAD = 0.45; // the shutters are open before somebody speaks
+const TIMES = `${DIR}/times.json`; const times = existsSync(TIMES) ? JSON.parse(await readFile(TIMES, 'utf8')) : {};
+const names = Object.keys(SCRIPT); const words = process.argv.slice(2); const chosen = words.filter((n) => SCRIPT[n]); const only = words.includes('join'); // `join` puts the recorded scenes together and records nothing
 await mkdir(DIR, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--headless=new', '--hide-scrollbars', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const encoders = [];
-for (const name of chosen.length ? chosen : Object.keys(SCENES)) {
-  await quiet();
-  const stage = await makeStage(browser, name);
-  await SCENES[name](stage); await stage.cut(); encoders.push(await stage.encode());
+for (const name of only ? [] : chosen.length ? chosen : names) {
+  const scene = SCENES[name]; const { lines, voice } = await timing(name); const s = await makeStage(browser, name);
+  try {
+    await scene.open(s); await quiet(); await scene.ready?.(s); await s.roll();
+    const zero = Date.now() + LEAD * 1000; let due = zero; const late = []; await wait(LEAD * 1000);
+    for (const [i, text] of SCRIPT[name].entries()) {
+      due += lines[i] * 1000; s.left = () => Math.max(0, due - Date.now()); await s.say(text.replace(/(\d+%)/, '<b>$1</b>')); await scene.acts[i]?.(s); late.push(Math.max(0, Math.round(Date.now() - due))); await wait(s.left());
+    }
+    if (scene.end) await s.say(scene.end); await wait(scene.after ?? 450); await s.cut();
+    if (late.some((x) => x > 250)) console.log(name, 'hands slower than the words, ms:', late.join(' '));
+    times[name] = { lines, voice, lead: LEAD }; encoders.push(await s.encode());
+  } catch (error) { console.log(name, 'did not work:', error.message.split('\n')[0]); await s.page.close(); } // the other scenes are still good
 }
 await browser.close();
 while (encoders.length) await Promise.all(encoders.splice(0, 2).map((encode) => encode()));
+await writeFile(TIMES, JSON.stringify(times, null, 1));
 
-const ready = Object.keys(SCENES).filter((n) => existsSync(`${DIR}/${n}.mp4`));
-if (ready.length === Object.keys(SCENES).length) {
-  await writeFile(`${DIR}/film.txt`, ready.map((n) => `file '${n}.mp4'`).join('\n'));
-  await mkdir('video', { recursive: true });
-  await ffmpeg(['-f', 'concat', '-i', `${DIR}/film.txt`, '-c', 'copy', '-movflags', '+faststart', 'video/ajar-demo.mp4']);
-  console.log('video/ajar-demo.mp4', (await readdir(DIR)).filter((f) => f.endsWith('.mp4')).length, 'scenes');
-} else console.log('Still missing:', Object.keys(SCENES).filter((n) => !ready.includes(n)).join(', '));
+const missing = names.filter((n) => !existsSync(`${DIR}/${n}.mp4`) || !times[n]);
+if (missing.length) { console.log('Still missing:', missing.join(', ')); process.exit(0); }
+const lengthOf = async (file) => Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file])).stdout);
+await writeFile(`${DIR}/film.txt`, names.map((n) => `file '${n}.mp4'`).join('\n')); await mkdir('video', { recursive: true });
+// Each voice is cleaned a little, made as loud as the others and laid where its scene begins. The words go into a file for the subtitles too.
+let at = 0; const parts = []; const srt = []; const stamp = (t) => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace('.', ',');
+for (const n of names) {
+  const { lines, voice, lead } = times[n]; let t = at + lead; if (voice) parts.push({ ...voice, at: t });
+  SCRIPT[n].forEach((text, i) => { srt.push(`${srt.length + 1}\n${stamp(t)} --> ${stamp(t + lines[i] - 0.05)}\n${text}\n`); t += lines[i]; }); at += await lengthOf(`${DIR}/${n}.mp4`);
+}
+await writeFile('video/ajar-demo.srt', srt.join('\n'));
+const silent = ['-f', 'concat', '-i', `${DIR}/film.txt`];
+if (!parts.length) await ffmpeg([...silent, '-c', 'copy', '-movflags', '+faststart', 'video/ajar-demo.mp4']);
+else await ffmpeg([...silent, ...parts.flatMap((p) => ['-i', p.file]), '-filter_complex', `${parts.map((p, i) => `[${i + 1}:a]atrim=${p.from}:${p.to},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,highpass=f=80,afftdn=nr=10,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000,afade=t=in:d=0.04,areverse,afade=t=in:d=0.08,areverse,asetpts=N/SR/TB,adelay=${Math.round(p.at * 1000)}:all=1[v${i}]`).join(';')};${parts.map((_, i) => `[v${i}]`).join('')}amix=inputs=${parts.length}:normalize=0:dropout_transition=0,asetpts=N/SR/TB,apad[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', String(at), '-movflags', '+faststart', 'video/ajar-demo.mp4']);
+for (const [i, p] of parts.entries()) { // turned round sound can lose its clock, and a film without a voice looks just like one with it
+  const { stderr } = await run('ffmpeg', ['-hide_banner', '-nostats', '-ss', String(p.at), '-t', String(p.to - p.from), '-i', 'video/ajar-demo.mp4', '-vn', '-af', 'volumedetect', '-f', 'null', '-']);
+  const loud = Number(/mean_volume: (-?[\d.]+)/.exec(stderr)?.[1] ?? -91); if (loud < -35) console.log(`NOTHING TO HEAR in voice ${i + 1}, ${p.file}: ${loud} dB`);
+}
+console.log(`video/ajar-demo.mp4 ${at.toFixed(1)} s, ${parts.length} of ${names.length} scenes with a voice${at > 175 ? '. TOO LONG: it must stay under three minutes' : ''}`);

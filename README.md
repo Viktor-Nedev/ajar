@@ -107,7 +107,7 @@ too much air. We halved it, and our own headline number fell from 48% to 42%: [d
 
 - **Cost.** The site is plain files, and everything is worked out in the browser. Forecasts are free and open. The part with accounts fits into a
   free plan and can be left out. One scheduled job refreshes 66 cities four times a day without anybody touching it.
-- **Upkeep.** 146 tests and a search for layout faults on every page guard each change. The code is open, under the MIT licence.
+- **Upkeep.** 148 tests and a search for layout faults on every page guard each change. The code is open, under the MIT licence.
 - **Next.** Cheap sensors in thirty bedrooms for one winter, to measure how far off the model is. Nobody has yet tested timed window opening alone in a
   trial, so Ajar promises no fewer asthma attacks.
 
@@ -194,7 +194,7 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev       # the site
-npm test          # 146 tests: physics, planner, data, languages, page, offline, diary, bell, streets, guide
+npm test          # 148 tests: physics, planner, data, languages, page, offline, diary, bell, streets, guide
 node tools/check-base.mjs   # tries to break into the real database, and cleans up after itself
 npm run try       # the site with accounts, against a stand-in for the database in memory
 npm run build     # static files in dist/
