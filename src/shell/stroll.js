@@ -12,6 +12,7 @@ import { nickName } from '../account/nick.js';
 import { MAP, SPOTS, START } from './map.js';
 import { here, PLACES } from './places.js';
 import { FINDS } from './finds.js';
+import { live, newCat, picture, STRIDE } from './cat.js';
 import { farOf, nearest, route, step } from './walk.js';
 
 const PACE = 165; const KEY = 'ajar:finds:v1'; const nameOf = (id) => PLACES.find((p) => p.id === id).name;
@@ -38,7 +39,7 @@ export function goInside() { town?.stop(); }
 function makeTown(dialog, eye) {
   const $ = (s) => dialog.querySelector(s); const sheet = $('.townmap__sheet'); const life = $('.townmap__life'); const pane = $('.townmap');
   life.style.backgroundImage = 'none';
-  life.innerHTML = `${CUTS.map(cut).join('')}${STANDS.map(stand).join('')}<img class="tram9" src="${art('map-tram')}" alt="" draggable="false" />${SMOKE.map(([x, y], i) => `<i class="smoke9" style="left:${x}px;top:${y}px;animation-delay:${-i * 1.7}s;background-image:url(${art(i % 2 ? 'smoke-2' : 'smoke-1')})"></i>`).join('')}<img class="cat9" src="${art('cat-walk')}" alt="" draggable="false" />`;
+  life.innerHTML = `${CUTS.map(cut).join('')}${STANDS.map(stand).join('')}<img class="tram9" src="${art('map-tram')}" alt="" draggable="false" />${SMOKE.map(([x, y], i) => `<i class="smoke9" style="left:${x}px;top:${y}px;animation-delay:${-i * 1.7}s;background-image:url(${art(i % 2 ? 'smoke-2' : 'smoke-1')})"></i>`).join('')}<span class="cat9 is-sitting"><i class="cat9__shade"></i><i class="cat9__walk" style="background-image:url(${art('cat-stride')})"></i><img class="cat9__sit" src="${art('cat-sit')}" alt="" draggable="false" /></span>`;
   life.querySelectorAll('.cut9').forEach((x) => { x.style.setProperty('--map', `url(${art('bg-town-map')})`); x.style.setProperty('--lit', `url(${art('bg-town-lit')})`); });
   dialog.insertAdjacentHTML('beforeend', '<div class="found9" role="status" hidden></div><button type="button" class="btn enter9" hidden></button>');
   const card = $('.found9'); const enter = $('.enter9'); let found = recall(); let near = null; let mine = null; let raf = 0; let last = 0; let walking = false; let street = null; const others = new Map(); const keys = new Set(); let said = 0;
@@ -112,12 +113,15 @@ function makeTown(dialog, eye) {
   /* ---------- Pigeons, a cat, the tram ---------- */
   const flock = [[868, 772], [905, 790], [1120, 778], [1085, 800], [1012, 470], [1050, 505]].map(([x, y], i) => { const b = document.createElement('i'); b.className = 'dove9'; b.innerHTML = `<img src="${art(i % 2 ? 'pigeon' : 'pigeon-peck')}" alt="" draggable="false" />`; b.style.cssText = `left:${x}px;top:${y}px;z-index:${y};--d:${-i * 0.7}s;--s:${i % 3 ? 1 : -1}`; life.append(b); return { b, at: [x, y], gone: 0 }; });
   function scare(now) { for (const d of flock) { if (d.gone) { if (now > d.gone && !(mine && farOf(mine.at, d.at) < 130)) { d.gone = 0; d.b.classList.remove('is-gone'); } continue; } if (mine && farOf(mine.at, d.at) < 62) { d.gone = now + 7000 + Math.random() * 5000; d.b.classList.add('is-gone'); } } }
-  const cat = { box: life.querySelector('.cat9'), at: [560, 640], way: [], rest: 0 }; const CATS = [[560, 640], [330, 800], [120, 890], [800, 700], [760, 1000], [620, 660]];
+  const cat = newCat(); const puss = { box: life.querySelector('.cat9'), walk: life.querySelector('.cat9__walk'), sit: life.querySelector('.cat9__sit') };
+  function drawCat() {
+    const [x, y] = cat.at; puss.box.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`; puss.box.style.zIndex = Math.round(y); puss.box.classList.toggle('is-sitting', cat.sits); if (cat.sits) { puss.sit.style.setProperty('--side', cat.side); return; }
+    const [a, b] = picture(cat.gone); puss.walk.style.setProperty('--side', cat.side); puss.walk.style.backgroundPosition = `${(a / (STRIDE.across - 1)) * 100}% ${(b / (STRIDE.down - 1)) * 100}%`;
+  }
   const tram = { box: life.querySelector('.tram9'), t: 0 };
   function ambient(now, dt) {
-    if (reduced) { cat.box.style.transform = 'translate(560px, 640px)'; tram.box.style.transform = 'translate(1085px, 288px)'; return; }
-    if (cat.way.length) { const from = cat.at; let left = 62 * dt; while (left > 0 && cat.way.length) { const d = farOf(cat.at, cat.way[0]); if (d <= left) { cat.at = cat.way.shift(); left -= d; } else { cat.at = cat.at.map((v, i) => v + ((cat.way[0][i] - v) * left) / d); left = 0; } } if (Math.abs(cat.at[0] - from[0]) > 0.02) cat.side = cat.at[0] > from[0] ? -1 : 1; if (!cat.way.length) cat.rest = now + 2500; } else if (now > cat.rest) cat.way = route(cat.at, CATS[Math.floor(Math.random() * CATS.length)]);
-    cat.box.style.transform = `translate(${cat.at[0].toFixed(1)}px, ${cat.at[1].toFixed(1)}px) scaleX(${cat.side ?? 1})`; cat.box.style.zIndex = Math.round(cat.at[1]); cat.box.classList.toggle('is-walking', cat.way.length > 0);
+    if (reduced) { drawCat(); tram.box.style.transform = 'translate(1085px, 288px)'; return; }
+    live(cat, now, dt); drawCat();
     // The tram comes down behind the school, waits at its stop and goes back up.
     tram.t = (tram.t + dt) % 34; const u = tram.t < 9 ? 1 - ease(tram.t / 9) : tram.t < 17 ? 0 : tram.t < 26 ? ease((tram.t - 17) / 9) : 1; tram.box.style.transform = `translate(${(1085 + 520 * u).toFixed(1)}px, ${(288 - 236 * u).toFixed(1)}px)`; tram.box.style.zIndex = 285;
   }

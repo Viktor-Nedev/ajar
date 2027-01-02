@@ -157,9 +157,9 @@
 .night__city { position: absolute; z-index: -1; left: 50%; bottom: 0; width: 100vw; margin-left: -50vw; height: 100%; } .night__city .layer { left: -8%; width: 116%; min-width: 900px; } .night__city .layer--mid { --sink: 14%; } .night__city .layer--near { --sink: -6%; }
 .night__roof { position: absolute; left: 0; right: 0; bottom: calc(100% + 26px); height: 60px; } .night__roof img { position: absolute; bottom: 0; height: auto; filter: brightness(0.5) saturate(0.8); }
 .night__roof .is-dish { left: 78%; width: 46px; } .night__roof .is-antenna { left: 58%; width: 96px; }
-.night__cat { position: absolute; bottom: -2px; left: 0; width: 100%; animation: stroll 44s linear infinite; } .night__cat .cat { width: 88px; right: 0; filter: brightness(0.8); animation: turn 44s steps(1) infinite, tread 0.9s ease-in-out infinite; }
-@keyframes stroll { 0%, 100% { transform: translateX(-3%); } 46%, 50% { transform: translateX(-88%); } 96% { transform: translateX(-3%); } }
-@keyframes turn { 0% { scale: 1 1; } 48% { scale: -1 1; } 98% { scale: 1 1; } } @keyframes tread { 50% { translate: 0 -2px; } }
+.night__cat { position: absolute; bottom: -2px; left: 0; width: 100%; animation: stroll var(--trip, 44s) linear infinite; } .night__cat .cat { position: absolute; right: 0; bottom: 0; width: 92px; aspect-ratio: 192 / 110; background: 0 0 / 600% 400% no-repeat; filter: brightness(0.8); animation: turn var(--trip, 44s) linear infinite, tread-x 0.2125s steps(6, jump-none) infinite, tread-y 0.85s steps(4, jump-none) infinite; } .is-lit .night__cat .cat { background-image: url('../art/cat-stride.webp'); }
+@keyframes stroll { 0%, 100% { transform: translateX(-3%); } 50% { transform: translateX(-88%); } }
+@keyframes turn { 0%, 49.7% { scale: 1 1; } 50.3%, 99.4% { scale: -1 1; } 100% { scale: 1 1; } } @keyframes tread-x { to { background-position-x: 100%; } } @keyframes tread-y { to { background-position-y: 100%; } }
 .night__grid { display: grid; grid-template-columns: repeat(25, 1fr); gap: clamp(3px, 0.7vw, 10px); }
 .night__grid i { aspect-ratio: 0.8; background: #1c2650; box-shadow: inset 0 0 0 1px #2a3768; border-radius: 1px; }
 .is-lit .night__grid .on { animation: lit 0.6s steps(3) forwards; animation-delay: var(--w); } @keyframes lit { 40% { background: #ffc45c; } 60% { background: #1c2650; } 100% { background: #ffcf74; box-shadow: 0 0 22px 3px rgb(255 190 84 / 0.55); } }

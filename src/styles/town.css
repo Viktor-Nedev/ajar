@@ -64,4 +64,4 @@
 @keyframes won8 { from { transform: translateY(120%); } } @media (max-width: 860px) { .won8 { left: 12px; right: 12px; bottom: calc(var(--bar) + 12px); max-width: none; } } @media (prefers-reduced-motion: reduce) { .won8 { animation: none; } } @media print { .won8 { display: none !important; } }
 
 /* On a phone the sign of the building hangs lower than the roof of the home: the cat moves to the chimney, a face to the front of the house. */
-@media (max-width: 860px) { .stop5__cat--home { translate: calc(-50% + 69px) 15px; } .stop5__cat--home.has-face { translate: calc(-50% + 40px) 66px; } }
+@media (max-width: 860px) { .stop5__cat--home:not(.has-face) { translate: 425% 88%; } .stop5__cat--home.has-face { translate: calc(-50% + 40px) 66px; } }

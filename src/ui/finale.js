@@ -19,7 +19,9 @@ export function initFinale() {
   const block = document.querySelector('.night__block');
   const rows = Array.from({ length: 7 }, (_, r) => `0${[...'AJAR'].map((l) => LETTERS[l][r]).join('0')}0`);
   const random = seeded(11);
-  block.innerHTML = `<div class="night__city">${layer('city-mid')}${layer('city-near')}</div><div class="night__roof">${pic('antenna', 'is-antenna')}${pic('dish', 'is-dish')}<div class="night__cat">${pic('cat-walk', 'cat')}</div></div><div class="night__grid">${rows.map((row, r) => [...row].map((on, c) => `<i class="${on === '1' ? 'on' : ''}" style="--w:${Math.round(c * 38 + r * 22 + random() * 260)}ms"></i>`).join('')).join('')}</div>`;
+  block.innerHTML = `<div class="night__city">${layer('city-mid')}${layer('city-near')}</div><div class="night__roof">${pic('antenna', 'is-antenna')}${pic('dish', 'is-dish')}<div class="night__cat"><i class="cat"></i></div></div><div class="night__grid">${rows.map((row, r) => [...row].map((on, c) => `<i class="${on === '1' ? 'on' : ''}" style="--w:${Math.round(c * 38 + r * 22 + random() * 260)}ms"></i>`).join('')).join('')}</div>`;
+  const roof = block.querySelector('.night__cat'); const time = () => roof.style.setProperty('--trip', `${((1.7 * roof.offsetWidth) / (0.38 * roof.firstChild.offsetWidth)) * 0.85}s`); // as many strides as the roof is long, so that her paws do not slide
+  time(); addEventListener('resize', time);
   if (reduced) { block.classList.add('is-lit'); return; }
   onceVisible(block, () => block.classList.add('is-lit'), '0px 0px -25% 0px');
 }
